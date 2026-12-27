@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Play, RefreshCw, CalendarDays, Info } from "lucide-react";
 import { toast } from "sonner";
-import { apiPost } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import { useGenerationStatus, useGenerations, useProfiles } from "@/hooks/use-resources";
-import type { Generation } from "@/lib/types";
+import type { Generation, Instance } from "@/lib/types";
 import { ProtectedShell } from "@/components/ProtectedShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,16 @@ function RunCard({ id }: { id: number }) {
   const { data: run } = useGenerationStatus(id);
   const router = useRouter();
   if (!run) return <Skeleton className="h-20" />;
+
+  async function openInstances() {
+    try {
+      const produced = await apiGet<Instance[]>(`/api/v1/instances/${id}`);
+      router.push(produced.length === 1 ? `/instances/${produced[0].id}` : "/instances");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not load the instances");
+    }
+  }
+
   return (
     <div className="flex items-center justify-between rounded-md border bg-surface p-4 shadow-sm">
       <div className="min-w-0">
@@ -44,7 +54,7 @@ function RunCard({ id }: { id: number }) {
           {run.run_duration_ms != null && ` · ${(run.run_duration_ms / 1000).toFixed(1)}s`}
         </p>
         {run.generation_status === "COMPLETED" && (
-          <Button variant="link" size="sm" className="h-6 px-0 text-primary" onClick={() => router.push(`/instances/${run.id}`)}>
+          <Button variant="link" size="sm" className="h-6 px-0 text-primary" onClick={openInstances}>
             View instances →
           </Button>
         )}
