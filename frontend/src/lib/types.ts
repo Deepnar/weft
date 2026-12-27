@@ -83,11 +83,45 @@ export interface Instance {
   label: string | null;
   class_label: string | null;
   soft_score: number | null;
+  /** Null on instances generated before review data was stored. */
+  score_breakdown: ScoreItem[] | null;
+  unplaced_sessions: UnplacedSession[] | null;
   hard_violations: number;
   status: string;
   selected_at: string | null;
   published_at: string | null;
   notes: string | null;
+}
+
+export interface ScoreItem {
+  rule: string;
+  weight: number;
+  satisfaction: number;
+}
+
+export interface UnplacedSession {
+  subject_code: string | null;
+  subject_name: string | null;
+  group_name: string | null;
+  faculty_name: string | null;
+  session_type: string;
+  batches: number[];
+  hours: number;
+  reasons: { rule: string; message: string; blocked: number; total: number }[];
+}
+
+export interface GridRow {
+  kind: "slot" | "break";
+  /** Null for a break that is a gap between two numbered slots. */
+  slot: number | null;
+  start: string;
+  end: string;
+}
+
+/** The days and rows to draw a timetable on, from its profile's real grid. */
+export interface GridLayout {
+  days: number[];
+  rows: GridRow[];
 }
 
 export interface Slot {
@@ -103,6 +137,7 @@ export interface Slot {
   room_id: number | null;
   student_group_id: number | null;
   batch_number: number | null;
+  batch_list: number[] | null;
   session_type: string;
   is_manual_override: boolean;
   override_reason: string | null;
@@ -253,18 +288,21 @@ export interface MySlot {
   group_name: string | null;
   faculty_name: string | null;
   session_type: string;
+  batches: number[];
   is_manual_override: boolean;
 }
 
 export interface MyScheduleResponse {
   faculty: MyFaculty | null;
   slots: MySlot[];
+  grid: GridLayout | null;
   published_instance_ids: number[];
 }
 
 export interface MyTimetableResponse {
   group: MyGroup | null;
   slots: MySlot[];
+  grid: GridLayout | null;
   published_instance_ids: number[];
 }
 

@@ -53,3 +53,37 @@
     @apply rounded-md border bg-card text-card-foreground shadow-sm;
   }
 }
+
+.timetable-grid {
+  --day-min: 170px;
+  --slot-min: 72px;
+}
+
+/* A4 landscape, one division per page. */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .timetable-grid {
+    --day-min: 0px;
+    --slot-min: 40px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Scaled so a week of four-batch labs still fits on one page. */
+  .print-page {
+    zoom: 0.75;
+    break-inside: avoid;
+  }
+
+  .print-page + .print-page {
+    break-before: page;
+  }
+}

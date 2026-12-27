@@ -33,10 +33,10 @@ export function ProtectedShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar role={me?.role ?? "admin"} />
+      <div className="contents print:hidden"><Sidebar role={me?.role ?? "admin"} /></div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar />
-        <main className="mx-auto w-full max-w-7xl px-6 py-6">{children}</main>
+        <div className="contents print:hidden"><Topbar /></div>
+        <main className="mx-auto w-full max-w-7xl px-6 py-6 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>
   );

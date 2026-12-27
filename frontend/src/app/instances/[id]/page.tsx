@@ -2,13 +2,14 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Download, Pencil, CheckCircle2, X, Wrench } from "lucide-react";
+import { ArrowLeft, Download, Pencil, CheckCircle2, Printer, X, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiPost } from "@/lib/api";
+import { apiPost, downloadFile } from "@/lib/api";
 import { useAllInstances } from "@/hooks/use-resources";
 import { useGridSessions } from "@/features/timetable/use-grid-sessions";
 import { TimetableGrid, type GridSession } from "@/features/timetable/TimetableGrid";
+import { ReviewPanel } from "@/features/timetable/ReviewPanel";
 import { SlotEditor } from "@/features/timetable/SlotEditor";
 import { ChangeEditor, ChangeList } from "@/features/timetable/ChangePanel";
 import { ProtectedShell } from "@/components/ProtectedShell";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const STATUS_TONE: Record<string, "success" | "warning" | "info" | "danger" | "neutral"> = {
   DRAFT: "neutral",
@@ -34,14 +36,16 @@ export default function InstanceViewerPage() {
   const all = useAllInstances({ limit: 200 });
   const instance = all.data?.rows.find((i) => i.id === instanceId);
 
-  const { sessions, isLoading, isError, error, refetch, totalSlots, slotCount, slotTime } = useGridSessions(instanceId);
+  const { sessions, isLoading, isError, error, refetch, totalSlots, days, rows } = useGridSessions(instanceId);
 
   const [editing, setEditing] = useState<GridSession | null>(null);
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const [changeMode, setChangeMode] = useState(false);
   const [changing, setChanging] = useState<{ session: GridSession; x: number; y: number } | null>(null);
 
-  const days = Array.from({ length: 6 }, (_, i) => i); // Mon-Sat default
+  const slotCount = Math.max(1, ...rows.map((r) => r.slot ?? 0));
+  // One grid per division: overlaid, their parallel lessons would share cells.
+  const divisions = [...new Set(sessions.map((s) => s.groupName ?? ""))].sort();
 
   const editable = instance?.status === "DRAFT" || instance?.status === "SELECTED";
   const changeable = instance?.status === "PUBLISHED";
@@ -76,17 +80,8 @@ export default function InstanceViewerPage() {
   }
   async function exportInstance(ext: string) {
     try {
-      const token = typeof window !== "undefined" ? window.localStorage.getItem("timetable_token") : null;
-      const res = await fetch(`http://localhost:8000/api/v1/export/instances/${instanceId}/${ext}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error(res.statusText);
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `instance-${instanceId}.${ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadFile(`/api/v1/export/instances/${instanceId}/${ext}`,
+        `instance-${instanceId}.${ext === "ical" ? "ics" : ext}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed");
     }
@@ -95,7 +90,7 @@ export default function InstanceViewerPage() {
   return (
     <ProtectedShell>
       <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => router.push("/instances")}>
               <ArrowLeft className="h-4 w-4" />
@@ -107,7 +102,10 @@ export default function InstanceViewerPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="mr-1 h-4 w-4" /> Print
+            </Button>
             <Button variant="outline" onClick={() => exportInstance("pdf")}>
               <Download className="mr-1 h-4 w-4" /> PDF
             </Button>
@@ -132,34 +130,38 @@ export default function InstanceViewerPage() {
 
         {isError && <ErrorBanner message={error instanceof Error ? error.message : "Failed to load"} onRetry={() => refetch()} />}
         {changeable && (
-          <div className="rounded-md border border-warning/40 bg-warning/5 px-4 py-2.5 text-sm text-warning">
+          <div className="rounded-md border border-warning/40 bg-warning/5 px-4 py-2.5 text-sm text-warning print:hidden">
             This timetable is published. Use <span className="font-semibold">Change mode</span> to record mid-year changes
             (teacher covers, room changes, swaps, temporary windows) without touching the base slots.
           </div>
         )}
 
-        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-md border bg-surface p-4 shadow-sm">
+        {instance && <ReviewPanel instance={instance} />}
+
+        <div className={cn("grid gap-5 print:block", changeable && "lg:grid-cols-[minmax(0,1fr)_320px]")}>
+          <div className="min-w-0 space-y-6 rounded-md border bg-surface p-4 shadow-sm print:space-y-0 print:border-0 print:p-0 print:shadow-none">
             {isLoading ? (
               <div className="space-y-2">
                 {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
               </div>
             ) : (
-              <TimetableGrid
-                sessions={sessions}
-                days={days}
-                slotCount={slotCount}
-                slotTime={slotTime}
-                breakAfterSlot={4}
-                breakLabel="LUNCH BREAK"
-                readOnly={!editable && !(changeable && changeMode)}
-                onCellClick={(s, e) => openEditor(s, e)}
-              />
+              divisions.map((division) => (
+                <section key={division} className="print-page">
+                  <h2 className="display mb-2 text-lg text-ink">{division || "Timetable"}</h2>
+                  <TimetableGrid
+                    sessions={sessions.filter((s) => (s.groupName ?? "") === division)}
+                    days={days}
+                    rows={rows}
+                    readOnly={!editable && !(changeable && changeMode)}
+                    onCellClick={openEditor}
+                  />
+                </section>
+              ))
             )}
           </div>
 
           {changeable && (
-            <div className="rounded-md border bg-surface shadow-sm">
+            <div className="rounded-md border bg-surface shadow-sm print:hidden">
               <div className="border-b px-4 py-3">
                 <div className="flex items-center justify-between">
                   <h2 className="display text-lg text-ink">Mid-year changes</h2>

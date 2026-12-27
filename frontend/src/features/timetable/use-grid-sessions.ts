@@ -1,8 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { useInstanceSlots, useSubjects, useFaculty, useRooms, useGroups } from "@/hooks/use-resources";
+import { useInstanceGrid, useInstanceSlots, useSubjects, useFaculty, useRooms, useGroups } from "@/hooks/use-resources";
+import type { GridLayout } from "@/lib/types";
+import { mergeBlocks } from "./blocks";
 import type { GridSession } from "./TimetableGrid";
+
+const EMPTY_GRID: GridLayout = { days: [], rows: [] };
 
 /**
  * Maps a flat instance's Slot[] into grid sessions for the TimetableGrid,
@@ -11,6 +15,8 @@ import type { GridSession } from "./TimetableGrid";
  */
 export function useGridSessions(instanceId: number | undefined) {
   const slotsQ = useInstanceSlots(instanceId);
+  const gridQ = useInstanceGrid(instanceId);
+  const grid = gridQ.data ?? EMPTY_GRID;
   // The whole college has 288 subjects / 345 faculty / 324 rooms / 192 groups —
   // fetch at the raised cap so every id in a slot resolves to a name (a missing
   // lookup renders a bare dash cell).
@@ -43,65 +49,26 @@ export function useGridSessions(instanceId: number | undefined) {
         facultyName: fac?.name,
         roomCode: room?.room_code,
         groupName: group?.name,
-        batchNumber: sl.batch_number ?? undefined,
+        batches: sl.batch_list ?? (sl.batch_number != null ? [sl.batch_number] : []),
         day: sl.day_of_week ?? 0,
         startSlot: sl.slot_number ?? 1,
-        duration: 1, // contiguous blocks are stored per-slot; see grouping below
+        duration: 1, // stored per slot; mergeBlocks joins the hours
         sessionType: sl.session_type,
         isManualOverride: sl.is_manual_override,
       };
     });
   }, [slotsQ.data, subjectsQ.data, facultyQ.data, roomsQ.data, groupsQ.data]);
 
-  // Merge consecutive same-session slots into blocks (labs spanning 2-3 slots).
-  const grouped = useMemo<GridSession[]>(() => {
-    const sorted = [...sessions].sort((a, b) => (a.day - b.day) || (a.startSlot - b.startSlot));
-    const out: GridSession[] = [];
-    let prev: GridSession | null = null;
-    for (const s of sorted) {
-      if (
-        prev &&
-        prev.day === s.day &&
-        prev.startSlot + prev.duration === s.startSlot &&
-        prev.subjectId === s.subjectId &&
-        prev.facultyName === s.facultyName &&
-        prev.roomCode === s.roomCode &&
-        prev.batchNumber === s.batchNumber
-      ) {
-        prev.duration += 1;
-      } else {
-        prev = { ...s };
-        out.push(prev);
-      }
-    }
-    return out;
-  }, [sessions]);
-
-  // Real time grid from the instance's actual slots: the largest slot_number is
-  // the slot count, and each slot's start_time is its label. This fixes the old
-  // hardcoded 8-slot / 30-min heuristic that showed 08:00-11:30 instead of the
-  // profile's real 08:30 + 8 x 1h grid.
-  const timeGrid = useMemo(() => {
-    const byNumber = new Map<number, string>();
-    for (const sl of slotsQ.data ?? []) {
-      if (sl.slot_number != null && sl.start_time && !byNumber.has(sl.slot_number)) {
-        byNumber.set(sl.slot_number, String(sl.start_time).slice(0, 5));
-      }
-    }
-    const numbers = [...byNumber.keys()];
-    const maxSlot = numbers.length ? Math.max(...numbers) : 8;
-    const labelFor = (slot: number) => byNumber.get(slot);
-    return { maxSlot, labelFor };
-  }, [slotsQ.data]);
+  const blocks = useMemo(() => mergeBlocks(sessions, grid.rows), [sessions, grid]);
 
   return {
-    sessions: grouped,
-    isLoading: slotsQ.isLoading,
-    isError: slotsQ.isError,
-    error: slotsQ.error,
-    refetch: slotsQ.refetch,
+    sessions: blocks,
+    days: grid.days,
+    rows: grid.rows,
+    isLoading: slotsQ.isLoading || gridQ.isLoading,
+    isError: slotsQ.isError || gridQ.isError,
+    error: slotsQ.error ?? gridQ.error,
+    refetch: () => Promise.all([slotsQ.refetch(), gridQ.refetch()]),
     totalSlots: slotsQ.data?.length ?? 0,
-    slotCount: timeGrid.maxSlot,
-    slotTime: (slot: number) => timeGrid.labelFor(slot) ?? `${slot}`,
   };
 }

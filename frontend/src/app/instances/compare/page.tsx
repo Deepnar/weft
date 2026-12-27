@@ -43,9 +43,8 @@ function CompareInner() {
     router.replace(`/instances/compare?${next.toString()}`);
   };
 
-  const days = Array.from({ length: 6 }, (_, i) => i);
-  const slotCount = a.slotCount || 8;
-  const slotTime = a.slotTime;
+  const slotTime = (slot: number) =>
+    [...a.rows, ...b.rows].find((r) => r.slot === slot)?.start.slice(0, 5) ?? `${slot}`;
 
   if (!aId || !bId || !instA || !instB) {
     return (
@@ -134,11 +133,8 @@ function CompareInner() {
             <div className="rounded-md border bg-surface p-4 shadow-sm">
               <TimetableGrid
                 sessions={a.sessions}
-                days={days}
-                slotCount={slotCount}
-                slotTime={slotTime}
-                breakAfterSlot={4}
-                breakLabel="LUNCH BREAK"
+                days={a.days}
+                rows={a.rows}
                 markers={diff.markersA}
                 readOnly
                 scrollRef={gridARef}
@@ -151,11 +147,8 @@ function CompareInner() {
             <div className="rounded-md border bg-surface p-4 shadow-sm">
               <TimetableGrid
                 sessions={b.sessions}
-                days={days}
-                slotCount={slotCount}
-                slotTime={slotTime}
-                breakAfterSlot={4}
-                breakLabel="LUNCH BREAK"
+                days={b.days}
+                rows={b.rows}
                 markers={diff.markersB}
                 readOnly
                 scrollRef={gridBRef}

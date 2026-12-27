@@ -14,11 +14,13 @@ export interface DiffEntry {
   b?: GridSession;
 }
 
-const cellKey = (s: GridSession) => `${s.day}:${s.startSlot}`;
+/** Position plus division and batch, so parallel batches are compared one by one. */
+const cellKey = (s: GridSession) =>
+  `${s.day}:${s.startSlot}|${s.groupName ?? ""}|${s.batches.join()}`;
 
 /** Session identity ignores position/room so moves can be recognised. */
 const identity = (s: GridSession) =>
-  `${s.subjectId}|${s.facultyName ?? ""}|${s.groupName ?? ""}`;
+  `${s.subjectId}|${s.facultyName ?? ""}|${s.groupName ?? ""}|${s.batches.join()}`;
 
 export function useCompare(aId: number | undefined, bId: number | undefined) {
   const a = useGridSessions(aId);
@@ -84,27 +86,37 @@ export function useCompare(aId: number | undefined, bId: number | undefined) {
       if (a && b) {
         if (identity(a) !== identity(b) || a.roomCode !== b.roomCode) {
           changed += 1;
-          markersA[key] = "changed";
-          markersB[key] = "changed";
+          markersA[a.key] = "changed";
+          markersB[b.key] = "changed";
           entries.push({ day: a.day, slot: a.startSlot, type: "changed", a, b });
         }
       } else if (b) {
         added += 1;
-        markersB[key] = "added";
+        markersB[b.key] = "added";
         entries.push({ day: b.day, slot: b.startSlot, type: "added", b });
       } else if (a) {
         removed += 1;
-        markersA[key] = "removed";
+        markersA[a.key] = "removed";
         entries.push({ day: a.day, slot: a.startSlot, type: "removed", a });
       }
     }
 
-    // Moved sessions: the same identity sitting at a different position in B.
-    const bByIdentity = new Map(bSessions.map((s) => [identity(s), s]));
-    let moved = 0;
+    // Moved sessions: per identity, positions vacated in A that reappear in B.
+    const vacated = new Map<string, number>();
     for (const s of aSessions) {
-      const other = bByIdentity.get(identity(s));
-      if (other && cellKey(s) !== cellKey(other)) moved += 1;
+      if (!bMap.has(cellKey(s)) || identity(bMap.get(cellKey(s))!) !== identity(s)) {
+        vacated.set(identity(s), (vacated.get(identity(s)) ?? 0) + 1);
+      }
+    }
+    let moved = 0;
+    for (const s of bSessions) {
+      const other = aMap.get(cellKey(s));
+      if (other && identity(other) === identity(s)) continue;
+      const left = vacated.get(identity(s)) ?? 0;
+      if (left > 0) {
+        moved += 1;
+        vacated.set(identity(s), left - 1);
+      }
     }
 
     entries.sort((x, y) => x.day - y.day || x.slot - y.slot);

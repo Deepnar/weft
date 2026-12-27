@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { Download, CalendarCheck2, LogOut, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { apiGet, getToken } from "@/lib/api";
+import { apiGet, downloadFile } from "@/lib/api";
 import type { MyTimetableResponse, MyTodayResponse } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
+import { mergeBlocks } from "@/features/timetable/blocks";
 import { TimetableGrid, type GridSession } from "@/features/timetable/TimetableGrid";
 import { ProtectedShell } from "@/components/ProtectedShell";
 import { Button } from "@/components/ui/button";
@@ -36,27 +37,11 @@ export default function MyTimetablePage() {
       apiGet<MyTodayResponse>(`/api/v1/my/timetable?date=${selectedDate}`),
   });
 
-  const days = Array.from({ length: 6 }, (_, i) => i);
-
-  // Real time grid from the group timetable's slot start times.
-  const timeGrid = useMemo(() => {
-    const byNumber = new Map<number, string>();
-    for (const s of timetable.data?.slots ?? []) {
-      if (s.slot_number != null && s.start_time && !byNumber.has(s.slot_number)) {
-        byNumber.set(s.slot_number, String(s.start_time).slice(0, 5));
-      }
-    }
-    const numbers = [...byNumber.keys()];
-    const maxSlot = numbers.length ? Math.max(...numbers) : 8;
-    return {
-      slotCount: maxSlot,
-      slotTime: (slot: number) => byNumber.get(slot) ?? `${slot}`,
-    };
-  }, [timetable.data]);
+  const grid = timetable.data?.grid;
 
   const sessions = useMemo<GridSession[]>(
     () =>
-      (today.data?.slots ?? []).map((s) => ({
+      mergeBlocks((today.data?.slots ?? []).map((s) => ({
         key: `${s.id}`,
         slotId: s.id,
         subjectId: null,
@@ -68,24 +53,15 @@ export default function MyTimetablePage() {
         startSlot: s.slot_number,
         duration: 1,
         sessionType: s.session_type,
+        batches: s.batches,
         isManualOverride: s.is_manual_override,
-      })),
-    [today.data],
+      })), grid?.rows ?? []),
+    [today.data, grid],
   );
 
   async function download(ext: string) {
     try {
-      const token = getToken();
-      const res = await fetch(`http://localhost:8000/api/v1/my/export/${ext}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error(res.statusText);
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `my-timetable.${ext === "ical" ? "ics" : ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadFile(`/api/v1/my/export/${ext}`, `my-timetable.${ext === "ical" ? "ics" : ext}`);
       toast.success("Download started");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed");
@@ -188,7 +164,7 @@ export default function MyTimetablePage() {
               body="Pick another date or check back after the admin publishes a timetable."
             />
           ) : (
-            <TimetableGrid sessions={sessions} days={days} slotCount={timeGrid.slotCount} slotTime={timeGrid.slotTime} breakAfterSlot={4} breakLabel="LUNCH BREAK" readOnly />
+            <TimetableGrid sessions={sessions} days={grid?.days ?? []} rows={grid?.rows ?? []} readOnly />
           )}
         </div>
       </div>

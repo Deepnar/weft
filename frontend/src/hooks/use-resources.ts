@@ -5,7 +5,7 @@ import { apiGet, apiList, apiPost, apiPut, apiDelete, type ListParams } from "@/
 import type {
   Room, Faculty, StudentGroup, Subject, Generation, Instance, Slot, Me, Profile,
   SubjectAssignment, ProfileResource, ProfileParameter, HardConstraint, SoftConstraint,
-  ConstraintTypes, OverrideDetail, AvailableFaculty, AppNotification,
+  ConstraintTypes, OverrideDetail, AvailableFaculty, AppNotification, GridLayout,
 } from "@/lib/types";
 
 // Query keys
@@ -19,6 +19,7 @@ export const qk = {
   instances: (generationId: number) => ["instances", generationId] as const,
   allInstances: (p: ListParams) => ["instances", p] as const,
   instanceSlots: (instanceId: number) => ["instance", instanceId, "slots"] as const,
+  instanceGrid: (instanceId: number) => ["instance", instanceId, "grid"] as const,
   me: () => ["me"] as const,
   profiles: (p: ListParams) => ["profiles", p] as const,
   assignments: (p: ListParams) => ["assignments", p] as const,
@@ -77,6 +78,14 @@ export function useInstanceSlots(instanceId: number | null | undefined) {
   return useQuery({
     queryKey: qk.instanceSlots(instanceId ?? -1),
     queryFn: () => apiGet<Slot[]>(`/api/v1/instances/${instanceId}/slots`),
+    enabled: instanceId != null,
+  });
+}
+
+export function useInstanceGrid(instanceId: number | null | undefined) {
+  return useQuery({
+    queryKey: qk.instanceGrid(instanceId ?? -1),
+    queryFn: () => apiGet<GridLayout>(`/api/v1/instances/${instanceId}/grid`),
     enabled: instanceId != null,
   });
 }
