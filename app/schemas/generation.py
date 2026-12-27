@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from app.models.generation import (TimetableType, GenerationStatus,
                                     InstanceStatus, SessionType, AlgorithmType,
                                     VariationMode)
-from typing import Optional
+from typing import Literal, Optional
 from datetime import datetime, date, time
 
 class GenerationRequest(BaseModel):
@@ -40,12 +40,50 @@ class GenerationResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class ScoreItem(BaseModel):
+    """One soft rule's share of an instance's score."""
+    rule: str
+    weight: float
+    satisfaction: float
+
+class UnplacedReason(BaseModel):
+    """A rule that blocked an unplaced session, and in how many of the start
+    times the solver could have used."""
+    rule: str
+    message: str
+    blocked: int
+    total: int
+
+class UnplacedSession(BaseModel):
+    subject_code: Optional[str] = None
+    subject_name: Optional[str] = None
+    group_name: Optional[str] = None
+    faculty_name: Optional[str] = None
+    session_type: str
+    batches: list[int] = []
+    hours: int = 1
+    reasons: list[UnplacedReason] = []
+
+class GridRow(BaseModel):
+    kind: Literal["slot", "break"]
+    # The numbered slot; None for a break that is a gap between two slots.
+    slot: Optional[int] = None
+    start: time
+    end: time
+
+class GridLayout(BaseModel):
+    """The weekly grid to draw: which days, and which rows are breaks."""
+    days: list[int]
+    rows: list[GridRow]
+
 class InstanceResponse(BaseModel):
     id: int
     generation_id: int
     instance_number: int
     label: Optional[str] = None
     soft_score: Optional[float] = None
+    score_breakdown: Optional[list[ScoreItem]] = None
+    unplaced_sessions: Optional[list[UnplacedSession]] = None
     hard_violations: int
     status: InstanceStatus
     selected_at: Optional[datetime] = None
@@ -72,6 +110,7 @@ class SlotResponse(BaseModel):
     student_group_id: Optional[int] = None
     batch_number: Optional[int] = None
     window_key: Optional[str] = None
+    batch_list: Optional[list[int]] = None
     session_type: SessionType
     is_manual_override: bool
     override_reason: Optional[str] = None

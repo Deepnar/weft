@@ -94,6 +94,11 @@ class TimetableInstance(Base):
     label: Mapped[str | None] = mapped_column(String(100))
     soft_score: Mapped[float | None]
     hard_violations: Mapped[int] = mapped_column(default=0)
+    # Review data for the generate screen (DD-047): each soft rule's
+    # satisfaction, and every session the solver could not place with the rules
+    # that blocked it. NULL on instances generated before the columns existed.
+    score_breakdown: Mapped[list | None] = mapped_column(JSON)
+    unplaced_sessions: Mapped[list | None] = mapped_column(JSON)
     status: Mapped[InstanceStatus] = mapped_column(
         Enum(InstanceStatus), default=InstanceStatus.DRAFT)
     selected_by: Mapped[int | None] = mapped_column(ForeignKey("admins.id"))
@@ -128,6 +133,10 @@ class TimetableSlot(Base):
     # sessions. Lets the checker recognise siblings of the same window without
     # requiring the same subject.
     window_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Every batch this session covers. One teacher running a merged pair
+    # (DD-044) places a single slot whose ``batch_number`` is the pair's lowest
+    # batch; this keeps the whole pair ([1, 2]). NULL for non-batched sessions.
+    batch_list: Mapped[list | None] = mapped_column(JSON, nullable=True)
     session_type: Mapped[SessionType] = mapped_column(Enum(SessionType))
     is_manual_override: Mapped[bool] = mapped_column(Boolean, default=False)
     override_reason: Mapped[str | None] = mapped_column(String(300))
