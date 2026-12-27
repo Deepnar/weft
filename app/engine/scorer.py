@@ -40,14 +40,9 @@ class ScoringContext:
         self.db = db
 
 
-def score_instance(slots, soft_constraints, ctx: ScoringContext) -> float:
-    """Weighted mean of each active soft rule's satisfaction, in ``[0, 1]``.
-
-    With no applicable rules the instance is treated as perfectly satisfied
-    (1.0) so scoring never penalises a profile that defines no soft rules.
-    """
-    total_weight = 0.0
-    acc = 0.0
+def score_breakdown(slots, soft_constraints, ctx: ScoringContext) -> list[dict]:
+    """Each active soft rule's satisfaction: ``{rule, weight, satisfaction}``."""
+    items = []
     for rule in soft_constraints:
         if not getattr(rule, "is_active", True):
             continue
@@ -55,13 +50,31 @@ def score_instance(slots, soft_constraints, ctx: ScoringContext) -> float:
         scorer = SOFT_CONSTRAINT_REGISTRY.get(rule_type)
         if scorer is None:
             continue
-        satisfaction = scorer(slots, getattr(rule, "config_json", None), ctx)
-        weight = float(getattr(rule, "weight", 1.0) or 1.0)
-        acc += weight * satisfaction
-        total_weight += weight
+        items.append({
+            "rule": rule_type,
+            "weight": float(getattr(rule, "weight", 1.0) or 1.0),
+            "satisfaction": round(
+                scorer(slots, getattr(rule, "config_json", None), ctx), 4),
+        })
+    return items
+
+
+def score_instance(slots, soft_constraints, ctx: ScoringContext) -> float:
+    """Weighted mean of each active soft rule's satisfaction, in ``[0, 1]``.
+
+    With no applicable rules the instance is treated as perfectly satisfied
+    (1.0) so scoring never penalises a profile that defines no soft rules.
+    """
+    return combine(score_breakdown(slots, soft_constraints, ctx))
+
+
+def combine(breakdown: list[dict]) -> float:
+    """The weighted mean of a :func:`score_breakdown`."""
+    total_weight = sum(item["weight"] for item in breakdown)
     if total_weight == 0.0:
         return 1.0
-    return round(acc / total_weight, 4)
+    return round(
+        sum(i["weight"] * i["satisfaction"] for i in breakdown) / total_weight, 4)
 
 
 # ── scorers ──────────────────────────────────────────────────

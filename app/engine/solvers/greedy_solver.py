@@ -26,7 +26,9 @@ from app.models.generation import TimetableSlot, SessionType, VariationMode
 from app.models.settings import CollegeSettings
 from app.services.settings_service import get_settings
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
+from app.engine.placement_report import describe_unplaced
 from app.engine.profile_resolver import ResolvedProfile
+from app.engine.time_grid import break_slot_numbers, build_slot_times, teaching_days
 from app.engine.resource_requirements import (
     effective_requirements,
     subject_session_type,
@@ -120,6 +122,8 @@ class GreedySolver:
         # everything was placed). Read by the scheduler to stamp a warning on
         # the run when a COMPLETED generation still dropped sessions.
         self.unplaced_count = 0
+        # The sessions behind that count, for :meth:`unplaced_report`.
+        self.unscheduled: list[SessionToSchedule] = []
         # Populated by the scheduler with PUBLISHED reservations, keyed by
         # resource ("faculty" / "room" / "group") -> {(id, day, slot)}.
         self.reserved_conflicts: dict[str, set[tuple]] = {}
@@ -159,93 +163,21 @@ class GreedySolver:
 
     # ── time structure ───────────────────────────────────────
     def _build_slot_times(self) -> list[tuple[int, time, time]]:
-        """The grid's slot times, verbatim when the profile declares them.
-
-        A profile that imports a real grid carries ``slot_times`` — the exact
-        ``[["08:30","09:30"], ...]`` rows from the published grid, one per
-        teachable slot. When present, they are read verbatim (A2); the
-        synthetic ``day_start_time``/``slot_duration_minutes``/lunch arithmetic
-        below is the fallback for colleges that never provide a grid.
-        """
-        verbatim = self._get_param("slot_times", None)
-        if verbatim:
-            slots: list[tuple[int, time, time]] = []
-            try:
-                for i, (start_s, end_s) in enumerate(verbatim, start=1):
-                    h1, m1 = (int(x) for x in str(start_s).split(":"))
-                    h2, m2 = (int(x) for x in str(end_s).split(":"))
-                    slots.append((i, time(h1, m1), time(h2, m2)))
-            except (TypeError, ValueError):
-                slots = []
-            if slots:
-                return slots
-
-        slot_duration = self._get_param("slot_duration_minutes", 60)
-        slots_per_day = self._get_param("slots_per_day", 7)
-        lunch_after = self._get_param("lunch_break_after_slot", 3)
-        lunch_duration = self._get_param("lunch_break_duration_minutes", 60)
-
-        slots: list[tuple[int, time, time]] = []
-        # Day start is configurable ("HH:MM") so the same engine can drive an
-        # 8 AM school, a 9 AM college, or an evening program. Defaults to 09:00.
-        current_hour, current_minute = self._parse_start_time(
-            self._get_param("day_start_time", "09:00")
-        )
-        for i in range(1, slots_per_day + 1):
-            start = time(current_hour, current_minute)
-            total_minutes = current_hour * 60 + current_minute + slot_duration
-            end = time(total_minutes // 60, total_minutes % 60)
-            slots.append((i, start, end))
-            current_hour = total_minutes // 60
-            current_minute = total_minutes % 60
-            if i == lunch_after:
-                lunch_total = current_hour * 60 + current_minute + lunch_duration
-                current_hour = lunch_total // 60
-                current_minute = lunch_total % 60
-        return slots
+        """The grid's slot times (see :mod:`app.engine.time_grid`)."""
+        return build_slot_times(self.params)
 
     def _break_slots(self) -> set[int]:
         """The slot numbers this profile's grid reserves as a break (A2).
 
-        A break is a numbered slot whose position varies per division (measured
-        across the 46 real grids: slot 4×45, 5×51, 3×41, 6×28). Sessions must
-        never be placed there; the scan skips them and the
+        Sessions must never be placed there; the scan skips them and the
         ``NO_TEACHING_IN_BREAK_SLOT`` validator rejects any that sneak through.
         """
-        raw = self._get_param("break_slots", [])
-        try:
-            return {int(s) for s in raw}
-        except (TypeError, ValueError):
-            return set()
-
-    @staticmethod
-    def _parse_start_time(value) -> tuple[int, int]:
-        """Parse a ``"HH:MM"`` day-start string into (hour, minute)."""
-        try:
-            hour_str, minute_str = str(value).split(":")
-            return int(hour_str), int(minute_str)
-        except (ValueError, AttributeError):
-            return 9, 0
+        return break_slot_numbers(self.params)
 
     def _get_working_days(self) -> list[int]:
-        working_days_param = self._get_param(
-            "working_days", ["MON", "TUE", "WED", "THU", "FRI"]
-        )
-        day_map = {"MON": 0, "TUE": 1, "WED": 2, "THU": 3, "FRI": 4, "SAT": 5, "SUN": 6}
-        days = [day_map[d] for d in working_days_param if d in day_map]
-        # saturday_policy: NONE (default) — Saturday is not a teaching day;
-        # FULL — it is a normal day. ACTIVITY_ONLY keeps Saturday in the grid
-        # but only for sessions that are not lectures/labs (see
-        # :meth:`_is_activity_session`), matching real colleges where Saturday
-        # hosts IP/co-curricular/notional activity.
-        policy = str(self._get_param("saturday_policy", "NONE")).upper()
-        if policy == "FULL":
-            return days
-        if policy == "ACTIVITY_ONLY":
-            # Saturday stays available; per-session filtering happens in the
-            # scan via :meth:`_day_allowed_for`.
-            return days
-        return [d for d in days if d != 5]
+        """Teaching days; per-session Saturday rules live in the scan
+        (:meth:`_day_allowed_for`)."""
+        return teaching_days(self.params)
 
     @staticmethod
     def _is_activity_session(session) -> bool:
@@ -892,6 +824,7 @@ class GreedySolver:
                         is_manual_override=False,
                         batch_number=session.batch_number,
                         window_key=session.window_key,
+                        batch_list=session.batch_list,
                     ))
             return True
         return False
@@ -1143,8 +1076,9 @@ class GreedySolver:
             ((d, st) for d in working_days for st in slot_times), key=key
         )
 
-    def solve(self) -> list[TimetableSlot]:
-        checker = ConstraintChecker(
+    def _make_checker(self) -> ConstraintChecker:
+        """The full checker over everything committed so far."""
+        return ConstraintChecker(
             self.db,
             self.committed_slots,
             settings=self.settings,
@@ -1152,6 +1086,19 @@ class GreedySolver:
             hard_constraints=self._load_hard_constraints(),
             break_slots=self._break_slots(),
         )
+
+    def unplaced_report(self) -> list[dict]:
+        """What could not be placed and which rules blocked it.
+
+        Replays every candidate time, so it is computed on demand for the
+        attempt the scheduler keeps, not for every attempt it tries.
+        """
+        if not self.unscheduled:
+            return []
+        return describe_unplaced(self, self._make_checker())
+
+    def solve(self) -> list[TimetableSlot]:
+        checker = self._make_checker()
         sessions = self._build_sessions()
         # Lab practicals split into per-batch parallel sessions (DD-024). The
         # expansion is greedy-only: OR-Tools overrides solve() and keeps the
@@ -1265,12 +1212,13 @@ class GreedySolver:
                                 is_manual_override=False,
                                 batch_number=session.batch_number,
                                 window_key=session.window_key,
+                                batch_list=session.batch_list,
                             ))
                         placed = True
                         break
             if not placed:
                 unscheduled.append(session)
 
-        if unscheduled:
-            self.unplaced_count = len(unscheduled)
+        self.unscheduled = unscheduled
+        self.unplaced_count = len(unscheduled)
         return self.committed_slots

@@ -20,6 +20,7 @@ The run is split into two entry points so it can be executed either inline
   COMPLETED (or FAILED with ``error_log``), stamping ``run_duration_ms``.
 """
 import time
+from dataclasses import dataclass
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
@@ -44,7 +45,7 @@ from app.models.profiles import ResourceType
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.solvers.greedy_solver import GreedySolver
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
-from app.engine.scorer import score_instance, ScoringContext
+from app.engine.scorer import ScoringContext, combine, score_breakdown
 
 
 class GenerationLockError(RuntimeError):
@@ -62,6 +63,20 @@ class FeasibilityError(RuntimeError):
     def __init__(self, message: str, report: dict):
         super().__init__(message)
         self.report = report
+
+
+@dataclass
+class _Attempt:
+    """One solver run competing to become an instance."""
+
+    solver: GreedySolver
+    slots: list
+    signature: frozenset
+    breakdown: list[dict] | None  # None when no soft rules are active
+
+    @property
+    def score(self) -> float:
+        return combine(self.breakdown or [])
 
 
 class Scheduler:
@@ -270,7 +285,7 @@ class Scheduler:
         instances_created = 0
         best_score: float | None = None
         accepted_signatures: list[frozenset] = []
-        final_unplaced = 0
+        unplaced_by_instance: dict[int, int] = {}
         variation = generation.variation
         # A profile diversity_threshold parameter overrides the module default
         # (how many placements must differ for two instances to count as
@@ -299,7 +314,7 @@ class Scheduler:
             # "best" keeps the highest-scoring distinct attempt so instance #1
             # can be the best timetable instead of the plain deterministic
             # baseline.
-            attempts: list[tuple[list, frozenset, float | None]] = []
+            attempts: list[_Attempt] = []
             for attempt in range(self._DIVERSITY_ATTEMPTS):
                 if variation == VariationMode.BEST:
                     # "best" also seeds instance #1 so a genuine optimum can be
@@ -315,43 +330,43 @@ class Scheduler:
                 )
                 solver.reserved_conflicts = reserved_conflicts
                 candidate = solver.solve()
-                candidate_sig = self._signature(candidate)
-                score = (
-                    score_instance(candidate, soft_rules, scoring_ctx)
-                    if soft_rules else None
-                )
-                attempts.append((candidate, candidate_sig, score, solver.unplaced_count))
-                is_distinct = all(
-                    self._hamming(candidate_sig, prev)
-                    >= diversity_min
-                    for prev in accepted_signatures
-                )
+                attempts.append(_Attempt(
+                    solver=solver,
+                    slots=candidate,
+                    signature=self._signature(candidate),
+                    breakdown=(
+                        score_breakdown(candidate, soft_rules, scoring_ctx)
+                        if soft_rules else None
+                    ),
+                ))
                 # Quality is the default (A6): when soft rules are active every
                 # attempt is scored and the best distinct one is kept below, so
                 # the default path optimises instead of taking the first
                 # different timetable. With no soft rules there is nothing to
                 # score and the first distinct attempt still wins (diversity
                 # semantics unchanged).
-                if not soft_rules and variation != VariationMode.BEST and is_distinct:
+                if (not soft_rules and variation != VariationMode.BEST
+                        and self._is_distinct(attempts[-1], accepted_signatures,
+                                              diversity_min)):
                     break
 
             if variation == VariationMode.BEST or soft_rules:
-                distinct = [
-                    (c, sig, sc, u) for c, sig, sc, u in attempts
-                    if all(
-                        self._hamming(sig, prev) >= diversity_min
-                        for prev in accepted_signatures
-                    )
-                ]
-                pool = distinct or attempts
-                if soft_rules:
-                    slots, signature, score, final_unplaced = max(
-                        pool, key=lambda t: t[2]
-                    )
-                else:
-                    slots, signature, score, final_unplaced = pool[0]
+                pool = [
+                    a for a in attempts
+                    if self._is_distinct(a, accepted_signatures, diversity_min)
+                ] or attempts
+                # Completeness outranks preference: a prettier timetable that
+                # drops a class is not a better one. max() keeps the earliest
+                # attempt on ties.
+                kept = max(pool, key=lambda a: (-a.solver.unplaced_count, a.score))
             else:
-                slots, signature, score, final_unplaced = attempts[-1]
+                kept = attempts[-1]
+            slots, signature = kept.slots, kept.signature
+            score = kept.score if soft_rules else None
+            instance.score_breakdown = kept.breakdown
+            instance.unplaced_sessions = kept.solver.unplaced_report()
+            if kept.solver.unplaced_count:
+                unplaced_by_instance[i + 1] = kept.solver.unplaced_count
 
             accepted_signatures.append(signature)
             for slot in slots:
@@ -374,10 +389,10 @@ class Scheduler:
         generation.score_best_instance = best_score
         generation.completed_at = datetime.utcnow()
         generation.run_duration_ms = int((time.time() - start) * 1000)
-        if final_unplaced:
-            generation.placement_warning = (
-                f"{final_unplaced} session(s) could not be placed "
-                f"in the final instance"
+        if unplaced_by_instance:
+            generation.placement_warning = "Sessions that could not be placed: " + (
+                ", ".join(f"{count} in instance {number}"
+                          for number, count in unplaced_by_instance.items())
             )
         self.db.commit()
 
@@ -559,6 +574,13 @@ class Scheduler:
             (s.student_group_id, s.day_of_week, s.slot_number, s.subject_id)
             for s in slots
         )
+
+    @classmethod
+    def _is_distinct(cls, attempt: "_Attempt", accepted: list[frozenset],
+                     minimum: int) -> bool:
+        """Whether an attempt differs enough from every accepted instance."""
+        return all(cls._hamming(attempt.signature, prev) >= minimum
+                   for prev in accepted)
 
     @staticmethod
     def _hamming(a: frozenset, b: frozenset) -> int:

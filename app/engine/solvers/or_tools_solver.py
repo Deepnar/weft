@@ -127,6 +127,7 @@ class ORToolsSolver(GreedySolver):
         # a bare float (1000.0 * 0) and crash; fail gracefully with zero slots
         # instead, exactly like greedy's empty-placement path.
         if not x:
+            self.unscheduled = list(sessions)
             self.unplaced_count = len(sessions)
             return self.committed_slots
 
@@ -370,13 +371,17 @@ class ORToolsSolver(GreedySolver):
                         slot_date=slot_date, is_manual_override=False,
                         batch_number=s.batch_number,
                         window_key=s.window_key,
+                        batch_list=s.batch_list,
                     ))
                 committed_sessions.add(si)
         # B9: the honest unplaced count — sessions the safety net DROPPED are
         # unplaced too. Counting ``chosen`` alone under-reported when a
         # committed-dependent rule (e.g. MAX_ONE_LAB_PER_DAY) rejected a
         # placement CP-SAT had optimised for.
-        self.unplaced_count = len(sessions) - len(committed_sessions)
+        self.unscheduled = [
+            s for si, s in enumerate(sessions) if si not in committed_sessions
+        ]
+        self.unplaced_count = len(self.unscheduled)
         return self.committed_slots
 
     def _greedy_fallback(self):

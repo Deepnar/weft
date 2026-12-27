@@ -1250,7 +1250,7 @@ def _phase3_ortools_robustness(s):
         # A run that could not place anything must surface that to the client
         # instead of looking like a clean success.
         assert gen["placement_warning"], gen
-        assert "could not be placed" in gen["placement_warning"], gen
+        assert "could not be placed: 3 in instance 1" in gen["placement_warning"], gen
 
     @test("a fully placed run has no placement_warning")
     def t_no_warning(client):
