@@ -1079,3 +1079,27 @@ script).
 **Follow-ups (OPEN).** The practical stream (a subject with LECTURE + LAB demand beyond the lab
 window model) may need the same treatment if a college schedules it that way; today lab demand
 is window-shaped from the grid, which is the TCET pattern.
+
+### DD-047 — An instance carries its own review data and its real grid
+
+**Status: Decided / Tested (backend). The frontend does not use it yet.**
+
+**Problem.** The solver knew why a session failed to place and how each soft rule scored, then
+threw both away; the run kept only a count for its last instance. A better-scoring attempt that
+dropped a session could also beat a complete one. Clients had no way to learn a profile's break
+slots or slot times, so the frontend hardcoded a break after slot 4, and moving a slot recomputed
+its times from the synthetic grid. A merged batch pair (DD-044) recorded only its lowest batch.
+
+**Decision.** Migration `b8f3d1a6e4c2` stores `score_breakdown` and `unplaced_sessions` on the
+instance and `batch_list` on the slot (existing slots are backfilled from their assignments).
+Reasons are computed against the finished timetable, so they describe what blocks the session
+now, not the order the solver tried things in. The fewest unplaced sessions wins; score breaks
+ties. `app/engine/time_grid.py` is the one source of slot times and breaks, served by
+`GET /instances/{id}/grid` and the two `/my/*` portals. Override checks also respect break slots
+and recognise a lab batch's own window, so changing one batch's room no longer clashes with its
+parallel siblings.
+
+**Measured.** 274 tests green (11 new). Golden COMP+IT unchanged: 21/21, zero unplaced, 0
+solver-attributable hour misses.
+
+**Follow-ups (OPEN).** Instances generated before the migration have no breakdown or reasons.

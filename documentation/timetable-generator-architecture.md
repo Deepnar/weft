@@ -88,6 +88,8 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → f7b2c8d4e1a3   student_groups.home_room_id / home_room_secondary_id (venue, A5)
    → a1b3c5d7e9f1   assignments.block_length + slots.window_key (lab windows, A1)
    → b6c2d4e8f0a2   assignments.source + faculty_subject_competency + generations.feasibility_report (Phase 3)
+   → d4e8f2a6c0b1   assignments.tutorial_hours (DD-046)
+   → b8f3d1a6e4c2   instances.score_breakdown/unplaced_sessions + slots.batch_list (DD-047)
 ```
 
 There are **25 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
@@ -535,6 +537,8 @@ CREATE TABLE timetable_instances (
     label           VARCHAR(100),
     soft_score      FLOAT,                                            -- weighted mean in [0,1]; see §3.3
     hard_violations INTEGER NOT NULL DEFAULT 0,
+    score_breakdown   JSON,                                           -- [{rule, weight, satisfaction}] (DD-047)
+    unplaced_sessions JSON,                                           -- unplaced sessions with blocking rules (DD-047)
     status          instancestatus NOT NULL DEFAULT 'DRAFT',          -- DRAFT | SELECTED | PUBLISHED | ARCHIVED
     selected_by     INTEGER REFERENCES admins(id),
     selected_at     TIMESTAMP,
@@ -557,6 +561,7 @@ CREATE TABLE timetable_slots (
     student_group_id  INTEGER REFERENCES student_groups(id),
     batch_number      INTEGER,                                        -- per-batch lab practical (DD-024)
     window_key        VARCHAR(64),                                    -- lab-window identity (A1)
+    batch_list        JSON,                                           -- every batch covered, e.g. [1, 2] for a merged pair (DD-047)
     session_type      sessiontype NOT NULL,                           -- LECTURE | LAB | TUTORIAL | SEMINAR | EVENT | EXAM | IP | FREE | CUSTOM
     is_manual_override BOOLEAN NOT NULL DEFAULT FALSE,
     override_reason   VARCHAR(300),
@@ -816,7 +821,9 @@ GET    /my/schedule                    Teacher self-service (DD-022 #1): the cal
                                         # published instance ids. Teacher role only; the caller's
                                         # Faculty row is found by email match (None when unmatched).
                                         # ?date=YYYY-MM-DD returns only that date's sessions with
-                                        # mid-year changes resolved (DD-022 #2).
+                                        # mid-year changes resolved (DD-022 #2). This and
+                                        # /my/timetable also carry `grid` (same shape as
+                                        # /instances/{id}/grid) and each slot's `batches`.
 GET    /my/timetable                   Student self-service (DD-022 #1): the caller's GROUP published
                                         # slots with names resolved. Student role only; the group is
                                         # found via StudentGroup.student_email match (None when unmatched).
@@ -968,6 +975,8 @@ GET    /instances                          List every generated instance, newest
                                         # so the literal list path is not shadowed).
 GET    /instances/{generation_id}      List every instance for a generation run
 GET    /instances/{instance_id}/slots  List every slot of an instance (ordered by day, slot)
+GET    /instances/{instance_id}/grid   The days and rows to draw the instance on: the source
+                                        # profile's real slot times, with break rows marked (DD-047)
 POST   /instances/{instance_id}/select Mark an instance as SELECTED (records selected_by/_at)
 POST   /instances/{instance_id}/publish  Publish (status=PUBLISHED); archives previously
                                         # PUBLISHED instances of the SAME generation; published
@@ -1093,7 +1102,7 @@ GET    /audit                          List most-recent-first audit entries
 `POST /generate` runs either **inline** (default, `ASYNC_GENERATION=false`) or through a **Celery worker** (`ASYNC_GENERATION=true`, §7.1). The run logic lives entirely in `Scheduler` (`app/engine/scheduler.py`), split into two entry points so the same code serves both modes:
 
 - `Scheduler.create_generation(...)` — resolves the input contract, computes the **pre-solve feasibility report** (A4) and persists the run row. A run whose demand cannot fit the real capacity (group weekly slots or room slots per type) is marked `FAILED` with the report as `error_log` and raises `FeasibilityError` → the API returns **409** with the report, instead of completing with a warning string. Missing/inactive profile or combination raises 404.
-- `Scheduler.solve_generation(run_id)` — loads the run row, re-resolves the profile from it, solves, and flips the row to `COMPLETED` (or `FAILED` + `error_log`), stamping `run_duration_ms`. It is what the worker calls. When a completed run dropped sessions (oversubscribed profile, no matching room), the solver's `unplaced_count` is written to `placement_warning` so the API surfaces it.
+- `Scheduler.solve_generation(run_id)` — loads the run row, re-resolves the profile from it, solves, and flips the row to `COMPLETED` (or `FAILED` + `error_log`), stamping `run_duration_ms`. It is what the worker calls. When a completed run dropped sessions (oversubscribed profile, no matching room), `placement_warning` names every affected instance and its count, and each instance stores the sessions themselves in `unplaced_sessions`: `app/engine/placement_report.py` re-checks every start time against the finished timetable and records which rules blocked it, in how many of the possible starts (DD-047).
 - `Scheduler.run(...)` — `create_generation` + `solve_generation` in one call; the synchronous HTTP path.
 
 Step-by-step:
@@ -1112,8 +1121,8 @@ Step-by-step:
    - **Instance #1: seed = `None`** (deterministic baseline) unless `variation="best"`.
    - **Instance #i (i > 0): seed = `i * 100 + attempt`**; with `variation="best"`, instance #1 is seeded too (`0 * 100 + attempt`) so a genuine optimum can be found.
    - For each attempt (up to `_DIVERSITY_ATTEMPTS = 6`): greedy shuffles `working_days` / `slot_times` / `rooms` — or reorders its search by the gap criterion for `minimize-teacher-gaps` / `minimize-student-gaps`; OR-Tools varies `solver.parameters.random_seed` and, for a gap criterion, adds a small secondary objective term (§5.2).
-    - **Acceptance (Phase 4, A6):** keep the first fingerprint whose Hamming distance from every already-accepted instance is ≥ `_DIVERSITY_MIN_DISTANCE = 1`; otherwise try the next seed. If all 6 attempts collide, the **last attempt** is kept (so a tiny problem still produces a result rather than a duplicate). **Quality is the default**: whenever at least one active soft rule exists, every attempt is scored and the **highest-scoring distinct attempt** is kept — for `variation="best"` *and* the default path — so the scheduler no longer takes the first different timetable. Without soft rules there is nothing to score and the first distinct attempt wins (diversity semantics unchanged).
-5. **Score & Rank.** If `enable_soft_constraint_scoring` is on AND there is at least one active soft rule, `score_instance(slots, soft_rules, ctx)` returns a weighted-mean satisfaction in `[0, 1]` and is stored on `instance.soft_score`; the best across instances is recorded on `generation.score_best_instance`. **With no soft rules at all**, `instance.soft_score` is left unset and `generation.score_best_instance` stays `NULL`, and `variation="best"` degrades to keeping the first attempt (there is nothing to score). (For OR-Tools, the same soft rules are also folded into the CP-SAT objective — §5.2 — so the solver *pursues* them during search.)
+    - **Acceptance (Phase 4, A6):** keep the first fingerprint whose Hamming distance from every already-accepted instance is ≥ `_DIVERSITY_MIN_DISTANCE = 1`; otherwise try the next seed. If all 6 attempts collide, the **last attempt** is kept (so a tiny problem still produces a result rather than a duplicate). **Quality is the default**: whenever at least one active soft rule exists, every attempt is scored and the **highest-scoring distinct attempt** is kept — for `variation="best"` *and* the default path — so the scheduler no longer takes the first different timetable. **Completeness outranks score (DD-047):** the attempt with the fewest unplaced sessions wins, and the score only decides between equals. Without soft rules there is nothing to score and the first distinct attempt wins (diversity semantics unchanged).
+5. **Score & Rank.** If `enable_soft_constraint_scoring` is on AND there is at least one active soft rule, `score_instance(slots, soft_rules, ctx)` returns a weighted-mean satisfaction in `[0, 1]` and is stored on `instance.soft_score`, with each rule's share kept in `instance.score_breakdown`; the best across instances is recorded on `generation.score_best_instance`. **With no soft rules at all**, `instance.soft_score` is left unset and `generation.score_best_instance` stays `NULL`, and `variation="best"` degrades to keeping the first attempt (there is nothing to score). (For OR-Tools, the same soft rules are also folded into the CP-SAT objective — §5.2 — so the solver *pursues* them during search.)
 6. **Commit & Return.** Scheduler sets `generation.status=COMPLETED`, `instances_produced`, `score_best_instance`, `completed_at`, `run_duration_ms` and `db.commit()`s. The router returns the row as the 201 response (sync) or the 202 PENDING snapshot (async). On failure `solve_generation` rolls the run back and marks the row `FAILED` with `error_log` (and `completed_at`) before re-raising — the sync router turns the re-raised exception into a 500, while the worker swallows it because the run row already records the outcome.
 
 ### 5.2 Solver Strategy
@@ -1253,12 +1262,20 @@ on. Lab sessions and groups without a venue keep the general pool.
 #### Time grid (`slot_times` + `break_slots`)
 
 The profile's `slot_times` param (JSON list of `[start, end]` per slot, read
-verbatim from the published grid) defines the grid; `_build_slot_times` returns
+verbatim from the published grid) defines the grid; `build_slot_times`
+(`app/engine/time_grid.py`, shared by the solvers, the override checks and the
+grid endpoints) returns
 them as-is and only falls back to synthetic `day_start_time` +
 `slot_duration_minutes` arithmetic for colleges that never supply a grid (A2).
 `break_slots` names the numbered non-teaching slots: the scans never propose
 them and the structural `NO_TEACHING_IN_BREAK_SLOT` rule rejects anything that
-spans one.
+spans one. Manual overrides apply the same rule and take their times from the
+same grid.
+
+`grid_layout` turns this into display rows. When several profiles contribute (a
+teacher's divisions can break at different times), a slot is a break row only if
+every profile agrees and nothing is placed in it. A gap between two slots
+becomes a break row without a slot number.
 
 ### 5.3 Multiple Instances Strategy
 

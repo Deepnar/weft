@@ -295,6 +295,19 @@ per-year document.
 
 ---
 
+## 🧭 Phase 6 — Timetable page and review data — backend half (DD-047)
+
+- [x] Real slot times and breaks served by `GET /instances/{id}/grid` and the `/my/*` portals
+- [x] `batch_list` on slots, so a merged pair names both batches
+- [x] Unplaced sessions with reasons, and the per-rule score breakdown, stored per instance
+- [x] Complete attempts outrank better-scoring incomplete ones
+- [x] Overrides use the real grid, respect breaks, and accept changes to one lab batch
+- [ ] Frontend: draw the served grid, batch cells, tutorial style, print layout, review panel
+
+**Measured:** 274 tests green (11 new); golden COMP+IT 21/21, zero unplaced.
+
+---
+
 ## 🧪 Phase 5 — Prove it, and prove it stays proved — first tranche (16 Aug 2026, A8/D4/D3/DD-046)
 
 The audit's "tests measure mechanics, not timetable quality" finding, answered with numbers.
