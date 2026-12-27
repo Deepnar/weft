@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import date, time
 
+from app.schemas.generation import GridLayout
+
 
 class MyFaculty(BaseModel):
     id: int
@@ -31,6 +33,7 @@ class MySlot(BaseModel):
     group_name: str | None = None
     faculty_name: str | None = None
     session_type: str
+    batches: list[int] = []
     is_manual_override: bool = False
 
 
@@ -43,6 +46,8 @@ class MyScheduleResponse(BaseModel):
     """
     faculty: MyFaculty | None
     slots: list[MySlot]
+    # The weekly grid (days, slot times, breaks) to draw the slots on.
+    grid: GridLayout | None = None
     published_instance_ids: list[int]
 
 
@@ -54,6 +59,8 @@ class MyTimetableResponse(BaseModel):
     """
     group: MyGroup | None
     slots: list[MySlot]
+    # The weekly grid (days, slot times, breaks) to draw the slots on.
+    grid: GridLayout | None = None
     published_instance_ids: list[int]
 
 

@@ -6,13 +6,14 @@ from app.models.admin import Admin
 from app.models.generation import (TimetableInstance, TimetableSlot,
                                     InstanceStatus, TimetableGeneration)
 from app.models.profiles import ResourceType
-from app.schemas.generation import (InstanceResponse, SlotResponse,
+from app.schemas.generation import (GridLayout, InstanceResponse, SlotResponse,
                                     SlotOverride, SlotOverrideDraft)
 from app.utils.auth import get_current_admin, require_roles
 from app.utils.pagination import Pagination, pagination, paginate
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.scheduler import Scheduler
+from app.engine.time_grid import break_slot_numbers, build_slot_times, grid_layout
 from app.services.settings_service import get_settings
 from app.services import notification_service
 from datetime import datetime, time
@@ -92,6 +93,24 @@ def get_slots(
         )
     ).all()
     return slots
+
+@router.get("/{instance_id}/grid", response_model=GridLayout)
+def get_grid(
+    instance_id: int,
+    db: Session = Depends(get_db),
+):
+    """The days and rows to draw this instance on: the source profile's real
+    slot times and breaks, not something inferred from the placed sessions."""
+    if db.get(TimetableInstance, instance_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Instance {instance_id} not found"
+        )
+    slots = db.scalars(
+        select(TimetableSlot).where(TimetableSlot.instance_id == instance_id)
+    ).all()
+    _, resolved = _generation_profile(db, instance_id)
+    return grid_layout([resolved.params] if resolved else [], slots)
 
 @router.post("/{instance_id}/select", response_model=InstanceResponse)
 def select_instance(
@@ -214,8 +233,7 @@ def override_slot(
     # the client only sent the slot index.
     _, resolved = _generation_profile(db, instance_id)
     if resolved is not None and "slot_number" in update_data:
-        grid = _slot_time_grid(resolved)
-        slot_times = grid.get(slot.slot_number)
+        slot_times = _slot_times(resolved).get(slot.slot_number)
         if slot_times:
             slot.start_time, slot.end_time = slot_times
 
@@ -231,6 +249,8 @@ def override_slot(
         subject_id=slot.subject_id,
         session_type=slot.session_type,
         slot_date=slot.slot_date,
+        batch_number=slot.batch_number,
+        window_key=slot.window_key,
     )
     violations = _check_candidate(db, candidate, instance_id, slot_id)
     if violations:
@@ -286,8 +306,7 @@ def revalidate_slot(
     # proposed (the client shouldn't need to know day_start_time/durations).
     _, resolved = _generation_profile(db, instance_id)
     if resolved is not None:
-        grid = _slot_time_grid(resolved)
-        slot_times = grid.get(slot_number)
+        slot_times = _slot_times(resolved).get(slot_number)
         if slot_times:
             start_time, end_time = slot_times
 
@@ -303,52 +322,16 @@ def revalidate_slot(
         subject_id=slot.subject_id,
         session_type=slot.session_type,
         slot_date=slot.slot_date,
+        batch_number=slot.batch_number,
+        window_key=slot.window_key,
     )
     violations = _check_candidate(db, candidate, instance_id, slot_id)
     return {"slot_id": slot_id, "violations": [str(v) for v in violations]}
 
 
-def _slot_time_grid(resolved) -> dict[int, tuple[time, time]]:
-    """Build ``{slot_number: (start, end)}`` from the profile's time params.
-
-    Mirrors the greedy solver's ``_build_slot_times`` so an override that moves
-    a session to a new slot gets the correct start/end times without the
-    frontend needing to know the profile's ``day_start_time`` / duration.
-    """
-    params = resolved.params
-
-    def _parse_start(value) -> tuple[int, int]:
-        try:
-            hour_str, minute_str = str(value).split(":")
-            return int(hour_str), int(minute_str)
-        except (ValueError, AttributeError):
-            return 9, 0
-
-    def _as_int(key: str, default: int) -> int:
-        try:
-            return int(params.get(key, default))
-        except (TypeError, ValueError):
-            return default
-
-    slot_duration = _as_int("slot_duration_minutes", 60)
-    slots_per_day = _as_int("slots_per_day", 7)
-    lunch_after = _as_int("lunch_break_after_slot", 3)
-    lunch_duration = _as_int("lunch_break_duration_minutes", 60)
-
-    current_hour, current_minute = _parse_start(params.get("day_start_time", "09:00"))
-    grid: dict[int, tuple[time, time]] = {}
-    for i in range(1, slots_per_day + 1):
-        start = time(current_hour, current_minute)
-        total_minutes = current_hour * 60 + current_minute + slot_duration
-        end = time(total_minutes // 60, total_minutes % 60)
-        grid[i] = (start, end)
-        current_hour = total_minutes // 60
-        current_minute = total_minutes % 60
-        if i == lunch_after:
-            lunch_total = current_hour * 60 + current_minute + lunch_duration
-            current_hour = lunch_total // 60
-            current_minute = lunch_total % 60
-    return grid
+def _slot_times(resolved) -> dict[int, tuple[time, time]]:
+    """``{slot_number: (start, end)}`` for the profile's grid."""
+    return {n: (start, end) for n, start, end in build_slot_times(resolved.params)}
 
 
 def _generation_profile(db: Session, instance_id: int):
@@ -409,5 +392,6 @@ def _check_candidate(db: Session, candidate: SlotCandidate, instance_id: int,
         settings=get_settings(db),
         reserved=Scheduler(db)._load_published_conflicts(exempt_groups=exempt_groups),
         hard_constraints=hard_constraints,
+        break_slots=break_slot_numbers(resolved.params) if resolved else None,
     )
     return checker.check_all(candidate)

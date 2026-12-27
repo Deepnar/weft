@@ -23,8 +23,10 @@ from app.database import get_db
 from app.models.admin import Admin
 from app.models.faculty import Faculty
 from app.models.groups import StudentGroup
-from app.models.generation import (TimetableInstance, TimetableSlot,
-                                   InstanceStatus)
+from app.engine.profile_resolver import ProfileResolver
+from app.engine.time_grid import grid_layout
+from app.models.generation import (TimetableGeneration, TimetableInstance,
+                                   TimetableSlot, InstanceStatus)
 from app.utils.auth import get_current_admin, require_roles
 from app.schemas.my import (MyFaculty, MySlot, MyScheduleResponse,
                             MyTimetableResponse, MyTodayResponse, MyGroup)
@@ -124,10 +126,39 @@ def _my_slots(db: Session, *, faculty_id: int | None = None,
             room_code=room.room_code if room else None,
             group_name=group.name if group else None,
             faculty_name=fac.name if fac else None,
+            batches=s.batch_list or ([s.batch_number] if s.batch_number else []),
             session_type=getattr(s.session_type, "value", s.session_type),
             is_manual_override=s.is_manual_override,
         ))
     return out
+
+
+def _my_grid(db: Session, *, faculty_id: int | None = None,
+             group_id: int | None = None) -> dict:
+    """The weekly grid behind the caller's published slots.
+
+    A teacher's divisions can keep different breaks, so every source profile
+    contributes (see :func:`app.engine.time_grid.grid_layout`).
+    """
+    query = (
+        select(TimetableSlot, TimetableGeneration)
+        .join(TimetableInstance, TimetableSlot.instance_id == TimetableInstance.id)
+        .join(TimetableGeneration,
+              TimetableInstance.generation_id == TimetableGeneration.id)
+        .where(TimetableInstance.status == InstanceStatus.PUBLISHED)
+    )
+    if faculty_id is not None:
+        query = query.where(TimetableSlot.faculty_id == faculty_id)
+    if group_id is not None:
+        query = query.where(TimetableSlot.student_group_id == group_id)
+    rows = db.execute(query).all()
+    sources = {(g.profile_id, g.combination_id) for _, g in rows}
+    params = [
+        ProfileResolver(db).resolve(
+            profile_id=p, combination_id=c, require_active=False).params
+        for p, c in sorted(sources, key=str) if p or c
+    ]
+    return grid_layout(params, [s for s, _ in rows])
 
 
 def _faculty_schema(f: Faculty) -> MyFaculty:
@@ -157,6 +188,7 @@ def my_schedule(db: Session = Depends(get_db),
     slots = _my_slots(db, faculty_id=faculty.id, on_date=date)
     ids = [i.id for i in _published_instances(db)]
     return MyScheduleResponse(faculty=_faculty_schema(faculty), slots=slots,
+                              grid=_my_grid(db, faculty_id=faculty.id),
                               published_instance_ids=ids)
 
 
@@ -177,6 +209,7 @@ def my_timetable(db: Session = Depends(get_db),
     slots = _my_slots(db, group_id=group.id, on_date=date)
     ids = [i.id for i in _published_instances(db)]
     return MyTimetableResponse(group=_group_schema(group), slots=slots,
+                               grid=_my_grid(db, group_id=group.id),
                                published_instance_ids=ids)
 
 
