@@ -243,6 +243,8 @@ def _phase2_windows(s):
         # window then has 3 members and co-locates on one day+slot.
         assert len(lab) == 3, f"expected 3 merged sessions, got {len(lab)}"
         assert {s["batch_number"] for s in lab} == {1, 3, 4}, lab
+        # The merged slot still names both of its batches for the grid.
+        assert sorted(s["batch_list"] for s in lab) == [[1, 2], [3], [4]], lab
         assert len({s["day_of_week"] for s in lab}) == 1, lab
         assert len({s["slot_number"] for s in lab}) == 1, lab
 
