@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
+import { downloadFile } from "@/lib/api";
 import { useAllInstances } from "@/hooks/use-resources";
 import { ProtectedShell } from "@/components/ProtectedShell";
 import { Button } from "@/components/ui/button";
@@ -25,17 +26,8 @@ export default function ExportsPage() {
   async function download() {
     if (!instanceId) return;
     try {
-      const token = typeof window !== "undefined" ? window.localStorage.getItem("timetable_token") : null;
-      const res = await fetch(`http://localhost:8000/api/v1/export/instances/${instanceId}/${format}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) throw new Error(res.statusText);
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `instance-${instanceId}.${format}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadFile(`/api/v1/export/instances/${instanceId}/${format}`,
+        `instance-${instanceId}.${format === "ical" ? "ics" : format}`);
       toast.success("Download started");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed");

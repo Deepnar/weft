@@ -104,7 +104,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (!response.ok) {
     const detail = data?.detail;
     const message =
-      typeof detail === "string" ? detail : Array.isArray(detail) ? "Validation error" : response.statusText;
+      typeof detail === "string" ? detail
+        : Array.isArray(detail) ? "Validation error"
+        : typeof detail?.message === "string" ? detail.message
+        : response.statusText;
     throw new ApiError(response.status, message);
   }
 
@@ -113,6 +116,21 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 export async function apiGet<T>(path: string, params?: RequestOptions["params"]): Promise<T> {
   return request<T>(path, { params });
+}
+
+/** Fetch a protected file and hand it to the browser as a download. */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
