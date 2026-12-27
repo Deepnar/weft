@@ -818,6 +818,12 @@ def _no_group_double_book(candidate, committed, config, ctx) -> Optional[str]:
     return None
 
 
+def _same_window(candidate, committed_slot) -> bool:
+    """Whether both belong to one lab window (any batch, any of its hours)."""
+    key = getattr(candidate, "window_key", None)
+    return key is not None and key == getattr(committed_slot, "window_key", None)
+
+
 def _is_parallel_sibling(candidate, committed_slot) -> bool:
     """Whether a committed slot is the same lab window as the candidate.
 
@@ -1123,6 +1129,8 @@ def _lab_rotation_complete(candidate, committed, config, ctx) -> Optional[str]:
             continue
         if s.batch_number is None or s.subject_id is None:
             continue
+        if _same_window(candidate, s):
+            continue  # the other hours of the candidate's own lab block
         stype = getattr(s, "session_type", None)
         value = getattr(stype, "value", stype)
         if value != "LAB":
@@ -1161,7 +1169,7 @@ def _max_one_lab_per_day(candidate, committed, config, ctx) -> Optional[str]:
                     and s.day_of_week == candidate.day_of_week
                     and (s.session_type or "").upper() == "LAB"]
     for s in day_labs:
-        if not _is_parallel_sibling(candidate, s):
+        if not _is_parallel_sibling(candidate, s) and not _same_window(candidate, s):
             return (
                 f"group {candidate.student_group_id} already has a lab "
                 f"window on day {candidate.day_of_week}"

@@ -101,6 +101,10 @@ def _candidate_for(slot: TimetableSlot, *, faculty_id, room_id,
         subject_id=slot.subject_id,
         session_type=slot.session_type,
         slot_date=slot.slot_date,
+        # Without these a lab batch looks like a clash with its own parallel
+        # siblings and every cover/room change on a practical is rejected.
+        batch_number=slot.batch_number,
+        window_key=slot.window_key,
     )
 
 
