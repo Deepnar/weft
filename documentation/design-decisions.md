@@ -1082,7 +1082,7 @@ is window-shaped from the grid, which is the TCET pattern.
 
 ### DD-047 — An instance carries its own review data and its real grid
 
-**Status: Decided / Tested (backend). The frontend does not use it yet.**
+**Status: Decided / Tested.**
 
 **Problem.** The solver knew why a session failed to place and how each soft rule scored, then
 threw both away; the run kept only a count for its last instance. A better-scoring attempt that
@@ -1103,3 +1103,6 @@ parallel siblings.
 solver-attributable hour misses.
 
 **Follow-ups (OPEN).** Instances generated before the migration have no breakdown or reasons.
+Regenerating a division that is already published is blocked by its own live timetable, because
+published slots of other generations stay reserved; the new reasons make this visible. Decide
+whether a run should ignore the published slots of the groups it is replacing.

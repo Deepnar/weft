@@ -13,7 +13,7 @@ Read `AGENTS.md` (repo root) first — commands, test entry points, commit rules
 ## The one-paragraph situation
 
 **Phase 5's core is DONE: fidelity scorer, synthetic problems, golden test, the tutorial-stream
-fix (DD-046), and IT re-admission — 263 tests green, golden COMP+IT 21/21 divisions with zero
+fix (DD-046), and IT re-admission — 274 tests green, golden COMP+IT 21/21 divisions with zero
 unplaced, pushed.** Phase 3b (constraint editing) and Phase 4's engine work are complete
 (DD-042..045): tiers, facts document, positional cell parsing, pair merging, fail-fast/indexed
 checking, most-constrained-first, quality-default, published-load caps. **Phase 5:** the A8
@@ -62,33 +62,23 @@ Full detail per phase is in `system-audit-and-plan.md` **Part E**. Findings are 
 3. **Retire `build_synthetic_branches.py` as a scoring input** — done in practice (synthetic
    problems + golden replaced it); the script can stay for demo data but nothing scores on it.
 
-### Phase 6 — Frontend (4–6 days) ← the big remaining chunk
+### Phase 6 — Frontend
 
-**Confirmed on the live site (16 Aug 2026, COMP-SE-A/B instance pages):** the two visible
-grid defects are exactly C2 + C3/C4, verified in code — the backend data is correct:
+Items 1, 2, 3, 5 and 6 are done (DD-047): real breaks and times, batch cells and merged pairs,
+tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
+`uv run alembic upgrade head` first; the migration is `b8f3d1a6e4c2`. Still open on these pages:
 
-1. **Print stylesheet** — A4 landscape, one division per page. **[C1]**
-2. **Redesign the parallel-batch cell** — `CellStack` (`TimetableGrid.tsx:194`) stacks 4 lab
-   batches in a 76px row (`TimetableGrid.tsx:87`); text clips and batch badges overlap
-   (COMP-SE-A Mon/Tue/Wed 08:30, Thu 14:30). A 2×2 split layout or auto-grown row height.
-   DD-044 merged pairs record the representative batch on the slot — show the full pair from
-   `window_key`/`batch_list`. **[C2]**
-3. **Real break + slot times reach the grid** — `breakAfterSlot={4}` is **hardcoded**
-   (`instances/[id]/page.tsx:153`), so the break row is wrong for every division whose break is
-   not slot 4 (SE-C: 5, TE-B: 3, BE-*: 6), and the break slot renders as an **empty unlabeled
-   row** because `slotTime` is derived from *placed* slots (`use-grid-sessions.ts:84-95`) —
-   nothing is placed in the break slot, so its label falls back to a bare `"4"`. The backend
-   already has the truth (`break_slots` + verbatim `slot_times` per profile) but the instance
-   page never fetches profile params. Fix: `breakSlots: number[]` prop + required `slotTime`,
-   fed from the profile's params. **[C3, C4]**
+- The PDF export (`app/services/export_service.py`) lists one batch of a merged pair, has no break
+  rows, and does not start each group on a new page. The browser print layout does all three.
+- Compare draws one grid per instance, so an instance with several divisions overlaps there.
+- Regenerating an already published division is blocked by its own live timetable (DD-047).
+- The sidebar links to `/constraints`, `/settings` and `/users`, which have no pages.
+- "Diff vs published" from item 6 is not built.
+
 4. **Constraint editor UI** — the Phase 3b done-when: `GET /constraints/types` returns
    tier + config JSON-schema per type; the editor renders a form from it and writes
    `hard_constraints` rows (profile_id NULL for college defaults) and `PUT /settings` facts
    (config_json merges). Include the DD-039 toggle affordance.
-5. **Tutorial badges** — DD-046 sessions are TUTORIAL-typed now; the grid should render the
-   tutorial stream distinctly.
-6. Post-generation review: score breakdown, unplaced list **with reasons** (the checker already
-   produces them and they are discarded), diff vs published. **[C6]**
 7. Accessibility: grid semantics, keyboard nav, non-colour subject encoding; move route protection
    from `ProtectedShell` to middleware. **[C7]**
 
@@ -101,6 +91,15 @@ grid defects are exactly C2 + C3/C4, verified in code — the backend data is co
    (cohort instance vs solve-once-slice-per-division) with the frontend.
 3. **Construct-then-repair LNS** (A11) — greedy constructs; CP-SAT re-optimises small
    neighbourhoods. **Never post-filter a CP-SAT answer.**
+
+### Release readiness (not started)
+
+- GitHub Actions: backend tests, frontend typecheck and build.
+- Full compose stack from scratch in a browser: login, generate, view, compare, publish, export.
+  Compose publishes fixed ports, has a placeholder `SECRET_KEY`, and the backend image lacks
+  `scripts/`, so there is no demo seed inside the container.
+- Real staff names remain in `scripts/seed_demo.py`, `info/import/` and `info/02-departments/`.
+- README rewrite with screenshots of demo data; free hosting for the demo.
 
 ### Phase 7 — Security hardening (2 days)
 

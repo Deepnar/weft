@@ -295,16 +295,21 @@ per-year document.
 
 ---
 
-## 🧭 Phase 6 — Timetable page and review data — backend half (DD-047)
+## 🧭 Phase 6 — Timetable page and review data (DD-047)
 
 - [x] Real slot times and breaks served by `GET /instances/{id}/grid` and the `/my/*` portals
 - [x] `batch_list` on slots, so a merged pair names both batches
 - [x] Unplaced sessions with reasons, and the per-rule score breakdown, stored per instance
 - [x] Complete attempts outrank better-scoring incomplete ones
 - [x] Overrides use the real grid, respect breaks, and accept changes to one lab batch
-- [ ] Frontend: draw the served grid, batch cells, tutorial style, print layout, review panel
+- [x] Frontend draws the served grid: real breaks and times, blocks spanning rows, batch cells that
+  grow instead of clipping, merged pairs as `B1+B2`, tutorials dashed with a tag
+- [x] One grid per division, printed on A4 landscape, one division per page
+- [x] Review panel on the instance page: unplaced sessions with reasons, score per rule
+- [x] Compare matches parallel batches one by one
 
-**Measured:** 274 tests green (11 new); golden COMP+IT 21/21, zero unplaced.
+**Measured:** 274 tests green (11 new); golden COMP+IT 21/21, zero unplaced. In a browser, all
+21 published divisions print on one page with no clipped cell.
 
 ---
 
