@@ -48,12 +48,7 @@ rough_plan.md
 # script embeds the extracted shape; sample/ is not read at runtime.
 sample/
 
-# TCET website crawl archives (raw downloads + extracted text incl. result
-# registers with student names) — local-only; the committed info/ docs carry
-# the structure, not the personal data. text/html (plain page conversions)
-# is committed so doc references to source pages resolve; pdf/drive/ocr
-# extraction stay local (they include result registers).
+# TCET website crawl archives (raw downloads + extracted page text). They hold
+# personal emails, phone numbers and result registers, so they stay local-only.
 info/raw/
-info/text/pdf/
-info/text/drive/
-info/text/ocr/
+info/text/
