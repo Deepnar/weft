@@ -12,6 +12,14 @@ export default function NewsPage() {
       wide="the loom"
       lead={<>What changed, newest first. Every single change is on <a href={`${REPO}/commits/main`} className="link">GitHub</a>.</>}
       sections={[{
+        id: "1-0-1", title: "1.0.1, December 2026",
+        body: (
+          <ul>
+            <li><strong>Emails.</strong> A link for a forgotten password, a check that an email is yours, and word when your password changes.</li>
+            <li><strong>Easier to find.</strong> Search engines and shared links show what each page is about.</li>
+          </ul>
+        ),
+      }, {
         id: "1-0-0", title: "1.0.0, December 2026",
         body: (
           <>

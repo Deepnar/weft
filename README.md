@@ -23,6 +23,9 @@
 Teachers, rooms and labs are shared, so one class's timetable decides what the next can have. By hand
 that takes weeks. Weft plans all of them together: 18 classes, two complete options, about 12 seconds.
 
+**Use it now: [weft-timetables.vercel.app](https://weft-timetables.vercel.app).** Free, without a card. Or
+[run it yourself](#try-it).
+
 ## What you get
 
 - **Whole plans to choose from.** Up to three, with one line per class, so you can judge a college's
