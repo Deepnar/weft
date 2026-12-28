@@ -102,6 +102,11 @@ def start_batch(
         except Exception:
             logger.exception("Broker unreachable; planning batch %s here", batch.id)
             background.add_task(run_batch, batch.id)
+    elif settings.VERCEL:
+        # A serverless function may be frozen once it has answered, so there the
+        # work comes first. Progress can be read from another request meanwhile.
+        run_batch(batch.id)
+        db.refresh(batch)
     else:
         background.add_task(run_batch, batch.id)
     return _summary(db, batch)

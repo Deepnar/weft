@@ -30,6 +30,7 @@ from typing import Callable, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
+from app.engine.run_reads import RunReads
 from app.models.groups import StudentGroup
 from app.models.rooms import Room, RoomBlackout
 from app.models.subjects import Subject
@@ -297,6 +298,7 @@ class ConstraintContext:
         settings=None,
         reserved: dict[str, set[tuple]] | None = None,
         break_slots: set[int] | None = None,
+        reads: RunReads | None = None,
     ):
         self.db = db
         self.committed_slots = committed_slots
@@ -307,12 +309,13 @@ class ConstraintContext:
         # committed list in place between calls): one O(committed) pass saves
         # every validator a full scan (A6).
         self._day_index: dict[tuple, list] | None = None
-        self._group_cache: dict[int, Optional[StudentGroup]] = {}
-        self._subject_cache: dict[int, Optional[Subject]] = {}
-        self._room_cache: dict[int, Optional[Room]] = {}
-        self._faculty_cache: dict[int, Optional[Faculty]] = {}
-        self._unavailability_cache: dict[int, list] = {}
-        self._blackout_cache: dict[int, list] = {}
+        reads = reads or RunReads()
+        self._group_cache: dict[int, Optional[StudentGroup]] = reads.groups
+        self._subject_cache: dict[int, Optional[Subject]] = reads.subjects
+        self._room_cache: dict[int, Optional[Room]] = reads.rooms
+        self._faculty_cache: dict[int, Optional[Faculty]] = reads.faculty
+        self._unavailability_cache: dict[int, list] = reads.unavailability
+        self._blackout_cache: dict[int, list] = reads.blackouts
 
     # ── committed-slot index (A6) ────────────────────────────
     def rebuild_index(self) -> None:

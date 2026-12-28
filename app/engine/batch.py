@@ -19,6 +19,7 @@ from app.engine.campus import CampusPlanner
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.quality import assess
 from app.engine.reservations import reservations
+from app.engine.run_reads import RunReads
 from app.engine.scheduler import FeasibilityError, Scheduler
 from app.engine.scorer import ScoringContext, combine, score_breakdown
 from app.engine.time_grid import break_slot_numbers
@@ -149,12 +150,14 @@ def _solve(db: Session, batch: TimetableBatch) -> None:
     groups = {g for p in profiles for g in p.resource_ids(ResourceType.STUDENT_GROUP)}
     outside = scheduler.published_slots(exempt_groups=groups)
 
+    reads = RunReads()
     solved = []
     for option in range(options):
         planner = CampusPlanner(
             profiles,
             lambda profile, seed: scheduler._make_solver(
-                AlgorithmType.GREEDY, profile, 0, seed=seed, variation=variation),
+                AlgorithmType.GREEDY, profile, 0, seed=seed, variation=variation,
+                reads=reads),
             outside, variation=variation, seed=option)
         solved.append(planner.run(
             budget_s=_BUDGET_S,

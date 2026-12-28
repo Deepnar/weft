@@ -107,6 +107,19 @@ def _batches(s):
             db.close()
         assert states == ["PUBLISHED", "DRAFT"], states
 
+    @test("on Vercel the plan is finished before the answer is sent")
+    def t_serverless(client):
+        from app.router import batches
+        seed_two_profiles()
+        headers = auth_headers(login_token(client))
+        assert _start(client, headers).json()["status"] == "PENDING"
+        batches.settings.VERCEL = True
+        try:
+            r = _start(client, headers)
+        finally:
+            batches.settings.VERCEL = False
+        assert r.status_code == 202 and r.json()["status"] == "COMPLETED", r.text
+
     @test("bad requests are refused before anything is stored")
     def t_validation(client):
         ids = seed_two_profiles()
@@ -128,4 +141,4 @@ def _batches(s):
         assert client.get("/batches/1", headers=headers).status_code == 404
         assert client.get("/batches/").status_code == 401
 
-    return [t_clash_free, t_publish, t_conflict, t_validation]
+    return [t_clash_free, t_publish, t_conflict, t_serverless, t_validation]

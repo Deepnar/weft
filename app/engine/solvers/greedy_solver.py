@@ -25,6 +25,7 @@ from app.models.subject_assignments import SubjectAssignment
 from app.models.generation import TimetableSlot, SessionType, VariationMode
 from app.models.settings import CollegeSettings
 from app.services.settings_service import get_settings
+from app.engine.run_reads import RunReads
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
 from app.engine.improver import Improver, Unit
 from app.engine.placement_report import describe_unplaced
@@ -100,8 +101,11 @@ class GreedySolver:
         instance_id: int,
         seed: int | None = None,
         variation: VariationMode = VariationMode.RANDOM,
+        reads: RunReads | None = None,
     ):
         self.db = db
+        # What this solver reads; shared when many solvers plan together.
+        self.reads = reads or RunReads()
         # The resolved profile is the solver's entire input contract — either a
         # single profile or the merged view of a combination (see
         # app/engine/profile_resolver.py). Nothing is read from the DB by id.
@@ -298,22 +302,25 @@ class GreedySolver:
         )
         if profile_group_ids:
             query = query.where(SubjectAssignment.group_id.in_(profile_group_ids))
-        assignments = self.db.scalars(query).all()
+        # The rows are the same for every solver of this profile in one run.
+        key = (tuple(profile_subject_ids), tuple(profile_group_ids))
+        assignments = self.reads.once(
+            ("assignments", *key), lambda: self.db.scalars(query).all())
 
         # Pre-fetch subjects to know which dept they belong to
         subjects = {
             s.id: s
-            for s in self.db.scalars(
+            for s in self.reads.once(("subjects", *key), lambda: self.db.scalars(
                 select(Subject).where(Subject.id.in_(profile_subject_ids))
-            ).all()
+            ).all())
         }
         # Pre-fetch groups to detect cross-department sessions
         group_ids = {a.group_id for a in assignments}
         groups = {
             g.id: g
-            for g in self.db.scalars(
+            for g in self.reads.once(("groups", *key), lambda: self.db.scalars(
                 select(StudentGroup).where(StudentGroup.id.in_(group_ids))
-            ).all()
+            ).all())
         } if group_ids else {}
 
         # Group batched lab rows into WINDOWS (A1). A window is
@@ -381,13 +388,7 @@ class GreedySolver:
         # (is-lab, is-cross-dept) ignored every factor that actually decides
         # feasibility. The room domain mirrors _get_rooms: labs match the lab
         # pool, non-lab sessions with a home room are restricted to it.
-        room_pool_ids = self._get_profile_resources(ResourceType.ROOM)
-        room_pool = [
-            r for r in self.db.scalars(
-                select(Room).where(Room.id.in_(room_pool_ids),
-                                   Room.is_active == True)
-            ).all()
-        ]
+        room_pool = self._active_rooms()
         faculty_demand: dict[int, int] = defaultdict(int)
         group_demand: dict[int, int] = defaultdict(int)
         for a in assignments:
@@ -571,11 +572,14 @@ class GreedySolver:
             ))
 
     def _group_by_id(self, group_id: int):
-        if not hasattr(self, "_group_cache"):
-            self._group_cache: dict[int, StudentGroup] = {}
-        if group_id not in self._group_cache:
-            self._group_cache[group_id] = self.db.get(StudentGroup, group_id)
-        return self._group_cache[group_id]
+        if group_id not in self.reads.groups:
+            self.reads.groups[group_id] = self.db.get(StudentGroup, group_id)
+        return self.reads.groups[group_id]
+
+    def _subject_by_id(self, subject_id: int):
+        if subject_id not in self.reads.subjects:
+            self.reads.subjects[subject_id] = self.db.get(Subject, subject_id)
+        return self.reads.subjects[subject_id]
 
     def _derive_lab_batch_count(self, group_id: int) -> int:
         """How many lab batches a division's practicals split into.
@@ -662,7 +666,7 @@ class GreedySolver:
                 # teacher; the representative batch is recorded on the slot and
                 # the full coverage list rides along for the UI/rotation.
                 for b, (subj_id, fid) in sorted(s.window_members.items()):
-                    member_subject = self.db.get(Subject, subj_id)
+                    member_subject = self._subject_by_id(subj_id)
                     reqs = effective_requirements(member_subject) if member_subject else s.room_requirements
                     expanded.append(SessionToSchedule(
                         subject_id=subj_id,
@@ -888,12 +892,15 @@ class GreedySolver:
             self._rooms_cache[key] = self._find_rooms(requirements, session)
         return self._rooms_cache[key]
 
-    def _find_rooms(self, requirements: dict, session=None) -> list[Room]:
+    def _active_rooms(self) -> list[Room]:
+        """The profile's rooms that are in use."""
         room_ids = self._get_profile_resources(ResourceType.ROOM)
-        rooms = self.db.scalars(
+        return self.reads.once(("rooms", *room_ids), lambda: self.db.scalars(
             select(Room).where(Room.id.in_(room_ids), Room.is_active == True)
-        ).all()
-        matching = [r for r in rooms if room_matches_requirements(r, requirements)[0]]
+        ).all())
+
+    def _find_rooms(self, requirements: dict, session=None) -> list[Room]:
+        matching = [r for r in self._active_rooms() if room_matches_requirements(r, requirements)[0]]
 
         is_lab = (
             getattr(session, "session_type", None) is not None
@@ -929,7 +936,7 @@ class GreedySolver:
         group_id = getattr(session, "student_group_id", None)
         if group_id is None:
             return set()
-        group = self.db.get(StudentGroup, group_id)
+        group = self._group_by_id(group_id)
         if group is None:
             return set()
         ids = {group.home_room_id, group.home_room_secondary_id}
@@ -1133,6 +1140,7 @@ class GreedySolver:
             reserved=self.reserved_conflicts,
             hard_constraints=self._load_hard_constraints(),
             break_slots=self._break_slots(),
+            reads=self.reads,
         )
 
     def unplaced_report(self) -> list[dict]:

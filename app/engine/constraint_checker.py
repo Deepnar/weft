@@ -100,6 +100,7 @@ class ConstraintChecker:
         reserved: dict[str, set[tuple]] | None = None,
         hard_constraints: list | None = None,
         break_slots: set[int] | None = None,
+        reads=None,
     ):
         self.db = db
         self.committed_slots = committed_slots
@@ -117,7 +118,7 @@ class ConstraintChecker:
         self._frozen = False
         self.ctx = ConstraintContext(
             db, committed_slots, settings=settings, reserved=self.reserved,
-            break_slots=self.break_slots,
+            break_slots=self.break_slots, reads=reads,
         )
 
     @contextmanager

@@ -563,6 +563,7 @@ class Scheduler:
         instance_id: int,
         seed: int | None = None,
         variation: VariationMode = VariationMode.RANDOM,
+        reads=None,
     ):
         """Pick the solver for the requested algorithm (defaults to greedy)."""
         if algorithm == AlgorithmType.OR_TOOLS:
@@ -574,7 +575,7 @@ class Scheduler:
             )
         return GreedySolver(
             db=self.db, profile=profile, instance_id=instance_id,
-            seed=seed, variation=variation,
+            seed=seed, variation=variation, reads=reads,
         )
 
     @staticmethod

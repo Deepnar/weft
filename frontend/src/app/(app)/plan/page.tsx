@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -48,11 +48,22 @@ export default function PlanPage() {
         profile_ids: chosen.map((p) => p.id),
         options,
       }),
-    onSuccess: (batch) => {
-      queryClient.invalidateQueries({ queryKey: ["batches"] });
-      router.push(`/plan/${batch.id}`);
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["batches"] }),
   });
+
+  // Some hosts answer only when the plan is finished. Look for it meanwhile, so
+  // its progress shows either way.
+  const planning = batches.data?.rows.find((b) => b.status === "PENDING" || b.status === "RUNNING")?.id;
+  const started = start.data?.id ?? (start.isPending ? planning : undefined);
+  useEffect(() => {
+    if (started) router.push(`/plan/${started}`);
+  }, [started, router]);
+  const { refetch } = batches;
+  useEffect(() => {
+    if (!start.isPending) return;
+    const timer = setInterval(refetch, 1000);
+    return () => clearInterval(timer);
+  }, [start.isPending, refetch]);
 
   const toggle = (ids: number[], on: boolean) =>
     setSkipped((prev) => {
