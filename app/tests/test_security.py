@@ -118,11 +118,12 @@ def _phase5_security(s):
         # with the /api/v1 prefix stripped):
         #  - /auth/login and /auth/register are public (self-registration is
         #    the least-privilege path).
+        #  - /auth/password changes the caller's own password.
         #  - /notifications/*/read and /notifications/read-all are
         #    recipient-scoped self-service: the student marks their OWN rows
         #    read, so it is not privilege escalation.
         _STUDENT_ALLOWED = {
-            "/auth/login", "/auth/register",
+            "/auth/login", "/auth/register", "/auth/password",
             "/notifications/read-all",
             "/notifications/{notification_id}/read",
         }

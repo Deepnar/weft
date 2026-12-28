@@ -9,13 +9,14 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from jose import jwt
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import text
 
-from .config import settings as app_settings
+from .config import check_settings, settings as app_settings
 from .database import engine, SessionLocal
 from . import models
 from .models.audit import AuditLog
+from .utils.access import PUBLIC, Unlisted, allowed_roles
 from .utils.auth import authenticate_token
 from .router import (
     auth,
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI):
     """
     from app.engine.constraint_registry import assert_registry_enum_parity
 
+    check_settings()
     assert_registry_enum_parity()
     db = SessionLocal()
     try:
@@ -128,14 +130,11 @@ async def _unhandled_error_handler(request: Request, exc: Exception):
 
 
 
-# ── Auth: every route requires a valid admin JWT except /health and /auth/* ──
+# ── Auth: app/utils/access.py says who may call what ──────
 # One middleware instead of a dependency on every route guarantees a new
 # router/endpoint cannot accidentally be left public. Registered before the
 # observability middleware so rejected requests still get logged/audited, and
 # CORS (added last) still wraps everything.
-_AUTH_EXEMPT_PATHS = {"/health"}
-
-
 def _auth_response(status_code: int, detail: str) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
@@ -144,46 +143,53 @@ def _auth_response(status_code: int, detail: str) -> JSONResponse:
     )
 
 
-@app.middleware("http")
-async def require_auth(request: Request, call_next):
-    path = request.url.path.rstrip("/") or "/"
-    if path in _AUTH_EXEMPT_PATHS or path.startswith("/auth/"):
-        return await call_next(request)
-
+def _identify(request: Request) -> None:
+    """Open the request's session and look the caller up in it."""
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("bearer "):
-        return _auth_response(
-            status.HTTP_401_UNAUTHORIZED, "Could not validate credentials"
-        )
+        return
+    request.state.db = SessionLocal()
+    admin = authenticate_token(header[7:].strip(), request.state.db)
+    if admin is not None:
+        request.state.admin = admin
+        # Plain values: the audit trail outlives the session.
+        request.state.admin_id = admin.id
+        request.state.role = getattr(admin.role, "value", admin.role)
 
-    db = SessionLocal()
-    try:
-        admin = authenticate_token(header[7:].strip(), db)
-    finally:
+
+def _close_session(request: Request) -> None:
+    """Close the session unless ``get_db`` took it over."""
+    db = getattr(request.state, "db", None)
+    if db is not None:
+        request.state.db = None
         db.close()
-    if admin is None:
-        return _auth_response(
-            status.HTTP_401_UNAUTHORIZED, "Could not validate credentials"
-        )
 
-    return await call_next(request)
+
+@app.middleware("http")
+async def require_auth(request: Request, call_next):
+    try:
+        roles = allowed_roles(request.scope["path"])
+    except Unlisted:
+        roles = frozenset()  # nobody
+    if roles is PUBLIC:
+        return await call_next(request)
+    try:
+        await run_in_threadpool(_identify, request)
+        if getattr(request.state, "admin", None) is None:
+            return _auth_response(
+                status.HTTP_401_UNAUTHORIZED, "Could not validate credentials")
+        if not roles:
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        if request.state.role not in roles:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content={"detail": "Insufficient permissions for this role"})
+        return await call_next(request)
+    finally:
+        await run_in_threadpool(_close_session, request)
 
 
 # ── Observability: request logging, global error handling, audit ──────
-def _admin_id_from_request(request: Request) -> int | None:
-    """Best-effort admin id from the bearer token (for the audit trail)."""
-    header = request.headers.get("authorization", "")
-    if not header.lower().startswith("bearer "):
-        return None
-    try:
-        payload = jwt.decode(
-            header[7:], app_settings.SECRET_KEY, algorithms=[app_settings.ALGORITHM]
-        )
-        return payload.get("admin_id")
-    except Exception:
-        return None
-
-
 def _write_audit(request: Request, status_code: int, request_id: str) -> None:
     db = SessionLocal()
     try:
@@ -191,7 +197,7 @@ def _write_audit(request: Request, status_code: int, request_id: str) -> None:
             method=request.method,
             path=request.url.path,
             status_code=status_code,
-            admin_id=_admin_id_from_request(request),
+            admin_id=getattr(request.state, "admin_id", None),
             request_id=request_id,
         ))
         db.commit()
@@ -225,7 +231,8 @@ async def observability(request: Request, call_next):
         request.method, request.url.path, response.status_code, duration_ms, request_id,
     )
     if request.method in _MUTATING_METHODS:
-        _write_audit(request, response.status_code, request_id)
+        await run_in_threadpool(
+            _write_audit, request, response.status_code, request_id)
     return response
 
 

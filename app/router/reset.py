@@ -1,7 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from app import database
 from app.database import get_db
+from app.models.audit import AuditLog
 from app.models.history import TimetableHistory, TimetableResetLog, ArchiveReason, ResetType
 from app.models.generation import TimetableInstance, TimetableSlot, InstanceStatus
 from app.models.profiles import TimetableProfile, ProfileResource, ProfileParameter
@@ -21,6 +23,8 @@ class ResetRequest(BaseModel):
     academic_year: str
     profile_ids: Optional[list[int]] = None
     notes: Optional[str] = None
+    # "RESET <academic_year>", typed by a person.
+    confirm: str = ""
 
 
 def _archive_instance(
@@ -73,12 +77,38 @@ def _archive_instance(
     db.add(history)
 
 
+def _record_start(request: Request, admin_id: int) -> None:
+    """Commit an audit row (status 102, "processing") in its own transaction,
+    so a reset that dies halfway still leaves a trace of who began it."""
+    db = database.SessionLocal()
+    try:
+        db.add(AuditLog(
+            method=request.method, path=request.url.path, status_code=102,
+            admin_id=admin_id, request_id=getattr(request.state, "request_id", None)))
+        db.commit()
+    finally:
+        db.close()
+
+
 @router.post("/")
 def trigger_reset(
     request: ResetRequest,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
+    """Archive published timetables and clear profile data for a new year.
+
+    Destructive, so it needs a typed phrase, and the attempt is recorded in the
+    audit log before anything is touched.
+    """
+    phrase = f"RESET {request.academic_year}"
+    if request.confirm != phrase:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f'Type "{phrase}" to confirm. Nothing was changed.')
+    _record_start(http_request, current_admin.id)
+
     archived_count = 0
     profiles_cleared = []
 

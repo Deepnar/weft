@@ -9,15 +9,14 @@ that:
 * creates all tables on the in-memory SQLite DB,
 * hands back a FastAPI ``TestClient`` plus a session factory.
 
-Because every router pulls in ``from app.database import get_db``,
-we monkey-patch the attribute on the *module* itself (which is exactly
-what the routers imported), not on the dotted path.
+``get_db`` and the middlewares look ``SessionLocal`` up when a request
+arrives, so replacing it on ``app.database`` before the app is imported is
+enough: no router needs patching.
 """
 from __future__ import annotations
 
 import os
 import sys
-from typing import Iterator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
@@ -52,55 +51,9 @@ _app_settings.REDIS_ENABLED = False
 # fake delivery layer (see test_email_notifications.py).
 _app_settings.EMAIL_ENABLED = False
 
+# Every test signs in from the same address; the limits have their own tests.
+_app_settings.RATE_LIMIT_ENABLED = False
 
-def _get_db_override() -> Iterator:
-    db = TestingSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-# This is the *module attribute*; every router does
-# `from app.database import get_db`, so each of them already holds a
-# reference to this exact function object. Patching the module attribute
-# below changes the binding inside `app.database`, and re-importing from
-# it would yield the override.  We also reach into the routers and patch
-# their local `get_db` names so the override takes effect immediately.
-app_db.get_db = _get_db_override
-
-import importlib  # noqa: E402
-
-for module_name in (
-    "app.router.auth",
-    "app.router.export",
-    "app.router.generate",
-    "app.router.batches",
-    "app.router.history",
-    "app.router.import_csv",
-    "app.router.instances",
-    "app.router.reset",
-    "app.router.settings",
-    "app.router.assignments",
-    "app.router.audit",
-    "app.router.rooms",
-    "app.router.faculty",
-    "app.router.groups",
-    "app.router.subjects",
-    "app.router.profiles",
-    "app.router.constraints",
-    "app.router.room_blackout",
-    "app.router.faculty_availibility",
-    "app.router.overrides",
-    "app.router.my",
-    "app.router.notifications",
-):
-    try:
-        mod = importlib.import_module(module_name)
-    except ModuleNotFoundError:
-        continue
-    if hasattr(mod, "get_db"):
-        mod.get_db = _get_db_override
 
 # Make sure all models are registered on the Base metadata.
 from app import models  # noqa: F401, E402

@@ -1,3 +1,5 @@
+import logging
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -25,9 +27,30 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:3001"
     # Deployment environment — "production" adds HSTS and hides interactive docs.
     ENV: str = "development"
+    # Limits on login and registration attempts (app/services/rate_limit.py).
+    RATE_LIMIT_ENABLED: bool = True
     # Whether /docs + /openapi.json are served (security audit M-5).
     SHOW_DOCS: bool = True
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
+
+_MIN_SECRET_LENGTH = 32
+# Values printed in this repository are known to everyone who reads it.
+_PUBLISHED_SECRETS = {"your-strong-random-secret-key-here-change-in-production"}
+
+
+def check_settings(s: Settings = settings) -> None:
+    """Refuse to start with settings that would leave the API open."""
+    if "*" in [o.strip() for o in s.CORS_ORIGINS.split(",")]:
+        raise RuntimeError(
+            "CORS_ORIGINS may not contain '*'. List the frontend's origin.")
+    if s.SECRET_KEY in _PUBLISHED_SECRETS or len(s.SECRET_KEY) < _MIN_SECRET_LENGTH:
+        problem = (
+            "SECRET_KEY is the public example or shorter than "
+            f"{_MIN_SECRET_LENGTH} characters, so anyone could forge a login. "
+            "Create one with: openssl rand -hex 32")
+        if s.ENV == "production":
+            raise RuntimeError(problem)
+        logging.getLogger("timetable").warning(problem)

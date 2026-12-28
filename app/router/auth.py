@@ -1,32 +1,35 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import func, select
 from app.database import get_db
 from app.models.admin import Admin, AdminRole
 from app.schemas.admin import (
-    AdminCreate, AdminResponse, AdminLogin, Token, MeResponse, RegisterRequest,
+    AdminCreate, AdminResponse, AdminLogin, AdminUpdate, MeResponse,
+    PasswordChange, RegisterRequest, Token,
 )
 from app.utils.auth import (
-    hash_password, verify_password, create_access_token,
-    get_current_admin, require_roles,
+    check_login, create_access_token, get_current_admin, hash_password,
+    verify_password,
 )
-from app.services import redis_client
+from app.services import rate_limit
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-# Fixed-window limits per IP. Inert when Redis is disabled/unreachable.
+# Attempts per address and minute.
 _AUTH_LOGIN_LIMIT = 5
 _AUTH_REGISTER_LIMIT = 3
 _AUTH_WINDOW = 60
+# Attempts per account, against guessing one password from many addresses.
+_ACCOUNT_LIMIT = 10
+_ACCOUNT_WINDOW = 15 * 60
 
 
 def _rate_limit(scope: str, limit: int, window: int):
     """Dependency: 429 when the caller's IP exceeds ``limit`` requests per
-    ``window`` seconds. Returns None (allow) when Redis is unavailable."""
+    ``window`` seconds."""
     def dep(request: Request) -> None:
         ip = request.client.host if request.client else "unknown"
-        allowed = redis_client.check_rate_limit(scope, ip, limit, window)
-        if allowed is False:
+        if not rate_limit.allow(scope, ip, limit, window):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Too many requests, please try again later",
@@ -65,15 +68,12 @@ def register_admin(admin: RegisterRequest, db: Session = Depends(get_db)):
     return new_admin
 
 @router.post("/users", response_model=AdminResponse,
-             status_code=status.HTTP_201_CREATED,
-             dependencies=[Depends(require_roles("admin"))])
-def create_user(admin: AdminCreate, db: Session = Depends(get_db),
-                _current: Admin = Depends(get_current_admin)):
+             status_code=status.HTTP_201_CREATED)
+def create_user(admin: AdminCreate, db: Session = Depends(get_db)):
     """Admin-only: create a user with a specific role (hod/teacher/student).
 
-    Self-registration stays public and defaults to admin; provisioning
-    non-admin roles goes through this endpoint so a college can hand out
-    scoped logins without exposing registration.
+    Self-registration only ever creates students; every other login is
+    handed out here.
     """
     existing = db.scalars(
         select(Admin).where(Admin.email == admin.email)
@@ -102,18 +102,70 @@ def create_user(admin: AdminCreate, db: Session = Depends(get_db),
 @router.post("/login", response_model=Token,
              dependencies=[Depends(_rate_limit("login", _AUTH_LOGIN_LIMIT, _AUTH_WINDOW))])
 def login(credentials: AdminLogin, db: Session = Depends(get_db)):
+    email = credentials.email.lower()
     admin = db.scalars(
-        select(Admin).where(Admin.email == credentials.email)
+        select(Admin).where(func.lower(Admin.email) == email)
     ).first()
-    if not admin or not verify_password(credentials.password, admin.password):
+    # Counted before the password is looked at, and equally for unknown
+    # emails, so the answer never says whether an account exists.
+    if not rate_limit.allow("account", email, _ACCOUNT_LIMIT, _ACCOUNT_WINDOW):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many sign-in attempts for this account. "
+                   "Try again in 15 minutes.",
+        )
+    if not check_login(admin, credentials.password):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid credentials"
         )
-    token = create_access_token(
-        {"admin_id": admin.id}, role=getattr(admin.role, "value", admin.role)
-    )
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": create_access_token(admin), "token_type": "bearer"}
+
+
+@router.get("/users", response_model=list[AdminResponse])
+def list_users(db: Session = Depends(get_db)):
+    """Admin-only: every account, by name."""
+    return db.scalars(select(Admin).order_by(Admin.name)).all()
+
+
+@router.patch("/users/{user_id}", response_model=AdminResponse)
+def update_user(user_id: int, changes: AdminUpdate, db: Session = Depends(get_db),
+                current: Admin = Depends(get_current_admin)):
+    """Admin-only: change a role, switch an account off, or set a password.
+
+    Nobody may demote or switch off themselves, so there is always an admin.
+    """
+    user = db.get(Admin, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"User {user_id} not found")
+    if user.id == current.id and (
+            changes.is_active is False
+            or changes.role not in (None, AdminRole.ADMIN)):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "You cannot remove your own admin access. Ask another admin.")
+    if changes.role is not None:
+        user.role = changes.role
+    if changes.is_active is not None:
+        user.is_active = changes.is_active
+    if changes.password is not None:
+        user.password = hash_password(changes.password)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.post("/password", response_model=Token)
+def change_password(body: PasswordChange, db: Session = Depends(get_db),
+                    current: Admin = Depends(get_current_admin)):
+    """Change your own password. Other sessions end; this one gets a new token."""
+    if not verify_password(body.current_password, current.password):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Your current password is not correct")
+    current.password = hash_password(body.new_password)
+    db.commit()
+    return {"access_token": create_access_token(current), "token_type": "bearer"}
+
 
 @router.get("/me", response_model=MeResponse)
 def me(current: Admin = Depends(get_current_admin)):

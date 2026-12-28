@@ -1,14 +1,14 @@
+import hashlib
+import hmac
 from datetime import datetime, timedelta
 import bcrypt
 from jose import JWTError, jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from ..config import settings
-from ..database import get_db
 from ..models import Admin
-from ..schemas import TokenData
 
 security = HTTPBearer()
 
@@ -30,53 +30,52 @@ def verify_password(plain: str, hashed: str) -> bool:
     except (ValueError, TypeError):
         return False
 
-def create_access_token(data: dict, role: str = "admin") -> str:
-    to_encode = data.copy()
-    to_encode.update({"role": role})
+# Checked when the email is unknown, so both failures take equally long.
+_NO_ACCOUNT_HASH = hash_password("no such account")
+
+
+def check_login(admin: Admin | None, password: str) -> bool:
+    """Whether the password opens this (possibly missing) active account."""
+    matches = verify_password(password, admin.password if admin else _NO_ACCOUNT_HASH)
+    return bool(admin and admin.is_active and matches)
+
+
+def _password_stamp(admin: Admin) -> str:
+    """Changes with the password, which ends every session opened before."""
+    return hashlib.sha256(admin.password.encode()).hexdigest()[:16]
+
+
+def create_access_token(admin: Admin) -> str:
+    """A signed token naming the account. It carries no role: the role is read
+    from the database on every request, so a demotion applies at once."""
     expire = datetime.utcnow() + timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-    to_encode.update({"exp": expire})
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return jwt.encode(
-        to_encode,
-        settings.SECRET_KEY,
-        algorithm=settings.ALGORITHM
-    )
+        {"admin_id": admin.id, "pw": _password_stamp(admin), "exp": expire},
+        settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
 
 def authenticate_token(token: str, db: Session) -> Admin | None:
-    """Validate a bearer token and return the active admin, or ``None``.
-
-    Shared by the ``get_current_admin`` dependency and the global auth
-    middleware in ``app.main`` so every non-exempt request is checked the
-    same way.
-    """
+    """Validate a bearer token and return the active account, or ``None``."""
     try:
         payload = jwt.decode(
-            token,
-            settings.SECRET_KEY,
-            algorithms=[settings.ALGORITHM]
-        )
-        admin_id: int | None = payload.get("admin_id")
-        if admin_id is None:
-            return None
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except JWTError:
         return None
-
-    admin = db.scalars(
-        select(Admin).where(Admin.id == admin_id)
-    ).first()
-
-    if not admin or not admin.is_active:
+    admin_id = payload.get("admin_id")
+    if admin_id is None:
         return None
-
+    admin = db.scalars(select(Admin).where(Admin.id == admin_id)).first()
+    if admin is None or not admin.is_active:
+        return None
+    if not hmac.compare_digest(str(payload.get("pw", "")), _password_stamp(admin)):
+        return None
     return admin
 
 
-def get_current_admin(
-    credentials=Depends(security),
-    db: Session = Depends(get_db)
-) -> Admin:
-    admin = authenticate_token(credentials.credentials, db)
+def get_current_admin(request: Request, _token=Depends(security)) -> Admin:
+    """The account the auth middleware identified for this request."""
+    admin = getattr(request.state, "admin", None)
     if admin is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -86,27 +85,13 @@ def get_current_admin(
     return admin
 
 
-def token_role(token: str) -> str | None:
-    """The role claim from a bearer token (best-effort, no DB hit)."""
-    try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
-        )
-        return payload.get("role")
-    except JWTError:
-        return None
-
-
 def require_roles(*allowed: str):
-    """Dependency factory: 403 unless the token's role is in ``allowed``.
+    """Dependency factory: 403 unless the caller's role is in ``allowed``.
 
-    Used on endpoints that are finer-grained than the global auth gate (which
-    only checks "is there a valid token"). The role rides in the JWT so this
-    needs no DB lookup.
+    For endpoints narrower than their area in ``app/utils/access.py``.
     """
-    def dep(credentials=Depends(security)) -> None:
-        role = token_role(credentials.credentials)
-        if role is None or role not in allowed:
+    def dep(admin: Admin = Depends(get_current_admin)) -> None:
+        if getattr(admin.role, "value", admin.role) not in allowed:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient permissions for this role",

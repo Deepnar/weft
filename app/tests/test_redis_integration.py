@@ -343,8 +343,10 @@ def _redis_ratelimit(s):
 
     @test("POST /auth/login returns 429 once the per-IP limit is hit")
     def t_login_429(client):
+        from app.config import settings
         seed_minimal()
         fake, real = _fake_redis()
+        settings.RATE_LIMIT_ENABLED = True
         try:
             for _ in range(5):
                 r = client.post("/auth/login", json={
@@ -357,6 +359,7 @@ def _redis_ratelimit(s):
             assert r.status_code == 429, r.text
             assert "Too many requests" in r.json()["detail"]
         finally:
+            settings.RATE_LIMIT_ENABLED = False
             _restore_get_client(real)
 
     return [t_rate_limit_unit, t_login_429]

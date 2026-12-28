@@ -196,9 +196,9 @@ def _error_suite(s):
         def _boom():
             raise RuntimeError("boom")
 
-        app.add_api_route("/__test_unhandled__", _boom, methods=["GET"])
+        app.add_api_route("/my/__test_unhandled__", _boom, methods=["GET"])
         try:
-            r = client.get("/__test_unhandled__", headers=headers)
+            r = client.get("/my/__test_unhandled__", headers=headers)
             assert r.status_code == 500
             body = r.json()
             assert body["detail"] == "Internal server error"
@@ -207,7 +207,7 @@ def _error_suite(s):
         finally:
             app.router.routes[:] = [
                 rt for rt in app.router.routes
-                if getattr(rt, "path", None) != "/__test_unhandled__"
+                if getattr(rt, "path", None) != "/my/__test_unhandled__"
             ]
 
     @test("validation errors carry detail and request_id")

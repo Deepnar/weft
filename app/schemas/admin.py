@@ -5,7 +5,8 @@ class AdminCreate(BaseModel):
     name: str
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
-    role: AdminRole = AdminRole.ADMIN
+    # Required: a forgotten field must not hand out admin rights.
+    role: AdminRole
 
 
 class RegisterRequest(BaseModel):
@@ -19,6 +20,18 @@ class RegisterRequest(BaseModel):
     name: str
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+class AdminUpdate(BaseModel):
+    """Omitted fields stay as they are."""
+    role: AdminRole | None = None
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=8, max_length=128)
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
 
 class AdminResponse(BaseModel):
     id: int

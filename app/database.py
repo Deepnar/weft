@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+from fastapi import Request
 from sqlalchemy import create_engine, URL
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from app.config import settings
@@ -25,8 +26,14 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 class Base(DeclarativeBase):
     pass
 
-def get_db():
-    db = SessionLocal()
+def get_db(request: Request):
+    """The request's session.
+
+    The auth middleware already opened one to look up the caller, so it is
+    handed over here instead of opening a second.
+    """
+    db = getattr(request.state, "db", None) or SessionLocal()
+    request.state.db = None  # this dependency closes it now
     try:
         yield db
     finally:
