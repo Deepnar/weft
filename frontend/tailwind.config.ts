@@ -1,11 +1,14 @@
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
+import plugin from "tailwindcss/plugin";
 
 /** Weft design tokens. The reasoning is in documentation/design-system.md. */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Large desktop screens at full size.
+      screens: { "3xl": "2100px" },
       colors: {
         canvas: "#F7F9F9",
         surface: "#FFFFFF",
@@ -44,7 +47,10 @@ const config: Config = {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    // Screens that stay in place while they are scrolled through: only where they fit and motion is welcome.
+    plugin(({ addVariant }) => addVariant("pin", "@media (prefers-reduced-motion: no-preference) and (min-height: 620px)")),
+    animate],
 };
 
 export default config;

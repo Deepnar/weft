@@ -40,6 +40,22 @@ While a plan is being made, the same strips start empty and fill with each class
 sentence says what the planner is doing (`features/planning/PlanProgress.tsx`). Nothing in it is
 made up: it all comes from `GET /batches/{id}`, field `live`.
 
+## Public pages
+
+The landing, help and legal pages and the sign-in pages speak louder, with the same few colours.
+
+- **Two widths.** Headlines are capitals in Archivo's narrowest and widest cut, one line each
+  (`.big`, `TwoWidths`). The typeface stretches as cloth does.
+- **Real cloth.** Threads pass over and under the letters of the first screen. Every timetable shown is
+  one the planner made (`scripts/landing_week.py`), never a drawing.
+- **Screens that wait.** The sections of the landing page stay in place while scrolling plays them (`pin:`,
+  `useScrolled`). They are written in their finished state, so without motion or script nothing is missing.
+- **The label.** Sign-in pages show a college's week as woven cloth with a sewn-on label, which is the
+  logo and the way back (`Cloth`). It is also the picture shown when a link is shared.
+- **The ribbon** divides the title of a reading page from its text (`Reading`). Lists of sibling pages
+  stand at its side.
+- Text says what is true today, in short sentences. No invented quotes, customers or numbers.
+
 ## Rules
 
 - A slim bar on top holds Home, Plan and Timetables. College and Setup are menus. On phones, the bar
@@ -48,5 +64,5 @@ made up: it all comes from `GET /batches/{id}`, field `live`.
 - Sentence case and plain verbs. A button says what happens: "Publish 18 timetables".
 - Tutorials have a dashed outline, labs span their hours, parallel batches share the block.
 - A teacher or student on a phone sees one day at a time, not a squeezed grid.
-- Motion is limited to the strips and is only used when the system allows it.
+- In the app, motion is limited to the strips. All motion is only used when the system allows it.
 - Focus is a 2 px ink outline everywhere. Pages are checked with axe at WCAG 2.1 AA.

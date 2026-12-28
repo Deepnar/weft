@@ -164,6 +164,8 @@ export interface Me {
   name: string;
   email: string;
   role: string;
+  college: string;
+  email_confirmed: boolean;
 }
 
 export interface Profile {
@@ -420,4 +422,19 @@ export interface CollegeSettings {
   allow_cross_dept_subjects: boolean;
   enable_soft_constraint_scoring: boolean;
   config_json: Record<string, unknown> | null;
+}
+
+/** GET /auth/options. A limit of 0 is no limit. */
+export interface SiteOptions {
+  sign_up: boolean;
+  email: boolean;
+  plans_per_day: number;
+  max_records: number;
+}
+
+export interface College {
+  id: number;
+  name: string;
+  join_code: string;
+  created_at: string;
 }

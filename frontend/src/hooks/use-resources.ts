@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiGet, apiList, type ListParams } from "@/lib/api";
 import type {
   AppNotification, AvailableFaculty, Batch, BatchDetail, Faculty, Instance, InstanceView, OverrideDetail,
-  Overview, Profile, ProfileParameter, ProfileResource, Room, StudentGroup, Subject, SubjectAssignment,
+  Overview, Profile, ProfileParameter, ProfileResource, Room, SiteOptions, StudentGroup, Subject, SubjectAssignment,
 } from "@/lib/types";
 
 // Query keys
@@ -50,6 +50,11 @@ export function useInstanceView(instanceId: number | null | undefined) {
     queryFn: () => apiGet<InstanceView>(`/api/v1/instances/${instanceId}/view`),
     enabled: instanceId != null,
   });
+}
+
+/** What this installation offers and allows. */
+export function useSiteOptions() {
+  return useQuery({ queryKey: ["site-options"], queryFn: () => apiGet<SiteOptions>("/auth/options"), staleTime: Infinity });
 }
 
 export function useOverview() {

@@ -58,6 +58,31 @@ export function clearToken(): void {
   }
 }
 
+/** A CSV file that was refused, with what to correct in each row. */
+export class ImportError extends ApiError {
+  rows: { row: number | null; error: string }[];
+
+  constructor(status: number, message: string, rows: ImportError["rows"]) {
+    super(status, message);
+    this.rows = rows;
+  }
+}
+
+export async function uploadCsv(path: string, file: File): Promise<{ inserted: number }> {
+  const token = getToken();
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body,
+  }).catch(() => { throw new ApiError(503, "The server is not answering. Check your connection and try again."); });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ImportError(res.status, errorText(res.status, data), data?.detail?.errors ?? []);
+  if (!data.inserted) throw new ApiError(422, "The file has no rows below its first line.");
+  return data;
+}
+
 export interface ListResult<T> {
   rows: T[];
   total: number;
@@ -113,7 +138,7 @@ async function send(path: string, options: RequestOptions): Promise<{ data: unkn
   if (response.status === 401 && token) {
     // The session ended: start again from the sign-in page.
     clearToken();
-    if (window.location.pathname !== "/login") window.location.href = "/login";
+    if (window.location.pathname !== "/login") window.location.assign("/login");
     throw new ApiError(401, "Your session has ended. Sign in again.");
   }
   const text = await response.text();
@@ -158,8 +183,8 @@ export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   return (await send(path, { method: "PATCH", body })).data as T;
 }
 
-export async function apiDelete(path: string): Promise<void> {
-  await send(path, { method: "DELETE" });
+export async function apiDelete(path: string, body?: unknown): Promise<void> {
+  await send(path, { method: "DELETE", body });
 }
 
 export async function apiList<T>(path: string, params?: RequestOptions["params"]): Promise<ListResult<T>> {

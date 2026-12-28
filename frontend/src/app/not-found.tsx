@@ -1,12 +1,13 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import { LooseThread } from "@/components/LooseThread";
+import { BigLink } from "@/features/landing/parts";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-md px-6 pt-32">
-      <h1 className="display text-3xl">This page does not exist</h1>
-      <p className="mb-6 mt-2 text-ink-soft">The address may be old or mistyped.</p>
-      <Button asChild><Link href="/">Go to the start page</Link></Button>
-    </main>
+    <LooseThread narrow="A loose" wide="thread" text="This page does not exist. The address may be old or mistyped.">
+      <BigLink href="/">Go to the start page</BigLink>
+    </LooseThread>
   );
 }

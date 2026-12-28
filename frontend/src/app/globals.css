@@ -26,6 +26,18 @@
     font-stretch: 106%;
   }
 
+  /* The public pages speak loudly: one typeface, from very narrow to very wide. */
+  .big {
+    @apply font-extrabold uppercase;
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+  }
+
+  .on-dark:focus-visible {
+    outline-color: #fff;
+    box-shadow: 0 0 0 2px theme("colors.primary.DEFAULT");
+  }
+
   .label {
     @apply text-sm font-medium text-ink-soft;
   }
@@ -42,6 +54,140 @@
   .link {
     @apply font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary;
   }
+}
+
+/* The landing page. Every rule here starts from the finished state. */
+.woven-name {
+  margin-bottom: -0.13em;
+  font-size: 25.4vw;
+  font-stretch: 125%;
+  color: transparent;
+  /* Over, under: the tile of the logo, as cloth. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231C6655' d='M2 0h8v24H2zM14 0h8v24h-8z'/%3E%3Cpath fill='%237FBBA8' d='M0 2h1v8H0zM11 2h13v8H11zM0 14h13v8H0zM23 14h1v8h-1z'/%3E%3C/svg%3E") 0 0 / 1.35vw 1.35vw;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* A lesson that is refused shakes its head. Its place is set by "transform". */
+@media (prefers-reduced-motion: no-preference) {
+  .no {
+    animation: shake 420ms ease-out;
+  }
+}
+
+@keyframes shake {
+  20%, 60% { translate: -7px 0; }
+  40%, 80% { translate: 7px 0; }
+}
+
+/* A ribbon of the same cloth, under the titles of the reading pages. */
+.ribbon {
+  height: 48px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%237FBBA8' d='M2 0h8v24H2zM14 0h8v24h-8z'/%3E%3Cpath fill='%230C4A3E' d='M0 2h1v8H0zM11 2h13v8H11zM0 14h13v8H0zM23 14h1v8h-1z'/%3E%3C/svg%3E") 0 0 / 24px 24px;
+}
+
+.reading {
+  @apply text-lg leading-relaxed text-ink-soft;
+}
+
+.reading h2 {
+  @apply mb-3 text-2xl font-bold text-ink;
+  font-stretch: 110%;
+}
+
+.reading h3 {
+  @apply mb-1 mt-6 text-lg font-semibold text-ink;
+}
+
+.reading :is(p, ul, ol, table, dl) + :is(p, ul, ol, table, dl) {
+  @apply mt-4;
+}
+
+.reading :is(ul, ol) {
+  @apply space-y-2 pl-5;
+}
+
+.reading ul {
+  list-style: square;
+}
+
+.reading ol {
+  list-style: decimal;
+}
+
+.reading li::marker {
+  @apply text-primary;
+}
+
+.reading strong {
+  @apply font-semibold text-ink;
+}
+
+/* The maker's label: folded at both ends and held by a row of stitches. */
+.sewn {
+  padding: 0.42em 0.62em;
+}
+
+.sewn::before,
+.sewn::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.09em;
+  left: 0.16em;
+  width: 0.045em;
+  background: repeating-linear-gradient(theme("colors.primary.DEFAULT") 0 0.1em, transparent 0.1em 0.17em);
+}
+
+.sewn::after {
+  left: auto;
+  right: 0.16em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shuttle-right {
+    animation: shuttle-right 700ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  .shuttle-left {
+    animation: shuttle-left 700ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  html:has(#loom) {
+    scroll-behavior: smooth;
+  }
+
+  .stretch-in {
+    animation: stretch-in 900ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+
+  .thread-in {
+    stroke-dasharray: 1;
+    animation: thread-in 1100ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  .weave-right {
+    clip-path: inset(0 calc(100% * clamp(0, 1 + var(--row) - var(--woven), 1)) 0 0);
+  }
+
+  .weave-left {
+    clip-path: inset(0 0 0 calc(100% * clamp(0, 1 + var(--row) - var(--woven), 1)));
+  }
+}
+
+@keyframes stretch-in {
+  from { font-stretch: 62%; }
+}
+
+@keyframes shuttle-right {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes shuttle-left {
+  from { transform: translateX(100%); }
+}
+
+@keyframes thread-in {
+  from { stroke-dashoffset: var(--from); }
 }
 
 .timetable-grid {
