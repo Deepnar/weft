@@ -171,4 +171,5 @@ This plan bridges the gap between our current **Greedy Engine** checkpoint (`v0.
 > Remaining in Phase 5: retire `build_synthetic_branches.py` as a scoring input (done in
 > practice — the synthetic problems + golden test replaced it), the fixture through the importer
 > adapter, and the remaining branches (EXTC etc.) gated on the suite staying green. **Phase 6 — timetable
-> page, print layout and generation review DONE (DD-047).** Constraint editor and accessibility remain.
+> page, print layout and generation review DONE (DD-047). Planning many
+> divisions together, with measured quality, DONE (DD-048).** Constraint editor and accessibility remain.

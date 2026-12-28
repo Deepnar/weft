@@ -66,12 +66,11 @@ Full detail per phase is in `system-audit-and-plan.md` **Part E**. Findings are 
 
 Items 1, 2, 3, 5 and 6 are done (DD-047): real breaks and times, batch cells and merged pairs,
 tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
-`uv run alembic upgrade head` first; the migration is `b8f3d1a6e4c2`. Still open on these pages:
+`uv run alembic upgrade head` first; the migration is `c7e2a9d4f1b3`. Still open on these pages:
 
 - The PDF export (`app/services/export_service.py`) lists one batch of a merged pair, has no break
   rows, and does not start each group on a new page. The browser print layout does all three.
 - Compare draws one grid per instance, so an instance with several divisions overlaps there.
-- Regenerating an already published division is blocked by its own live timetable (DD-047).
 - The sidebar links to `/constraints`, `/settings` and `/users`, which have no pages.
 - "Diff vs published" from item 6 is not built.
 

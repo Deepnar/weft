@@ -1103,6 +1103,33 @@ parallel siblings.
 solver-attributable hour misses.
 
 **Follow-ups (OPEN).** Instances generated before the migration have no breakdown or reasons.
-Regenerating a division that is already published is blocked by its own live timetable, because
-published slots of other generations stay reserved; the new reasons make this visible. Decide
-whether a run should ignore the published slots of the groups it is replacing.
+Regenerating a published division was blocked by its own live timetable; closed by DD-048.
+
+### DD-048 — Plan divisions together, and measure whether the result is pleasant
+
+**Status: Decided / Tested.**
+
+**Problem.** A run planned one division. "21/21 with zero unplaced" was measured with every
+division solved alone, so it said nothing about clashes between them, and nothing about quality:
+the only active soft rule was room stability, so nearly every timetable scored 100%. Solved one
+after another around each other, the 21 COMP and IT divisions were legal but poor: up to 14 idle
+student hours in one division's week, days of 4 and 7 classes side by side, 183 idle teacher hours.
+
+**Decision.** Three layers (architecture §5.2a): a quality measure in plain numbers, a local search
+that improves one division, and a planner that rearranges small groups of competing divisions. A
+batch stores the result as ordinary runs, so viewing, editing and export work per division. A run
+no longer treats its own classes' live timetable as an obstacle, and publishing refuses a double
+booking.
+
+**Why not one large model.** Divisions have different grids and breaks (DD-045), and one CP-SAT
+model over all of them would need those merged first. Re-solving a few competing divisions gets the
+same freedom with the solver that already exists, and can be stopped at any time with a valid plan.
+
+**Measured.** All 21 divisions together in about 20 s: zero unplaced, zero double bookings, zero
+idle student hours, a lunch pause on every long day. 287 tests green (13 new).
+`scripts/golden_test.py` now plans the divisions together and fails on a double booking or on more
+than one idle student hour in a week.
+
+**Follow-ups (OPEN).** The planner stops on a time limit, so a slower machine gets a slightly
+different plan. COMP-BE-B still comes in for one class on some days: its data names a teacher for
+one theory subject only, and a subject may not repeat within a day.

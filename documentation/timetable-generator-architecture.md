@@ -61,7 +61,7 @@ Every generation run produces **multiple candidate timetables** (instances). The
 
 The backend uses SQLAlchemy 2.0 mapped-column models on PostgreSQL. This section lists every table the application defines, in the order they were added by Alembic. **The Alembic migrations are the source of truth** for column types — the snippets below are a human-readable guide, not a literal `CREATE TABLE` to copy.
 
-**Migration chain (single linear, head = `b6c2d4e8f0a2`):**
+**Migration chain (single linear, head = `c7e2a9d4f1b3`):**
 
 ```
 aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty_availability, room_blackouts)
@@ -90,9 +90,10 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → b6c2d4e8f0a2   assignments.source + faculty_subject_competency + generations.feasibility_report (Phase 3)
    → d4e8f2a6c0b1   assignments.tutorial_hours (DD-046)
    → b8f3d1a6e4c2   instances.score_breakdown/unplaced_sessions + slots.batch_list (DD-047)
+   → c7e2a9d4f1b3   timetable_batches + generations.batch_id + instances.quality (DD-048)
 ```
 
-There are **25 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
+There are **26 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
 
 ### 3.1 Resource & Auth Tables
 
@@ -506,6 +507,21 @@ When **no** soft rules apply (none defined for the profile, or none registered),
 ### 3.4 Generation & Output Tables
 
 ```sql
+-- MANY PROFILES PLANNED TOGETHER (DD-048)
+CREATE TABLE timetable_batches (
+    id                SERIAL PRIMARY KEY,
+    academic_year     VARCHAR(10) NOT NULL,
+    status            VARCHAR(12) NOT NULL,      -- PENDING | RUNNING | COMPLETED | FAILED
+    options_requested INTEGER NOT NULL,          -- 1-3; option k = instance_number k of every run
+    variation         VARCHAR(30) NOT NULL,
+    progress          FLOAT NOT NULL,            -- 0..1, committed while solving
+    error_log         TEXT,
+    run_duration_ms   INTEGER,
+    triggered_by      INTEGER NOT NULL REFERENCES admins(id),
+    triggered_at      TIMESTAMP NOT NULL,
+    completed_at      TIMESTAMP
+);
+
 -- A SINGLE GENERATION RUN (one click of "Generate")
 CREATE TABLE timetable_generations (
     id                  SERIAL PRIMARY KEY,
@@ -526,7 +542,8 @@ CREATE TABLE timetable_generations (
     completed_at        TIMESTAMP,
     error_log           TEXT,
     placement_warning   TEXT,                            -- COMPLETED but dropped sessions (honest shortfall)
-    feasibility_report  JSON                             -- pre-solve demand-vs-capacity (Phase 3, A4)
+    feasibility_report  JSON,                            -- pre-solve demand-vs-capacity (Phase 3, A4)
+    batch_id            INTEGER REFERENCES timetable_batches(id)      -- set when planned with others (indexed)
 );
 
 -- ONE CANDIDATE OUTPUT FROM A GENERATION RUN
@@ -539,6 +556,7 @@ CREATE TABLE timetable_instances (
     hard_violations INTEGER NOT NULL DEFAULT 0,
     score_breakdown   JSON,                                           -- [{rule, weight, satisfaction}] (DD-047)
     unplaced_sessions JSON,                                           -- unplaced sessions with blocking rules (DD-047)
+    quality           JSON,                                           -- {score, items: [{key, value, satisfaction}]} (DD-048)
     status          instancestatus NOT NULL DEFAULT 'DRAFT',          -- DRAFT | SELECTED | PUBLISHED | ARCHIVED
     selected_by     INTEGER REFERENCES admins(id),
     selected_at     TIMESTAMP,
@@ -962,6 +980,22 @@ GET    /generate                       List generation runs, newest first (skip/
                                         # dashboard's "recent generation runs" panel.
 ```
 
+#### Batches: many divisions in one run (DD-048, admin and hod)
+
+```
+POST   /batches                        Plan divisions together. Body: academic_year, options (1-3),
+                                        # profile_ids (omit for every active class profile),
+                                        # semester, variation. 202 with the batch; runs in the
+                                        # Celery worker when ASYNC_GENERATION=true, else in this
+                                        # process after the response. 409 while another batch
+                                        # runs; 400 if two profiles plan the same class.
+GET    /batches                        List batches, newest first
+GET    /batches/{id}                   Status, progress, and each option with every division's
+                                        # instance, quality, unplaced hours and hard violations
+POST   /batches/{id}/publish           Body {"option": k}. Publishes every division of the
+                                        # option together, or none (409 names the clash)
+```
+
 The optional admin UI (`frontend/`, §4.1) consumes this API at `/api/v1/*` through
 `frontend/src/lib/api.ts` (JWT Bearer from `/auth/login`, `X-Total-Count` for pagination).
 The browser calls the backend directly at `NEXT_PUBLIC_API_URL` — no proxy rewrite (DD-019).
@@ -978,10 +1012,9 @@ GET    /instances/{instance_id}/slots  List every slot of an instance (ordered b
 GET    /instances/{instance_id}/grid   The days and rows to draw the instance on: the source
                                         # profile's real slot times, with break rows marked (DD-047)
 POST   /instances/{instance_id}/select Mark an instance as SELECTED (records selected_by/_at)
-POST   /instances/{instance_id}/publish  Publish (status=PUBLISHED); archives previously
-                                        # PUBLISHED instances of the SAME generation; published
-                                        # instances from other generations remain live and feed
-                                        # cross-timetable reservations on the next run.
+POST   /instances/{instance_id}/publish  Publish (status=PUBLISHED); archives the same classes'
+                                        # previous timetable of the same type. 409 if a teacher,
+                                        # room or class is already booked in another live one.
                                         # After the commit, publish notifications fire in a
                                         # background thread (SMTP): each faculty gets their
                                         # personal PDF, HOD/admins a full-instance summary,
@@ -1115,14 +1148,15 @@ Step-by-step:
     "room":    {(room_id,    day_of_week, slot_number), ...},
     "group":   {(group_id,   day_of_week, slot_number), ...}}
    ```
-   Splitting per resource (rather than a single 5-way tuple) means a published booking blocks the faculty, room, or group at that time slot REGARDLESS of the other dimensions. An **exam generation** passes `exempt_groups=` (the profile's own `STUDENT_GROUP` ids when the profile is in exam mode): those groups' published slots are skipped, so a branch on exams can reuse its suspended class slots while every other branch's active classes stay protected (§5.4).
+   Splitting per resource (rather than a single 5-way tuple) means a published booking blocks the faculty, room, or group at that time slot REGARDLESS of the other dimensions. A run passes `exempt_groups=` (its own `STUDENT_GROUP` ids): publishing the result replaces those classes' live timetable, or suspends it during exams (§5.4), so their published slots are free to reuse while every other class's stay protected (DD-048).
  4. **Build Sessions to Schedule.** From `subject_assignments` rows, expand each `(subject, faculty, group, weekly_hours, load_share)` into `weekly_hours` `SessionToSchedule` objects. Each session carries a `session_type` (derived via `subject_session_type` from the subject's declared `requirements_json.session_type`, falling back to `LAB`/`LECTURE` from `requires_lab`), the resolved room requirements (see §5.5), an `is_cross_department` flag (`group.department != subject.department`), and is dropped if the `college_settings.allow_cross_dept_subjects` flag is off and the cross-dept flag is on. In **exam mode** (§5.4) each assignment instead becomes exactly ONE `SessionType.EXAM` session. **Two streams (DD-046):** when the assignment carries `tutorial_hours`, that many sessions expand as `SessionType.TUTORIAL` (single-slot, exempt from `SAME_SUBJECT_SAME_DAY` — the college's grids put a lecture and a tutorial of one subject on the same day) and the rest as the subject's own type.
 5. **Solver Runs N times for N candidate instances.** The run row records a `variation` strategy (from the request, default `random`) that shapes the seeded re-rolls (§5.3):
    - **Instance #1: seed = `None`** (deterministic baseline) unless `variation="best"`.
    - **Instance #i (i > 0): seed = `i * 100 + attempt`**; with `variation="best"`, instance #1 is seeded too (`0 * 100 + attempt`) so a genuine optimum can be found.
    - For each attempt (up to `_DIVERSITY_ATTEMPTS = 6`): greedy shuffles `working_days` / `slot_times` / `rooms` — or reorders its search by the gap criterion for `minimize-teacher-gaps` / `minimize-student-gaps`; OR-Tools varies `solver.parameters.random_seed` and, for a gap criterion, adds a small secondary objective term (§5.2).
-    - **Acceptance (Phase 4, A6):** keep the first fingerprint whose Hamming distance from every already-accepted instance is ≥ `_DIVERSITY_MIN_DISTANCE = 1`; otherwise try the next seed. If all 6 attempts collide, the **last attempt** is kept (so a tiny problem still produces a result rather than a duplicate). **Quality is the default**: whenever at least one active soft rule exists, every attempt is scored and the **highest-scoring distinct attempt** is kept — for `variation="best"` *and* the default path — so the scheduler no longer takes the first different timetable. **Completeness outranks score (DD-047):** the attempt with the fewest unplaced sessions wins, and the score only decides between equals. Without soft rules there is nothing to score and the first distinct attempt wins (diversity semantics unchanged).
-5. **Score & Rank.** If `enable_soft_constraint_scoring` is on AND there is at least one active soft rule, `score_instance(slots, soft_rules, ctx)` returns a weighted-mean satisfaction in `[0, 1]` and is stored on `instance.soft_score`, with each rule's share kept in `instance.score_breakdown`; the best across instances is recorded on `generation.score_best_instance`. **With no soft rules at all**, `instance.soft_score` is left unset and `generation.score_best_instance` stays `NULL`, and `variation="best"` degrades to keeping the first attempt (there is nothing to score). (For OR-Tools, the same soft rules are also folded into the CP-SAT objective — §5.2 — so the solver *pursues* them during search.)
+   - Each attempt is then **improved** (`solver.improve()`, §5.2a) before it is judged.
+   - **Acceptance (A6, DD-047, DD-048):** all 6 attempts are judged and the best one that differs from every accepted instance by at least `_DIVERSITY_MIN_DISTANCE = 1` placement is kept (if all collide, the best of them). Order of judgement: fewest unplaced sessions, then soft score, then general quality (`app/engine/quality.py`). An exam run without soft rules has nothing to judge by, so its first distinct attempt wins.
+5. **Score & Rank.** If `enable_soft_constraint_scoring` is on AND there is at least one active soft rule, `score_instance(slots, soft_rules, ctx)` returns a weighted-mean satisfaction in `[0, 1]` and is stored on `instance.soft_score`, with each rule's share kept in `instance.score_breakdown`; the best across instances is recorded on `generation.score_best_instance`. **With no soft rules at all**, `instance.soft_score` is left unset and `generation.score_best_instance` stays `NULL`, and attempts are ranked by `instance.quality` alone. (For OR-Tools, the same soft rules are also folded into the CP-SAT objective — §5.2 — so the solver *pursues* them during search.)
 6. **Commit & Return.** Scheduler sets `generation.status=COMPLETED`, `instances_produced`, `score_best_instance`, `completed_at`, `run_duration_ms` and `db.commit()`s. The router returns the row as the 201 response (sync) or the 202 PENDING snapshot (async). On failure `solve_generation` rolls the run back and marks the row `FAILED` with `error_log` (and `completed_at`) before re-raising — the sync router turns the re-raised exception into a 500, while the worker swallows it because the run row already records the outcome.
 
 ### 5.2 Solver Strategy
@@ -1277,6 +1311,17 @@ teacher's divisions can break at different times), a slot is a break row only if
 every profile agrees and nothing is placed in it. A gap between two slots
 becomes a break row without a slot number.
 
+### 5.2a Improvement and batch planning (DD-048)
+
+Greedy construction never looks back, so the last sessions land wherever is left. Two layers fix that; both reuse the full `ConstraintChecker`, so neither can produce a timetable the rules forbid.
+
+- **Quality (`app/engine/quality.py`)** prices a week: idle student hours, a missing lunch pause, a day with a single class, uneven days, late finishes, a subject twice a day, teacher gaps and five-hour teaching runs. Break slots are never idle. A profile with no fixed break owes a free midday hour on days of 5+ classes. `assess()` turns a finished week into the measurements stored on `instance.quality`: `student_idle_hours`, `day_difference`, `days_without_lunch`, `teacher_idle_hours`, `latest_finish`.
+- **Improver (`app/engine/improver.py`)**, one division at a time: puts dropped sessions back by moving one other session out of the way, then repeats the best single move or swap until none helps. All batches of a lab window move as one unit. A move that lowers the configured soft score is undone. `minimize-*-gaps` raise the weight of that gap. Exams are left alone.
+- **Campus planner (`app/engine/campus.py`)**, many divisions: solves the heaviest week first, each around those already placed, then repeatedly takes out the unhappiest division and 1–3 it shares teachers or rooms with, and solves that handful again in another order. The change stays only if the total cost falls. Limited to 60 rounds or 20 s per option.
+- **Batch (`app/engine/batch.py`)** stores the plan: one generation run per profile, and instance *k* of every run belongs to option *k*. Only instances of the same option are planned around each other.
+
+Publishing (`app/services/publishing.py`) takes a set of instances: it archives the same classes' previous timetable of the same type, then refuses the whole set with 409 if a teacher, room or class would be booked twice.
+
 ### 5.3 Multiple Instances Strategy
 
 **Implemented (objective-based variation on top of the seeded diversity filter).** Solvers are deterministic — re-running with no seed produces the same timetable. To generate meaningfully different candidates the scheduler treats **instance #1 as a deterministic baseline** (seed = `None`) and generates each later instance with a different seed:
@@ -1288,13 +1333,13 @@ The diversity filter compares fingerprints. For each instance:
 
 1. Compute `_signature(slots) = frozenset({(student_group_id, day_of_week, slot_number, subject_id), ...})`.
 2. Try up to `_DIVERSITY_ATTEMPTS = 6` seeds (`seed = i * 100 + attempt`).
-3. Accept an attempt only if its symmetric-difference ("Hamming-style" distance) with every already-accepted signature is at least `_DIVERSITY_MIN_DISTANCE = 1` (i.e. at least one placement must differ).
-4. If no attempt clears the threshold, the **last attempt** is kept (so a tiny problem still produces a result rather than an empty or duplicated instance).
+3. An attempt is eligible only if its symmetric-difference ("Hamming-style" distance) with every already-accepted signature is at least `_DIVERSITY_MIN_DISTANCE = 1` (i.e. at least one placement must differ).
+4. The best eligible attempt is kept (§5.1). If none clears the threshold, the best of all six is kept (so a tiny problem still produces a result rather than an empty or duplicated instance).
 
 **Objective-based variation.** The `POST /generate` request body accepts a `variation` field (`app/models/generation.py::VariationMode`, persisted on the run row so the async worker reapplies it). Four strategies:
 
 - **`"random"` (default)** — the seed-only behaviour above. Instance #1 is the deterministic baseline; instances #2+ are re-seeded re-rolls kept if they clear the Hamming gate.
-- **`"best"`** — every instance is seeded (`i * 100 + attempt`, including instance #1) and the scheduler keeps the **highest-scoring distinct attempt** (soft-score `max`; ties break to the first). This is how a run can ask for "the best timetable" as instance #1 instead of the plain baseline. Without any active soft rule it degrades to keeping the first attempt, since there is nothing to score. (Phase 4 A6: the same best-scoring-distinct selection now applies to every variation whenever soft rules are active — quality is the default.)
+- **`"best"`** — every instance is seeded (`i * 100 + attempt`, including instance #1) and the scheduler keeps the **highest-scoring distinct attempt** (soft-score `max`; ties break to the first). This is how a run can ask for "the best timetable" as instance #1 instead of the plain baseline. The same selection applies to every variation (DD-048), so `best` only differs in seeding instance #1 too.
 - **`"minimize-teacher-gaps"`** / **`"minimize-student-gaps"`** — the seeded re-rolls pursue a gap-minimising criterion so later candidates are not just random restarts:
   - **Greedy** changes its *search order*: `_build_sessions` groups each peer's (faculty / group) sessions together, and `_criterion_scan` orders the (day, slot) scan so days where the peer already teaches come first and slots beside its existing placements come first — the greedy fills around what is there instead of restarting at the earliest free slot. Every (day, slot) is still considered, so the criterion can never make a session unschedulable.
   - **OR-Tools** adds a small **span objective** (via `_build_variation_terms`, §5.2): for every (peer, day) with ≥2 placements it subtracts `last - first + 1`, pushing the solver to pack the peer's sessions into contiguous slots. The term only exists for seeded instances (seed ≠ `None`).
@@ -1437,6 +1482,8 @@ There is no `app/engine/conflict_detector.py` file. Cross-timetable safety is im
 - **`ConstraintChecker._check_published_conflicts()`** — before committing any candidate, it lookups the resource ids in the corresponding set and rejects the placement if the triple is already taken.
 
 The sets are split deliberately per resource type — a combined `(faculty, room, group, day, slot)` tuple would only refuse to place an identical five-way match and miss the real conflicts (same teacher, different room, etc.).
+
+- **`publishing.publish()`** (`app/services/publishing.py`) — repeats the check when timetables go live, because two drafts solved separately cannot see each other.
 
 There is **no `GET /instances/{id}/conflicts` endpoint** — once a candidate passes the checker, there is no concept of reporting residual conflicts to the admin. The check is a hard gate, not a report.
 
@@ -1684,7 +1731,7 @@ This section reflects the **actual** state of the codebase rather than the origi
 
 ### ✅ Shipped (matches the doc above)
 
-- **Schema (25 tables)** — Alembic chain `aeaadc4f2374 → … → c9d4e8f2a6b0`; latest migration is `b8f3d1a6e4c2` (instance review data, slot `batch_list`).
+- **Schema (26 tables)** — Alembic chain `aeaadc4f2374 → … → c9d4e8f2a6b0`; latest migration is `c7e2a9d4f1b3` (batches, instance `quality`).
 - **CRUD** — `/auth`, `/profiles`, `/subjects`, `/faculty`, `/groups`, `/rooms`, `/blackouts`, `/availability`, `/assignments`, `/settings`, `/constraints`.
 - **Generation** — `POST /generate` with greedy (default) and OR-Tools CP-SAT, running synchronously by default or through a Celery worker when `ASYNC_GENERATION=true` (§7.1). `Scheduler` is split into `create_generation()` (PENDING row + run_id) and `solve_generation()` (worker entry point); failures flip the run to `FAILED` with `error_log`.
 - **Profile combination resolution** — `POST /generate` accepts `combination_id`; `ProfileResolver` (`app/engine/profile_resolver.py`) merges member resources / parameters / hard+soft constraints into one effective profile before solving (§6.2). `GET /profiles/combinations` lists combinations with member names/weights and a `resolution_status` preview, and `POST /profiles/combinations/{id}/resolve` returns the merged `ResolvedProfile` for manual preview (§4.2).

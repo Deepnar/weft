@@ -295,6 +295,21 @@ per-year document.
 
 ---
 
+## 🏫 Many divisions, good timetables (DD-048)
+
+- [x] Quality measured per instance: idle hours, even days, lunch, latest finish, teacher gaps
+- [x] Improvement pass after construction: moves, swaps, dropped sessions put back
+- [x] `POST /batches` plans many divisions around each other, with 1–3 options and live progress
+- [x] Publish a whole option at once; publishing refuses double bookings
+- [x] Regenerating a published class ignores its own live timetable
+- [x] Free-slot soft rules no longer count breaks as gaps or parallel batches twice
+- [x] Test suite runs in parallel: `python -m app.tests --jobs 8`
+
+**Measured:** 21 divisions in about 20 s, zero unplaced, zero double bookings, zero idle student
+hours (up to 14 a week in one division before). 287 tests green (13 new); joint golden test OK.
+
+---
+
 ## 🧭 Phase 6 — Timetable page and review data (DD-047)
 
 - [x] Real slot times and breaks served by `GET /instances/{id}/grid` and the `/my/*` portals
