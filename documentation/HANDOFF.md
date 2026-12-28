@@ -68,8 +68,6 @@ Items 1, 2, 3, 5 and 6 are done (DD-047): real breaks and times, batch cells and
 tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
 `uv run alembic upgrade head` first; the migration is `c7e2a9d4f1b3`. Still open on these pages:
 
-- The PDF export (`app/services/export_service.py`) lists one batch of a merged pair, has no break
-  rows, and does not start each group on a new page. The browser print layout does all three.
 - Compare draws one grid per instance, so an instance with several divisions overlaps there.
 - The sidebar links to `/constraints`, `/settings` and `/users`, which have no pages.
 - "Diff vs published" from item 6 is not built.
@@ -97,7 +95,7 @@ tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
 - Full compose stack from scratch in a browser: login, generate, view, compare, publish, export.
   Compose publishes fixed ports, has a placeholder `SECRET_KEY`, and the backend image lacks
   `scripts/`, so there is no demo seed inside the container.
-- Real staff names remain in `scripts/seed_demo.py`, `info/import/` and `info/02-departments/`.
+- Older commits still contain real staff names and the scraped notes (DD-050).
 - README rewrite with screenshots of demo data; free hosting for the demo.
 
 ### Phase 7 — Security hardening
@@ -249,4 +247,4 @@ Backend :8000, frontend :3001, admin@example.com / admin123. Postgres on host po
 - **Synthetic branches stay out of scoring** (D4) — `build_synthetic_branches.py` feeds the
   importer's branch pools but nothing scores on it; the golden test scores only the `--codes`
   you pass.
-- `scripts/seed_demo.py` is a fabricated demo; `scripts/seed_tcet.py` is superseded by the importer.
+- `scripts/seed_demo.py` is the invented demo college; `scripts/seed_tcet.py` is superseded by the importer.

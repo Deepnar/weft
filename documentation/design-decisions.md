@@ -1150,3 +1150,21 @@ or short `SECRET_KEY`, or anywhere with open CORS. `POST /reset` needs a typed p
 
 **Not done.** A limit per account lets an attacker block one person's sign-in for 15 minutes. That
 is the price of stopping distributed guessing, and existing sessions keep working.
+
+### DD-050 — No real people in the repository; the demo is a small invented college
+
+**Status: Decided / Tested.**
+
+**Problem.** The import data, seeds and notes named about 380 real teachers. The demo seed made
+twelve departments where no two classes shared a teacher, so it showed none of the problem the
+product solves.
+
+**Decision.** `anonymise_import.py` replaces every name with an invented one that keeps initials and
+title, because the grids refer to teachers by initials. The original notes stay on disk under
+`info/private/`, ignored by git. Importing the original and the renamed data gives the same counts,
+and the golden test passes on the renamed data. `seed_demo.py` now builds Fernhill College: 18
+classes with shared teachers and labs, planned together (0 hours unplaced, about 15 s) and
+published. `--reset` stops if the database holds any teacher or account from outside the demo.
+
+**Not done.** Older commits still contain the notes and names. Removing them means rewriting
+history, which is the owner's decision.
