@@ -99,13 +99,14 @@ SLOT_TIMES = [["09:00", "10:00"], ["10:00", "11:00"], ["11:00", "12:00"],
               ["16:00", "17:00"]]
 
 _TABLES = [
-    "notifications", "timetable_slots", "timetable_instances",
+    "app_notifications", "timetable_slots", "timetable_instances",
     "timetable_generations", "timetable_batches", "timetable_overrides",
     "timetable_history", "timetable_reset_log", "profile_combination_members",
     "profile_combinations", "profile_parameters", "profile_resources",
     "timetable_profiles", "subject_assignments", "hard_constraints",
     "soft_constraints", "faculty_availability", "room_blackouts",
-    "student_groups", "subjects", "faculty", "rooms", "audit_logs",
+    "faculty_subject_competency", "student_groups", "subjects", "faculty",
+    "rooms", "audit_logs",
 ]
 
 
