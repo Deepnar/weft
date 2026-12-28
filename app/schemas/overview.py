@@ -24,4 +24,7 @@ class OverviewResponse(BaseModel):
     plannable_classes: int
     # Assignments nobody teaches: the usual reason a class cannot be planned.
     assignments_without_teacher: int
+    # Values to filter lists by.
+    departments: list[str]
+    buildings: list[str]
     published: list[PublishedTimetable]

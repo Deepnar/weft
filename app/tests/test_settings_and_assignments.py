@@ -104,6 +104,7 @@ def _phase1_assignments(s):
             a = db.scalars(select(SubjectAssignment)).first()
             assert a is not None
             a.source = "GRID"
+            a.batch_number = 2
             db.commit()
         finally:
             db.close()
@@ -112,7 +113,7 @@ def _phase1_assignments(s):
         rows = data.get("rows", data) if isinstance(data, dict) else data
         assert rows, "expected at least one assignment"
         assert all(r["source"] in (None, "GRID", "SCHEME", "AUTOFILL") for r in rows)
-        assert any(r["source"] == "GRID" for r in rows)
+        assert any(r["source"] == "GRID" and r["batch_number"] == 2 for r in rows)
 
     @test("duplicate (subject, group) assignment is a 409, not a 500")
     def t_duplicate(client):

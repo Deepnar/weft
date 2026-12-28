@@ -36,6 +36,11 @@ def overview(db: Session = Depends(get_db)):
         .order_by(TimetableProfile.name, TimetableInstance.id)
     ).all()
     weeks = week_strips(db, [i.id for i, _name in live])
+
+    def distinct(column):
+        return db.scalars(select(column).where(column.is_not(None), column != "")
+                          .distinct().order_by(column)).all()
+
     return OverviewResponse(
         rooms=active(Room), faculty=active(Faculty),
         classes=active(StudentGroup), subjects=active(Subject),
@@ -45,6 +50,8 @@ def overview(db: Session = Depends(get_db)):
             .where(ProfileResource.resource_type == ResourceType.STUDENT_GROUP,
                    TimetableProfile.is_active.is_(True),
                    TimetableProfile.is_archived.is_(False))),
+        departments=distinct(StudentGroup.department),
+        buildings=distinct(Room.building),
         assignments_without_teacher=db.scalar(
             select(func.count(SubjectAssignment.id))
             .where(SubjectAssignment.faculty_id.is_(None))),

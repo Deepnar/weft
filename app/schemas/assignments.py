@@ -32,6 +32,8 @@ class SubjectAssignmentResponse(BaseModel):
     # for rows created through the API by hand.
     source: Optional[str] = None
     tutorial_hours: Optional[int] = None
+    # The lab batch the row is for; None when the whole class is taught.
+    batch_number: Optional[int] = None
 
     class Config:
         from_attributes = True
