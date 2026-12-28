@@ -24,6 +24,7 @@ from typing import Iterable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import college_session
 from app.models.admin import Admin, AdminRole
 from app.models.faculty import Faculty
@@ -33,6 +34,7 @@ from app.models.notifications import AppNotification, NotificationKind
 from app.models.profiles import TimetableProfile
 from app.models.overrides import TimetableOverride, OverrideType
 from app.services import mail_service
+from app.services.mail_layout import Letter
 
 logger = logging.getLogger("timetable")
 
@@ -230,6 +232,9 @@ def _email_change(override: TimetableOverride) -> None:
     """
     if not mail_service.is_email_enabled():
         return
+    if settings.VERCEL:  # a thread may never run once the answer is out
+        _run_change_email(override.id, override.college_id)
+        return
     try:
         threading.Thread(
             target=_run_change_email, args=(override.id, override.college_id),
@@ -245,22 +250,14 @@ def _run_change_email(override_id: int, college_id: int) -> None:
         override = db.get(TimetableOverride, override_id)
         if override is None:
             return
-        from email.message import EmailMessage
-        from app.config import settings
-        from app.models.rooms import Room
         title = _change_title(override)
         body = _change_body(db, override) or "A mid-year timetable change was applied."
         slot = db.get(TimetableSlot, override.slot_id) if override.slot_id else None
         instance = db.get(TimetableInstance, override.instance_id)
         label = f"Instance {instance.id}" if instance else "timetable"
         for email in _change_faculty_emails(db, override):
-            msg = EmailMessage()
-            msg["Subject"] = f"{title} — {label}"
-            msg["From"] = settings.SMTP_FROM
-            msg["To"] = email
-            msg.set_content(f"{title}\n\n{body}")
             try:
-                mail_service.deliver(msg)
+                mail_service.deliver(Letter(f"{title}: {label}", title, [body]).to(email))
             except Exception:
                 logger.exception("Failed to send change notification to %s", email)
     finally:

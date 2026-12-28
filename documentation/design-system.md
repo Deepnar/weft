@@ -51,7 +51,8 @@ The landing, help and legal pages and the sign-in pages speak louder, with the s
 - **Screens that wait.** The sections of the landing page stay in place while scrolling plays them (`pin:`,
   `useScrolled`). They are written in their finished state, so without motion or script nothing is missing.
 - **The label.** Sign-in pages show a college's week as woven cloth with a sewn-on label, which is the
-  logo and the way back (`Cloth`). It is also the picture shown when a link is shared.
+  logo and the way back (`Cloth`). It is also the picture shown when a link is shared, and in coloured
+  table cells the top of every email (`app/services/mail_layout.py`).
 - **The ribbon** divides the title of a reading page from its text (`Reading`). Lists of sibling pages
   stand at its side.
 - Text says what is true today, in short sentences. No invented quotes, customers or numbers.

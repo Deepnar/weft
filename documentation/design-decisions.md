@@ -1188,3 +1188,16 @@ replaced. An administrator can export everything and delete everything. The inve
 choice at sign-up, in one's own space, and there are no published passwords.
 
 **Not covered.** `text()` statements are not limited; the one there is reads no table.
+
+### DD-056 — Emails are drawn with tables, and the mail service is named on the privacy page
+
+**Status: Decided / Tested** with Brevo and Gmail.
+
+Mail programs hide pictures from unknown senders and ignore most styling, so the cloth and its label
+are coloured table cells and nothing has to load. All messages share one layout. An account's owner is
+told when its password changes, whoever changed it.
+
+Brevo's free plan rewrites links to count clicks, adds a picture that reports opening, and replaces a
+free sender such as Gmail with an address of its own. Only its largest customers can switch that off, so
+`NEXT_PUBLIC_MAILER` puts the service and what it notes on the privacy page. *Rejected:* services
+that need an own domain or a card; saying nothing.

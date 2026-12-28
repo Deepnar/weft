@@ -1,4 +1,5 @@
-"""The two letters an account needs: confirm an email, choose a new password.
+"""The letters an account needs: confirm an email, choose a new password, and
+word that the password changed.
 
 The links carry a signed token instead of a stored one. A password link dies
 with the password it was made for, and both expire.
@@ -7,13 +8,13 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
 
 import jwt
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models.admin import Admin
+from app.services.mail_layout import Letter
 from app.services.mail_service import deliver
 from app.utils.auth import password_stamp
 
@@ -50,28 +51,42 @@ def read_token(purpose: str, token: str, db: Session) -> Admin | None:
     return account
 
 
-def _send(account: Admin, subject: str, lines: list[str]) -> None:
-    message = EmailMessage()
-    message["Subject"] = subject
-    message["From"] = settings.SMTP_FROM
-    message["To"] = account.email
-    message.set_content("\n\n".join(lines) + "\n")
+def _send(account: Admin, letter: Letter) -> None:
     try:
-        deliver(message)
+        deliver(letter.to(account.email))
     except Exception:  # the caller's answer must not say whether it worked
-        logger.exception("Could not send %r", subject)
+        logger.exception("Could not send %r", letter.subject)
+
+
+def _link(path: str, token: str = "") -> str:
+    return f"{settings.WEB_URL.rstrip('/')}/{path}" + (f"#{token}" if token else "")
 
 
 def send_confirmation(account: Admin) -> None:
-    link = f"{settings.WEB_URL.rstrip('/')}/confirm-email#{make_token(CONFIRM, account)}"
-    _send(account, "Confirm your email for Weft", [
-        "Somebody made a Weft account with this email address.",
-        f"If it was you, open this link to confirm it:\n{link}",
-        "If it was not, ignore this message."])
+    _send(account, Letter(
+        "Confirm your email for Weft", "Is this your email?",
+        ["Somebody made a Weft account with this address. If it was you, confirm it, "
+         "so that a forgotten password can reach you."],
+        button=("Confirm my email", _link(CONFIRM, make_token(CONFIRM, account))),
+        after=["The link works for three days. If it was not you, ignore this message."]))
 
 
 def send_reset(account: Admin) -> None:
-    link = f"{settings.WEB_URL.rstrip('/')}/new-password#{make_token(RESET, account)}"
-    _send(account, "Choose a new password for Weft", [
-        f"Open this link within 30 minutes to choose a new password:\n{link}",
-        "If you did not ask for this, ignore this message. Your password stays as it is."])
+    _send(account, Letter(
+        "Choose a new password for Weft", "Choose a new password",
+        ["Somebody asked for a new password for your Weft account."],
+        button=("Choose a new password", _link(RESET, make_token(RESET, account))),
+        after=["The link works once, for 30 minutes. If it was not you, ignore this message. "
+               "Your password stays as it is."]))
+
+
+def send_password_changed(account: Admin) -> None:
+    """Tells the owner, who may not be the person that changed it."""
+    if not can_send():
+        return
+    _send(account, Letter(
+        "Your Weft password was changed", "Your password was changed",
+        ["The password of your Weft account was just changed, and every other sign-in has ended.",
+         "If that was you, or an administrator you asked, there is nothing to do."],
+        button=("It was not me", _link("forgot-password")),
+        after=["That page sends you a link for a new password, which locks the other person out."]))

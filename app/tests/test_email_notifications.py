@@ -117,7 +117,7 @@ def _email_composition(s):
                 assert payload.startswith(b"%PDF"), f"{m['To']} attachment is not a PDF"
 
             assert "Sessions" in faculty_msg.get_body(preferencelist=("plain",)).get_content()
-            assert settings.SMTP_FROM in {m["From"] for m in sent}
+            assert {m["From"] for m in sent} == {f"Weft <{settings.SMTP_FROM}>"}
         finally:
             _restore_email(prev)
 
@@ -176,6 +176,46 @@ def _email_composition(s):
             _restore_email(prev)
 
     return [t_composition, t_skip_empty, t_failure_swallowed]
+
+
+@suite("Email layout and delivery rules")
+def _email_layout(s):
+    @test("names from the database stay text, and a subject stays one line")
+    def t_escape(client):
+        from app.services.mail_layout import Letter
+        letter = Letter("Week\r\nBcc: x@x.com", "<b>A&B</b>", ["<img src=x>"],
+                        button=("Go", 'https://w.org/?a="1"'), facts=[("Name", "<script>")])
+        message = letter.to("a@x.com")
+        html = message.get_body(("html",)).get_content()
+        assert "<script>" not in html and "<img" not in html and "&lt;b&gt;A&amp;B" in html
+        assert 'a="1"' not in html
+        assert message["Bcc"] is None and "\n" not in message["Subject"]
+
+    @test("the invented people of the example college get no mail")
+    def t_nowhere(client):
+        prev = _enable_email()
+        try:
+            with mock.patch("smtplib.SMTP", side_effect=AssertionError("must not connect")):
+                for address in ("a@example.com", "a@fernhill.example.edu", "a@w.test"):
+                    assert mail_service.deliver(mail_service._message(
+                        "s", address, "t", "i", [])) is False
+        finally:
+            _restore_email(prev)
+
+    @test("on Vercel publishing sends before it answers, not in a thread")
+    def t_vercel(client):
+        prev = _enable_email()
+        settings.VERCEL = True
+        try:
+            with mock.patch("threading.Thread", side_effect=AssertionError("must not thread")), \
+                    mock.patch.object(mail_service, "_run_background") as run:
+                mail_service.dispatch_publish_notifications(7, 1)
+            run.assert_called_once_with(7, 1)
+        finally:
+            settings.VERCEL = False
+            _restore_email(prev)
+
+    return [t_escape, t_nowhere, t_vercel]
 
 
 @suite("Email Notifications on Publish — degradation")
@@ -358,7 +398,7 @@ def _email_live_delivery(s):
             assert len(server.messages) == 3, server.messages
             tos = set()
             for body in server.messages:
-                assert b"From: timetable@example.com" in body
+                assert b"From: Weft <timetable@example.com>" in body
                 assert b"application/pdf" in body, body[:200]
                 for line in body.split(b"\r\n"):
                     if line.lower().startswith(b"to:"):

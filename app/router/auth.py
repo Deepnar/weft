@@ -154,6 +154,7 @@ def new_password(body: NewPassword, db: Session = Depends(_any_college)):
     account.password = hash_password(body.password)
     account.email_confirmed_at = account.email_confirmed_at or datetime.utcnow()
     db.commit()
+    account_mail.send_password_changed(account)
     return _signed_in(account)
 
 
@@ -246,6 +247,8 @@ def update_user(user_id: int, changes: AdminUpdate, db: Session = Depends(get_db
         user.password = hash_password(changes.password)
     db.commit()
     db.refresh(user)
+    if changes.password is not None:
+        account_mail.send_password_changed(user)
     return user
 
 
@@ -258,6 +261,7 @@ def change_password(body: PasswordChange, db: Session = Depends(get_db),
             status.HTTP_400_BAD_REQUEST, "Your current password is not correct")
     current.password = hash_password(body.new_password)
     db.commit()
+    account_mail.send_password_changed(current)
     return _signed_in(current)
 
 

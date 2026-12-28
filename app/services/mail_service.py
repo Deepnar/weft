@@ -14,6 +14,7 @@ Recipients on publish:
 from __future__ import annotations
 
 import logging
+import re
 import smtplib
 import threading
 from email.message import EmailMessage
@@ -27,6 +28,7 @@ from app.database import college_session
 from app.models.faculty import Faculty
 from app.models.generation import TimetableGeneration, TimetableInstance, TimetableSlot
 from app.models.groups import StudentGroup
+from app.services.mail_layout import Letter
 from app.services.pdf_service import generate_timetable_pdf
 from app.services.settings_service import get_settings
 
@@ -57,6 +59,9 @@ def dispatch_publish_notifications(instance_id: int, college_id: int) -> None:
     thread is logged and swallowed — the publish already succeeded.
     """
     if not is_email_enabled():
+        return
+    if settings.VERCEL:  # a thread may never run once the answer is out
+        _run_background(instance_id, college_id)
         return
     try:
         threading.Thread(
@@ -134,21 +139,20 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
         if not f_slots:
             continue
         pdf = generate_timetable_pdf(db, f_slots, title=f"Timetable — {fac.name}")
-        body = _body(_FACULTY_MSG.format(label=label), _summary(f_slots, label))
         messages.append(_message(
-            f"Your timetable has been published — {label}",
-            fac.email, body,
+            f"Your timetable has been published: {label}", fac.email,
+            "Your week is ready", _FACULTY_MSG.format(label=label), _summary(f_slots, label),
         ))
         _attach_pdf(messages[-1], pdf, "timetable.pdf")
 
     # HOD / admin -> full-instance summary PDF.
     if _summary_recipients(db):
         pdf = generate_timetable_pdf(db, slots, title=f"Timetable — {label}")
-        body = _body(_SUMMARY_MSG.format(label=label), _summary(slots, label, generation))
         for addr in _summary_recipients(db):
             messages.append(_message(
-                f"Timetable published — {label}",
-                addr, body,
+                f"Timetable published: {label}", addr,
+                "A timetable is published", _SUMMARY_MSG.format(label=label),
+                _summary(slots, label, generation),
             ))
             _attach_pdf(messages[-1], pdf, "timetable.pdf")
 
@@ -164,13 +168,10 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
         if not g_slots:
             continue
         pdf = generate_timetable_pdf(db, g_slots, title=f"Timetable — {grp.name}")
-        body = _body(
-            _INCHARGE_MSG.format(label=label, group=grp.name),
-            _summary(g_slots, label),
-        )
         messages.append(_message(
-            f"Timetable published — {label} ({grp.name})",
-            grp.incharge_email, body,
+            f"Timetable published: {label} ({grp.name})", grp.incharge_email,
+            f"The week of {grp.name} is ready", _INCHARGE_MSG.format(label=label, group=grp.name),
+            _summary(g_slots, label),
         ))
         _attach_pdf(messages[-1], pdf, f"timetable_{grp.name}.pdf")
 
@@ -195,33 +196,11 @@ def _summary(slots, label: str, generation=None) -> list[tuple[str, str]]:
     return rows
 
 
-def _body(intro: str, rows: list[tuple[str, str]]) -> tuple[str, str]:
-    """Plain-text and HTML versions of the same notification body."""
-    text_lines = [intro, ""]
-    text_lines += [f"{k}: {v}" for k, v in rows]
-    text = "\n".join(text_lines)
-
-    html = (
-        "<html><body>"
-        f"<p>{intro}</p>"
-        "<table border='0' cellpadding='4'>"
-        + "".join(
-            f"<tr><td><b>{k}</b></td><td>{v}</td></tr>" for k, v in rows
-        )
-        + "</table></body></html>"
-    )
-    return text, html
-
-
-def _message(subject: str, to: str, body: tuple[str, str]) -> EmailMessage:
-    text, html = body
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = settings.SMTP_FROM
-    msg["To"] = to
-    msg.set_content(text)
-    msg.add_alternative(html, subtype="html")
-    return msg
+def _message(subject: str, to: str, title: str, intro: str,
+             rows: list[tuple[str, str]]) -> EmailMessage:
+    site = settings.WEB_URL.rstrip("/")
+    return Letter(subject, title, [intro + " It is attached as a PDF."], facts=rows,
+                  button=("Open Weft", f"{site}/login") if site else None).to(to)
 
 
 def _attach_pdf(msg: EmailMessage, buffer: BytesIO, filename: str) -> None:
@@ -233,8 +212,15 @@ def _attach_pdf(msg: EmailMessage, buffer: BytesIO, filename: str) -> None:
     )
 
 
+# Set aside so that nobody can own them (RFC 2606). The example college uses
+# them, and mail to them only comes back.
+_NOWHERE = re.compile(r"[@.](example(\.(com|net|org|edu))?|test|invalid|localhost)$", re.I)
+
+
 def deliver(msg: EmailMessage) -> bool:
     """Send one message over SMTP. Logs and swallows failures."""
+    if _NOWHERE.search(msg["To"]):
+        return False
     try:
         with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
             if settings.SMTP_PORT == 587:

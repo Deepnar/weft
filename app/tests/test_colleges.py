@@ -298,7 +298,9 @@ def _mail(s):
                 nobody = client.post("/auth/forgot-password", json={"email": "no@one.com"})
                 assert (known.status_code, known.text) == (nobody.status_code, nobody.text)
                 assert len(sent) == 1 and sent[0]["To"] == SIGN_UP["email"]
-                token = re.search(r"https://w\.test/new-password#(\S+)", sent[0].get_content())[1]
+                plain, html = (sent[0].get_body((kind,)).get_content() for kind in ("plain", "html"))
+                token = re.search(r"https://w\.test/new-password#(\S+)", plain)[1]
+                assert f'href="https://w.test/new-password#{token}"' in html
                 assert client.get("/auth/me", headers=auth_headers(token)).status_code == 401
                 assert client.post("/auth/confirm-email", json={"token": token}).status_code == 400
                 assert client.get("/auth/me", headers=old).json()["email_confirmed"] is False
@@ -309,12 +311,13 @@ def _mail(s):
                 assert client.get("/auth/me", headers=old).status_code == 401
                 new = auth_headers(r.json()["access_token"])
                 assert client.get("/auth/me", headers=new).json()["email_confirmed"] is True
+                assert "was changed" in sent[-1]["Subject"] and sent[-1]["To"] == SIGN_UP["email"]
 
                 joined = client.post("/auth/join", json={
                     "code": "TESTCODE22", "name": "S", "email": "s@s.com",
                     "password": "pass1234"})
                 student = auth_headers(joined.json()["access_token"])
-                token = re.search(r"/confirm-email#(\S+)", sent[-1].get_content())[1]
+                token = re.search(r"/confirm-email#(\S+)", sent[-1].get_body(("plain",)).get_content())[1]
                 assert client.post("/auth/confirm-email", json={"token": token}).status_code == 200
                 assert client.get("/auth/me", headers=student).json()["email_confirmed"] is True
         finally:

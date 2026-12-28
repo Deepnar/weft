@@ -734,7 +734,8 @@ timetable-api/
 │   ├── settings_service.py          # get_settings(), update_settings()
 │   ├── college_service.py           # create, export and delete a college
 │   ├── sample_college.py            # Fernhill, the invented college
-│   ├── account_mail.py              # confirm an email, choose a new password
+│   ├── account_mail.py              # confirm an email, choose a new password, it was changed
+│   ├── mail_layout.py               # how every email looks (DD-056)
 │   ├── plan_limit.py                # plans per college and day
 │   ├── timetable_view.py            # slots with names, the grid to draw them on, week strips
 │   ├── pdf_service.py               # printable timetables (ReportLab)
@@ -1623,6 +1624,11 @@ the same posture as the Redis client (§7.9):
 
 Trigger points: only `POST /instances/{id}/publish`. There is no `/notifications` admin endpoint,
 no per-recipient opt-out, and no retry queue yet (a failed send is logged and dropped).
+
+Every message is a `Letter` (`app/services/mail_layout.py`): the woven header and the text as coloured
+tables, without pictures, plus the same text plain. Values from the database are escaped. Mail to
+reserved names (`example.com`, `.test`, ...), which the example college uses, is never sent. On Vercel
+the sending happens before the answer, because a thread may be frozen after it.
 
 ### 7.8 Versioning — *implemented*
 
