@@ -1,4 +1,4 @@
-"""In-process test client with an in-memory SQLite database.
+"""In-process test client with a temporary SQLite database.
 
 We can't talk to Postgres in CI/sandbox, and we don't have pytest
 available either, so this conftest exposes a hand-rolled test runner
@@ -6,7 +6,7 @@ that:
 
 * overrides the engine used by ``app.database`` and the
   ``CollegeSettings`` singleton service,
-* creates all tables on the in-memory SQLite DB,
+* creates all tables on a temporary SQLite file,
 * hands back a FastAPI ``TestClient`` plus a session factory.
 
 ``get_db`` and the middlewares look ``SessionLocal`` up when a request
@@ -15,22 +15,33 @@ enough: no router needs patching.
 """
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-TEST_DB_URL = "sqlite:///:memory:"
-engine = create_engine(
-    TEST_DB_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
-)
+# A file, so that every session has a connection of its own, as on PostgreSQL. On
+# one shared in-memory connection, a request that ends rolls back what a
+# background plan has not committed yet.
+_folder = tempfile.mkdtemp(prefix="weft-tests-", dir="/dev/shm" if os.path.isdir("/dev/shm") else None)
+atexit.register(shutil.rmtree, _folder, ignore_errors=True)
+engine = create_engine(f"sqlite:///{_folder}/test.db",
+                       connect_args={"check_same_thread": False, "timeout": 30})
+
+
+@event.listens_for(engine, "connect")
+def _quick(connection, _record) -> None:
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("PRAGMA synchronous=OFF")
+
+
 # The tests' own sessions work in college 1. The app gets a factory without a
 # college, as in production, so code that forgets to say whose data it wants fails.
 TestingSessionLocal = sessionmaker(

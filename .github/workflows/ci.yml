@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # The tests use an in-memory database; these only have to be present.
+      # The tests bring their own database; these only have to be present.
       DB_USER: test
       DB_PASSWORD: test
       DB_NAME: test

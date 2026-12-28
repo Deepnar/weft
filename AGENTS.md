@@ -40,7 +40,7 @@ restart `npm run dev -- -p 3001`, and hard-refresh the browser.
 ## Tests
 
 **`uv run python -m app.tests --jobs 8`** is the test suite (not pytest; omit `--jobs` for one
-process). `app/tests/conftest.py` stands up a FastAPI `TestClient` on an **in-memory SQLite**
+process). `app/tests/conftest.py` stands up a FastAPI `TestClient` on a **temporary SQLite**
 database by replacing the session factory in `app.database`, so no Postgres is needed.
 `test_runner.py` is a small runner (`@suite`/`@test`, `seed_minimal()`).
 

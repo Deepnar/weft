@@ -23,7 +23,7 @@ from typing import Callable, List
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 
-# The conftest must run BEFORE any other app code so the in-memory
+# The conftest must run BEFORE any other app code so the temporary
 # engine is in place and the get_db override is wired.
 import app.tests.conftest as conftest  # noqa: F401, E402
 from app.tests.conftest import (  # noqa: E402
