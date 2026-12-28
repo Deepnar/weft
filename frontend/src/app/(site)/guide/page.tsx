@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Reading, type Section } from "@/components/site/Reading";
 
-export const metadata: Metadata = { title: "Guide", description: "From an empty college to a published timetable, step by step." };
+export const metadata: Metadata = { title: "Guide: make a college timetable", description: "Set up departments, teachers, rooms and classes, plan every timetable at once, compare the options and publish one." };
 
 const SECTIONS: Section[] = [
   {

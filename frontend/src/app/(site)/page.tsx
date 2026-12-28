@@ -5,10 +5,25 @@ import { Hero } from "@/features/landing/Hero";
 import { Loom } from "@/features/landing/Loom";
 import { BigLink, TwoWidths } from "@/features/landing/parts";
 import { Yours } from "@/features/landing/Yours";
+import { StructuredData } from "@/components/site/StructuredData";
+import { REPO, SITE_URL } from "@/lib/site";
 
 export default function LandingPage() {
   return (
     <>
+      <StructuredData
+        data={{
+          "@type": "WebApplication",
+          name: "Weft",
+          url: SITE_URL,
+          description: "Plans the timetables of a whole college at once, without clashes.",
+          applicationCategory: "EducationalApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          license: `${REPO}/blob/main/LICENSE`,
+          sameAs: [REPO],
+        }}
+      />
       <Hero />
       <Loom />
       <BreakIt />

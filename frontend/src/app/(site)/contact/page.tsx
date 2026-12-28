@@ -4,7 +4,7 @@ import { ContactLink, Operator } from "@/components/site/Operator";
 import { Reading } from "@/components/site/Reading";
 import { ISSUES, PRIVATE_REPORT } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact", description: "Where to ask, report or complain." };
+export const metadata: Metadata = { title: "Contact", description: "Where to ask a question about Weft, report a problem or tell us about a security hole." };
 
 export default function ContactPage() {
   return (

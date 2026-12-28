@@ -8,6 +8,8 @@ export const OPERATOR = process.env.NEXT_PUBLIC_OPERATOR || null;
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
 /** Who stores the data and where, such as "Vercel and Neon, in the United States". */
 export const HOSTS = process.env.NEXT_PUBLIC_HOSTS || null;
+/** Who carries the emails, such as "Brevo, in France". Empty where none are sent. */
+export const MAILER = process.env.NEXT_PUBLIC_MAILER || null;
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const HELP_PAGES = [

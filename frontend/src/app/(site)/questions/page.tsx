@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StructuredData, textOf } from "@/components/site/StructuredData";
 import { Reading } from "@/components/site/Reading";
 import { ISSUES } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Questions", description: "What people ask before and after they start." };
+export const metadata: Metadata = { title: "Questions and answers", description: "What Weft costs, whether lessons can clash, how labs in batches work, and how teachers and students sign in." };
 
 const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
   {
@@ -47,6 +48,14 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
 export default function QuestionsPage() {
   return (
     <Reading path="/questions" narrow="You asked." wide="Answers" lead={<>Something missing? <a href={ISSUES} className="link">Ask it on GitHub</a>.</>}>
+      <StructuredData
+        data={{
+          "@type": "FAQPage",
+          mainEntity: GROUPS.flatMap((g) => g.items).map(([name, answer]) => (
+            { "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: textOf(answer) } }
+          )),
+        }}
+      />
       {GROUPS.map((g) => (
         <section key={g.title} className="mb-12">
           <h2>{g.title}</h2>

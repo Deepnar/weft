@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-/** The signed-in pages are empty to a search engine, and the student links are not for one. */
+/** Pages that should not be found say so themselves; a page blocked here could not. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/join/", "/dashboard", "/my-timetable", "/my-schedule", "/account"] },
+    rules: { userAgent: "*", allow: "/" },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

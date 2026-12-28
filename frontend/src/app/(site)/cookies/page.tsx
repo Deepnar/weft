@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Reading } from "@/components/site/Reading";
 
-export const metadata: Metadata = { title: "Cookies", description: "There are none." };
+export const metadata: Metadata = { title: "Cookies", description: "Weft sets no cookies. What your browser keeps instead, and why." };
 
 export default function CookiesPage() {
   return (

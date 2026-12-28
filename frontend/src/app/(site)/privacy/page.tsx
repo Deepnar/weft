@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink, Operator } from "@/components/site/Operator";
 import { Reading } from "@/components/site/Reading";
-import { HOSTS } from "@/lib/site";
+import { HOSTS, MAILER } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy", description: "What is stored, who can see it and how to have it deleted." };
 
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       narrow="What we keep,"
       wide="and why"
       changed="28 December 2026"
-      lead="Weft keeps what a timetable needs and nothing about how you behave. No trackers, no advertising, nothing sold."
+      lead="Weft keeps what a timetable needs and nothing about how you behave. No trackers on the site, no advertising, nothing sold."
       sections={[
         {
           id: "stored", title: "What is stored",
@@ -45,6 +45,12 @@ export default function PrivacyPage() {
                   ? <>The site runs on the computers of {HOSTS}. They store the data for us, and keep short technical logs of visits.</>
                   : <>The data is on the computers of <Operator />, or of the hosting company they chose. Such companies keep short technical logs of visits.</>}
               </p>
+              {MAILER && (
+                <p>
+                  The few emails we send, such as for a forgotten password, are carried by {MAILER}. It sees your address and
+                  the message, and notes whether the message was opened and its links used. We do not use those notes.
+                </p>
+              )}
               <p>Nobody else gets it, unless a law demands it.</p>
             </>
           ),

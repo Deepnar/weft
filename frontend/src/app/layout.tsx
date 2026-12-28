@@ -14,11 +14,14 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Weft: timetables for a whole college", template: "%s | Weft" },
-  description: "Weft plans every class, teacher, room and lab of a college together, with no clashes. Free and open source.",
+  title: { default: "Weft: free timetable generator for colleges", template: "%s | Weft" },
+  description: "Weft plans every class, teacher, room and lab of a college together, with no clashes. Free, open source and ready in minutes.",
   applicationName: "Weft",
-  openGraph: { type: "website", siteName: "Weft" },
+  // Relative to each page, so every page names its own address.
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Weft", locale: "en", url: "./" },
   twitter: { card: "summary_large_image" },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined },
 };
 
 export const viewport: Viewport = { themeColor: "#0C4A3E" };

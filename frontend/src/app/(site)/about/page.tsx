@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Reading } from "@/components/site/Reading";
 import { REPO } from "@/lib/site";
 
-export const metadata: Metadata = { title: "About", description: "Why Weft exists, where the name comes from and how it is made." };
+export const metadata: Metadata = { title: "About", description: "Why Weft exists, where the name comes from and how its timetable planner is made." };
 
 export default function AboutPage() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Reading } from "@/components/site/Reading";
 import { REPO } from "@/lib/site";
 
-export const metadata: Metadata = { title: "What's new", description: "What changed in each version." };
+export const metadata: Metadata = { title: "What's new", description: "What changed in each version of Weft." };
 
 export default function NewsPage() {
   return (

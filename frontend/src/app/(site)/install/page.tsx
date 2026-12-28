@@ -3,7 +3,7 @@ import { CopyCode } from "@/components/site/CopyCode";
 import { Reading } from "@/components/site/Reading";
 import { REPO } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Run it yourself", description: "Weft on your own computer or server, with two commands." };
+export const metadata: Metadata = { title: "Run it yourself", description: "Host the open-source timetable generator on your own computer or server, with two commands." };
 
 export default function InstallPage() {
   return (
