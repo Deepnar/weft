@@ -24,7 +24,19 @@ from app.tests import test_synthetic_problem  # noqa: F401  registers suites
 from app.tests import test_tutorial_stream  # noqa: F401  registers suites
 from app.tests import test_time_grid  # noqa: F401  registers suites
 from app.tests import test_generation_review  # noqa: F401  registers suites
+from app.tests import test_batches  # noqa: F401  registers suites
+from app.tests import test_quality  # noqa: F401  registers suites
 
 if __name__ == "__main__":
+    import argparse
     import sys
-    sys.exit(run())
+    from app.tests.test_runner import run_parallel
+
+    parser = argparse.ArgumentParser(description="Run the test suite")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="processes to spread the suites over")
+    parser.add_argument("--shard", help="run one part, as INDEX/COUNT")
+    args = parser.parse_args()
+    if args.jobs > 1:
+        sys.exit(run_parallel(args.jobs))
+    sys.exit(run(args.shard))

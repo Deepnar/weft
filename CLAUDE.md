@@ -34,7 +34,8 @@ uv add <package>                                     # add a dependency
 
 There are two independent test entry points; they are **not** pytest and pytest is not installed.
 
-- **`uv run python -m app.tests`** — the real integration suite. `app/tests/conftest.py` stands up a
+- **`uv run python -m app.tests --jobs 8`** — the real integration suite (omit `--jobs` to run in
+  one process). `app/tests/conftest.py` stands up a
   FastAPI `TestClient` against an **in-memory SQLite** DB (no Postgres needed) by monkey-patching
   `app.database` and every router's `get_db`. `app/tests/test_runner.py` is a hand-rolled runner
   (`@suite`/`@test` decorators, `seed_minimal()` helper). Run this to validate changes.
@@ -99,7 +100,7 @@ token via the global `require_auth` middleware in `app/main.py` (exempt only `/h
   `Base.metadata` and Alembic autogenerate see it), then create a migration. The Alembic history is a
   single linear chain (`aeaadc4f2374 → e47081302c4e → 0d633dc08f98 → 0f8db8a263c5 → e5f8a91c0d4e →
   d3f5a7c9e1b2`).
-- There are **22 tables** (older docs saying "21" predate `audit_logs`).
+- There are **26 tables**.
 - No linter/formatter is enforced; PEP 8, 4-space indent. Commits follow the standing rules below.
 
 ## Git & commits (standing rules)

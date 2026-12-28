@@ -82,8 +82,42 @@ def test(name: str) -> Callable:
     return deco
 
 
-def run() -> int:
+def run_parallel(jobs: int) -> int:
+    """Split the suites over ``jobs`` processes, each with its own database."""
+    import re
+    import subprocess
+
+    workers = [
+        subprocess.Popen(
+            [sys.executable, "-m", "app.tests", "--shard", f"{n}/{jobs}"],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for n in range(jobs)
+    ]
+    # communicate() in threads, so a full pipe never blocks another worker.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(jobs) as pool:
+        outputs = list(pool.map(lambda w: w.communicate()[0], workers))
+    passed = total = failed = 0
+    crashed = False
+    for worker, output in zip(workers, outputs):
+        print(output, end="")
+        found = re.search(r"=== (\d+)/(\d+) passed, (\d+) failed ===", output)
+        if found:
+            passed += int(found[1])
+            total += int(found[2])
+            failed += int(found[3])
+        # A worker that died early must not read as a pass.
+        crashed |= not found or bool(worker.returncode) != bool(int(found[3]))
+    print(f"\n=== ALL: {passed}/{total} passed, {failed} failed"
+          f"{', a worker crashed' if crashed else ''} ===")
+    return 1 if failed or crashed else 0
+
+
+def run(shard: str | None = None) -> int:
     total = passed = failed = 0
+    if shard:
+        index, count = map(int, shard.split("/"))
+        SUITES[:] = SUITES[index::count]
     print()
     for s in SUITES:
         print(f"=== {s.name} ===")

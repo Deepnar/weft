@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Golden fidelity test (Phase 5, A8): regenerate every division and score it.
+"""Golden fidelity test (Phase 5, A8): plan every division together and score it.
 
-Solves every profile fresh (no published-conflict reservations) and scores
+Plans all the profiles against each other, as one batch does, and scores
 the result with ``app/engine/fidelity.py`` against the published grids and
 the college's own rules. Exits non-zero when a metric regresses, so a solver
 change that quietly degrades the output fails here before it ships.
@@ -16,7 +16,9 @@ engine.
 Metrics (audit A8): unplaced sessions == 0; weekly hours per (subject,
 division) within ±1 of the grid (PROJECT excluded — the college has not
 named mentors); break-slot sessions == 0; Saturday sessions == 0; lecture
-room stability >= 0.95; teachers per (subject, division) <= 2.
+room stability >= 0.95; teachers per (subject, division) <= 2; no teacher or
+room in two divisions at once; at most one idle student hour per division a
+week.
 """
 from __future__ import annotations
 
@@ -24,9 +26,12 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 
 from app.database import SessionLocal
+from app.engine.campus import CampusPlanner
 from app.engine.profile_resolver import ProfileResolver
+from app.engine.quality import assess
 from app.engine.solvers.greedy_solver import GreedySolver
 from app.engine.fidelity import (
     hours_deltas, break_slot_violations, saturday_violations, room_stability,
@@ -47,13 +52,24 @@ def main() -> int:
     db = SessionLocal()
     results: list[dict] = []
     t0 = time.time()
-    for prof in db.query(TimetableProfile).order_by(TimetableProfile.id).all():
-        dept = prof.name.split("—")[-1].strip().split("-")[0]
-        if dept not in codes:
-            continue
-        resolved = ProfileResolver(db).resolve(prof.id)
-        solver = GreedySolver(db=db, profile=resolved, instance_id=-prof.id)
-        slots = solver.solve()
+    profiles = [
+        p for p in db.query(TimetableProfile).order_by(TimetableProfile.id)
+        if p.name.split("—")[-1].strip().split("-")[0] in codes
+    ]
+    plan = CampusPlanner(
+        [ProfileResolver(db).resolve(p.id) for p in profiles],
+        lambda profile, seed: GreedySolver(
+            db=db, profile=profile, instance_id=-profile.profile_id, seed=seed),
+        outside=[],
+    ).run()
+    clashes = {
+        kind: sum(n > 1 for n in Counter(
+            (getattr(s, kind), s.day_of_week, s.slot_number)
+            for solver in plan for s in solver.committed_slots).values())
+        for kind in ("faculty_id", "room_id")
+    }
+    for prof, solver in zip(profiles, plan):
+        resolved, slots = solver.profile, solver.committed_slots
         results.append({
             "profile": prof.id,
             "name": prof.name,
@@ -66,6 +82,8 @@ def main() -> int:
                 str(resolved.params.get("saturday_policy", "NONE")),
                 slots=slots),
             "room_stability": room_stability(db, -prof.id, slots=slots),
+            "idle": next(i["value"] for i in assess(slots, resolved.params)["items"]
+                         if i["key"] == "student_idle_hours"),
         })
     solve_time = time.time() - t0
 
@@ -87,12 +105,14 @@ def main() -> int:
     print(f"=== golden fidelity: {', '.join(sorted(codes))} "
           f"({len(results)} profiles, {solve_time:.2f}s) ===")
     print(f"{'profile':>8}  {'unplaced':>8}  {'break':>5}  {'sat':>3}  "
-          f"{'stability':>9}")
+          f"{'stability':>9}  {'idle':>4}")
     for r in results:
         stab = f"{r['room_stability']:.2f}" if r["room_stability"] is not None else "-"
         print(f"{r['profile']:>8}  {r['unplaced']:>8}  "
               f"{r['break_violations']:>5}  {r['saturday_violations']:>3}  "
-              f"{stab:>9}  {r['name']}")
+              f"{stab:>9}  {r['idle']:>4}  {r['name']}")
+    print(f"double bookings between divisions: {clashes['faculty_id']} teacher, "
+          f"{clashes['room_id']} room")
     print(f"hours outside +-1: {len(bad)}/{total} "
           f"(solver-attributable: {len(bad_non_project)}, "
           f"grid gaps: {len(bad) - len(bad_non_project)})")
@@ -103,6 +123,10 @@ def main() -> int:
     failures: list[str] = []
     if any(r["unplaced"] for r in results):
         failures.append("unplaced sessions present")
+    if any(clashes.values()):
+        failures.append("divisions double-book a teacher or room")
+    if any(r["idle"] > 1 for r in results):
+        failures.append("more than one idle student hour in a week")
     if any(r["break_violations"] for r in results):
         failures.append("sessions in break slots")
     if any(r["saturday_violations"] for r in results):
