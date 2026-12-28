@@ -1,14 +1,17 @@
-from sqlalchemy import String, Boolean, JSON
+from sqlalchemy import UniqueConstraint, String, Boolean, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
-class Subject(Base):
+class Subject(OwnedByCollege, Base):
     __tablename__ = "subjects"
+    __table_args__ = (UniqueConstraint("college_id", "subject_code"),)
+    __counts_as_record__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
-    subject_code: Mapped[str] = mapped_column(String(20), unique=True)
+    subject_code: Mapped[str] = mapped_column(String(20))
     department: Mapped[str] = mapped_column(String(100))
     semester: Mapped[int]
     hours_per_week: Mapped[int]

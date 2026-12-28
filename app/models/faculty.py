@@ -1,28 +1,31 @@
 import enum
 
-from sqlalchemy import String, Boolean, Enum, ForeignKey, Date
+from sqlalchemy import UniqueConstraint, String, Boolean, Enum, ForeignKey, Date
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import time, date
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
 class AvailabilityType(str, enum.Enum):
     AVAILABLE = "AVAILABLE"
     UNAVAILABLE = "UNAVAILABLE"
     PREFFERED = "PREFERRED"
 
-class Faculty(Base):
+class Faculty(OwnedByCollege, Base):
     __tablename__ = "faculty"
+    __table_args__ = (UniqueConstraint("college_id", "email"),)
+    __counts_as_record__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
-    email: Mapped[str] = mapped_column(String(100), unique=True)
+    email: Mapped[str] = mapped_column(String(100))
     department: Mapped[str] = mapped_column(String(100))
     max_hours_per_week: Mapped[int] = mapped_column(default=20)
     max_hours_per_day: Mapped[int] = mapped_column(default=5)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-class FacultyAvailability(Base):
+class FacultyAvailability(OwnedByCollege, Base):
     __tablename__ = "faculty_availability"
 
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)

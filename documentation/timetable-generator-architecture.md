@@ -64,7 +64,7 @@ Every generation run produces **multiple candidate timetables** (instances). The
 
 The backend uses SQLAlchemy 2.0 mapped-column models on PostgreSQL. This section lists every table the application defines, in the order they were added by Alembic. **The Alembic migrations are the source of truth** for column types — the snippets below are a human-readable guide, not a literal `CREATE TABLE` to copy.
 
-**Migration chain (single linear, head = `e4a7c2d9b651`):**
+**Migration chain (single linear, head = `f3b8d1c6a745`):**
 
 ```
 aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty_availability, room_blackouts)
@@ -96,9 +96,31 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → c7e2a9d4f1b3   timetable_batches + generations.batch_id + instances.quality (DD-048)
    → d1e5b7f3a920   admins.name is no longer unique
    → e4a7c2d9b651   timetable_batches.live
+   → f3b8d1c6a745   colleges, college_id on every table, codes unique per college (DD-055)
 ```
 
-There are **26 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
+There are **27 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `colleges`, `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
+
+### 3.0 Colleges (DD-055)
+
+```sql
+CREATE TABLE colleges (
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(120) NOT NULL,
+    join_code   VARCHAR(20) NOT NULL UNIQUE,   -- in the link students make their account with
+    created_at  TIMESTAMP NOT NULL
+);
+```
+
+Every other table has `college_id INTEGER NOT NULL REFERENCES colleges(id) ON DELETE CASCADE`, indexed.
+The listings below leave it out. `rooms.room_code`, `subjects.subject_code` and `faculty.email` are unique
+within a college; `admins.email` is unique everywhere, because signing in asks for nothing else.
+Columns that say who did something (`created_by`, `triggered_by`, `admin_id` and the like) become NULL
+when that account is deleted. `admins.email_confirmed_at` is set by the link in the confirmation email.
+
+`app/tenancy.py` applies this. A session carries its college in `session.info["college"]`: ORM
+statements are limited to it, new rows are stamped, and a reference to a row of another college is
+answered with 404. A session without one raises `NoCollege`, so forgotten code fails instead of leaking.
 
 ### 3.1 Resource & Auth Tables
 
@@ -252,15 +274,15 @@ CREATE TABLE faculty_subject_competency (
     UNIQUE (faculty_id, subject_id)
 );
 
--- COLLEGE SETTINGS SINGLETON (Phase 1 — implemented)
--- One row (id=1), auto-created on startup and lazily by `get_settings()`.
+-- COLLEGE SETTINGS
+-- One row per college, made with it or lazily by `get_settings()`.
 -- Per-college feature flags the engine reads at generation time; `config_json`
 -- is the college's declarative facts document (D2, DD-043): free-form tunables
 -- plus the institution facts the importer seeds once and reads back
 -- (scheme_hours / year_strengths / batches_per_year — see §8.1).
 -- `update_settings` MERGES config_json key-by-key (partial PUTs never clobber).
 CREATE TABLE college_settings (
-    id                              INTEGER PRIMARY KEY,        -- always 1; not DB-enforced
+    id                              SERIAL PRIMARY KEY,
     enable_lab_batches              BOOLEAN NOT NULL DEFAULT FALSE,
     allow_cross_dept_subjects       BOOLEAN NOT NULL DEFAULT FALSE,
     enable_soft_constraint_scoring  BOOLEAN NOT NULL DEFAULT TRUE,
@@ -672,12 +694,13 @@ timetable-api/
 │   ├── profiles.py                  # TimetableProfile, ProfileResource, ProfileParameter,
 │   │                                # ProfileCombination, ProfileCombinationMember
 │   ├── rooms.py                     # Room, RoomBlackout + RoomType
-│   ├── settings.py                  # CollegeSettings (singleton)
+│   ├── settings.py                  # CollegeSettings (one row per college)
 │   ├── subject_assignments.py       # SubjectAssignment
 │   └── subjects.py                  # Subject
 ├── schemas/                         # Pydantic Create/Update/Response per entity
 ├── router/                          # FastAPI APIRouter per entity (one file each)
-│   ├── auth.py                      # /auth/register, /auth/login
+│   ├── auth.py                      # signing in, up and joining; accounts
+│   ├── college.py                   # /college: name, student link, export, delete
 │   ├── audit.py                     # GET /audit/  (read the mutation trail)
 │   ├── assignments.py               # /assignments CRUD  (subject ↔ faculty ↔ group)
 │   ├── constraints.py               # /constraints/hard, /constraints/soft, /constraints/types
@@ -706,7 +729,11 @@ timetable-api/
 │       ├── greedy_solver.py         # GreedySolver, SessionToSchedule
 │       └── or_tools_solver.py       # ORToolsSolver (CP-SAT)
 ├── services/
-│   ├── settings_service.py          # get_settings(), update_settings() — singleton helper
+│   ├── settings_service.py          # get_settings(), update_settings()
+│   ├── college_service.py           # create, export and delete a college
+│   ├── sample_college.py            # Fernhill, the invented college
+│   ├── account_mail.py              # confirm an email, choose a new password
+│   ├── plan_limit.py                # plans per college and day
 │   ├── timetable_view.py            # slots with names, the grid to draw them on, week strips
 │   ├── pdf_service.py               # printable timetables (ReportLab)
 │   └── export_service.py            # CSV, RFC 5545 iCal + get_filtered_slots
@@ -714,9 +741,9 @@ timetable-api/
 │   └── generation.py                # run_generation Celery task + enqueue_generation()
 ├── worker.py                        # Celery app (celery -A app.worker:celery_app worker)
 ├── scripts/                         # dev/testing tools (not part of the API surface)
-│   ├── create_admin.py              # first administrator, or a password reset
+│   ├── create_admin.py              # college from the command line, or a password reset
 │   ├── anonymise_import.py          # invented names for the tracked import data
-│   ├── seed_demo.py                 # small invented college with a published timetable (DD-050)
+│   ├── seed_demo.py                 # Fernhill with accounts and a published timetable, for development
 │   ├── golden_test.py               # plans real grids, fails on regression
 │   ├── synthetic_problem.py         # problems with a known answer, used by the tests
 │   └── generate_tcet_import.py, import_tcet.py, cell_parser.py, build_synthetic_branches.py
@@ -729,7 +756,7 @@ timetable-api/
     └── pagination.py                # Pagination dataclass + paginate()
 frontend/                            # Weft, the Next.js 16 web app (DD-017, DD-019, DD-051)
 ├── tailwind.config.ts               # design tokens; see design-system.md
-├── .env.example                     # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_DEMO
+├── .env.example                     # NEXT_PUBLIC_API_URL and who runs the site
 ├── Dockerfile                       # multi-stage standalone image (bakes the NEXT_PUBLIC_* values)
 └── src/
     ├── app/
@@ -767,7 +794,7 @@ The `engine/` tree intentionally does **not** have a `conflict_detector.py` or
 
 ### 4.2 Core Endpoints
 
-The route prefixes below match the `@router.prefix` declarations in the router files. **Access is decided in one table, `app/utils/access.py`, and anything not in it is refused** (DD-049). The `require_auth` middleware (`app/main.py`) looks up the path the router will match, finds the caller in the database, and answers 401 without a valid token or 403 for the wrong role before any route code runs. Public: `GET /health`, `POST /auth/login`, `POST /auth/register`, and the docs pages while `SHOW_DOCS=true`. Routers keep `require_roles` where one endpoint is narrower than its area. The role is read from the database on every request, never from the token.
+The route prefixes below match the `@router.prefix` declarations in the router files. **Access is decided in one table, `app/utils/access.py`, and anything not in it is refused** (DD-049). The `require_auth` middleware (`app/main.py`) looks up the path the router will match, finds the caller in the database, and answers 401 without a valid token or 403 for the wrong role before any route code runs. Public: `GET /health`, signing in, signing up, joining, the two email links under `/auth`, and the docs pages while `SHOW_DOCS=true`. Routers keep `require_roles` where one endpoint is narrower than its area. The role is read from the database on every request, never from the token.
 
 The whole API is additionally mounted at `/api/v1/…` through one aggregator router in `app/main.py` (every router except `/auth`), so each route below is reachable at both the unversioned path and `/api/v1/<path>`. Unversioned routes stay live for backward compatibility; `/health` and `/auth/*` remain root-only (they are the auth-exempt paths). **Every error returns the FastAPI-default `{"detail": ...}` envelope** — HTTPExceptions keep that default shape, while validation errors (422) and unhandled errors (500) add a `request_id` via global handlers in `app/main.py` (see §7.10). All top-level list endpoints paginate through `app/utils/pagination.py` (`?skip=` / `?limit=`, plus an `X-Total-Count` response header for the unpaginated total); sub-resource lists are bounded by one parent row and stay unpaginated.
 
@@ -825,24 +852,41 @@ POST   /assignments                    Create mapping (validates subject/faculty
 PUT    /assignments/{id}               Update faculty / weekly_hours / load_share
 DELETE /assignments/{id}               Hard delete
 
-GET    /settings/                      Read the college feature-flag singleton (auto-creates row id=1;
+GET    /settings/                      Read the college's feature flags (made if missing;
                                         # cached ~60s in Redis, busted on PUT — §7.4)
 PUT    /settings/                      Update one or more flags / config_json
 
-POST   /auth/register                  Public. Creates a STUDENT account, whatever is sent.
-                                        # 3 attempts per minute and address, then 429.
+GET    /auth/options                   Public. {"sign_up", "email"}: what this installation offers
+POST   /auth/sign-up                   Public unless SIGN_UP=closed. {college, name, email, password,
+                                        # sample}: a college with its rules and first administrator.
+                                        # 3 per minute and 10 per day and address.
+GET    /auth/join/{code}               Public. The college a student link belongs to
+POST   /auth/join                      Public. A STUDENT account, whatever role is sent
+POST   /auth/forgot-password           Public. Always 202, so it does not tell who has an account
+POST   /auth/new-password              Public. With the token from the email; works once, 30 minutes
+POST   /auth/confirm-email             Public. With the token from the email, 3 days
+POST   /auth/send-confirmation         Send that email again
 POST   /auth/login                     Public. Returns {"access_token", "token_type"}. Limited per
                                         # address (5/min) and per account (10/15 min), with or
                                         # without Redis; only failed attempts count, since a college
                                         # can share one address. The same 403 for an unknown email, a wrong
                                         # password and a switched-off account.
-GET    /auth/me                        The caller's identity and role
+GET    /auth/me                        The caller, their role and their college
+DELETE /auth/me                        Delete your own account (needs the password). Refused for the
+                                        # last administrator.
 POST   /auth/password                  Change your own password; returns a new token and ends every
                                         # other session (the token carries a stamp of the password)
 GET    /auth/users                     Every account (admin)
 POST   /auth/users                     Create an account; role is required (admin)
 PATCH  /auth/users/{id}                Change role, is_active or password (admin). Nobody can remove
                                         # their own admin access.
+
+GET    /college/                       Name and student join code (this and the rest: admin)
+PATCH  /college/                       Rename
+POST   /college/join-code              Replace the student link
+POST   /college/sample                 Fill an empty college with the invented one
+GET    /college/export                 Everything stored about the college as JSON, no passwords
+DELETE /college/                       Delete it and all it owns; needs its name and the password
 ```
 
 #### Profile Management
@@ -1499,12 +1543,13 @@ There is **no `GET /instances/{id}/conflicts` endpoint** — once a candidate pa
 - **Roles:** `app/utils/access.py` (see §4.2). A test walks every route in the OpenAPI schema and fails if one is not listed.
 - **One session per request:** the middleware opens it to find the caller and `get_db` takes it over. The audit row uses its own, because it must survive a rollback.
 - **Rate limits** (`app/services/rate_limit.py`) count in Redis, or in this process when Redis is off. `RATE_LIMIT_ENABLED=false` turns them off.
-- **Public demo** (`PUBLIC_DEMO=true`, DD-054): every change outside `/batches`, `/instances`, `/notifications` and sign-in is refused, typed
-  reasons are not stored, and all visitors together may start 20 plans an hour.
+- **Colleges** cannot reach each other (§3.0). `app/tests/test_colleges.py` calls every address of the API
+  with another college's ids and compares the database before and after.
+- **Shared installations:** `PLANS_PER_DAY` and `MAX_RECORDS` limit what one college can use.
 - **Request size:** bodies over 11 MB are refused (`app/utils/body_limit.py`). A CSV file must be UTF-8.
 - **The web app** sends its own content policy and frame, sniffing and referrer headers (`frontend/next.config.mjs`).
 - **Startup checks** (`check_settings()`): `CORS_ORIGINS=*` is always refused. A published or short `SECRET_KEY` is refused with `ENV=production` and logged as a warning otherwise.
-- **Known trade-off:** the frontend keeps the token in `localStorage`, so a script injected into the page could read it. React escapes all output and the token lasts an hour; an httpOnly cookie would need the frontend and API on one site.
+- **Known trade-off:** the frontend keeps the token in `localStorage`, so a script injected into the page could read it. React escapes all output and the token lasts 12 hours (`ACCESS_TOKEN_EXPIRE_MINUTES`); an httpOnly cookie would need the frontend and API on one site.
 
 ### 7.4 Row-Level Access Control — *NOT implemented*
 
@@ -1554,7 +1599,7 @@ the same posture as the Redis client (§7.9):
     schedule PDF** (the `?faculty_id=` filter narrowed to their slots).
   - *HOD / admins* — the addresses listed in `CollegeSettings.config_json["notification_emails"]`
     get a **full-instance summary PDF** + a summary body (sessions / teaching days / faculty /
-    groups). There is no HOD table in the schema; the singleton's free-form `config_json` is the
+    groups). There is no HOD table in the schema; the college settings' free-form `config_json` is the
     designated place for the contact list.
   - *Class incharges* — every group with a non-null `student_groups.incharge_email` (column added
     by migration `f5a1b3c8e6d2`, nullable) gets that **group's schedule PDF**.
@@ -1585,7 +1630,7 @@ Beyond being the Celery broker/backend, the same Redis (`.env` `REDIS_URL`, defa
 
 - **Generation-conflict locking.** `Scheduler.solve_generation()` acquires `timetable:lock:generate:<sorted resource ids>` (the union of the resolved profile/combination's room/faculty/group/subject ids) before solving, keyed so two concurrent runs over the same resources cannot double-book (each would otherwise compute its own empty published-reservation set). `acquire_lock` returns the lock, `False` (busy — the run is marked `FAILED` with `error_log` and the sync router returns **409**), or `None` (Redis down — run unlocked). The lock auto-expires (`DEFAULT_LOCK_TIMEOUT=600s`) and `release_lock` is a Lua compare-and-delete so a stale/re-acquired key is never clobbered.
 - **Response caching.** The hot list endpoints — `GET /rooms/`, `GET /subjects/`, `GET /profiles/`, `GET /settings/` — cache their serialized JSON under `timetable:cache:<collection>:<query params>` for 60s. Cache hits restore the `X-Total-Count` header for paginated lists. Every matching write (POST/PUT/DELETE on rooms/subjects/profiles; PUT on settings) busts the whole collection prefix with a `scan_iter` + delete. Because the cache is keyed by query params, filter variations don't collide.
-- **Auth rate limiting.** `POST /auth/login` (5/min) and `POST /auth/register` (3/min) run a fixed-window counter per client IP (`timetable:ratelimit:<scope>:<ip>:<window>`); exceeding the limit returns **429**. Redis-down returns `None` → always allowed, so a broker outage can never lock admins out.
+- **Auth rate limiting.** `POST /auth/login` (5/min), `POST /auth/sign-up` (3/min) and the other public addresses run a fixed-window counter per client IP (`timetable:ratelimit:<scope>:<ip>:<window>`); exceeding the limit returns **429**. Redis-down returns `None` → always allowed, so a broker outage can never lock admins out.
 
 ### 7.10 API versioning & the JSON error envelope — *implemented*
 
@@ -1605,7 +1650,7 @@ Every error response uses the FastAPI-default `{"detail": ...}` envelope, guaran
 
 Most engine behaviour is configured **outside** of `profile_parameters` — the time grid, solver timeout, and instance count are NOT keyed on the profile. The split is:
 
-- **Time-structure values** are stored on the `CollegeSettings` singleton (id=1) via `POST /settings` / `GET /settings`. These are global — not per-profile.
+- **Time-structure values** are stored on the college's `CollegeSettings` row via `POST /settings` / `GET /settings`. These are global — not per-profile.
 - **Engine tuning** (timeout, diversity, instance count) is hardcoded in the engine OR set on the `POST /generate` request body, not stored as a `profile_parameters` row.
 - **Hard-constraint behaviour** is configured via the `constraint_rules` table (per-profile) — toggling `is_active` / `parameters` — not via `profile_parameters`.
 - **Soft-constraint scoring** is enabled by setting `is_active=TRUE` on the matching `constraint_rules` row whose `constraint_type` is one of `TEACHER_PREFERS_MORNING` or `MINIMIZE_STUDENT_FREE_SLOTS`.
@@ -1714,7 +1759,7 @@ The solver is a **weekly template** — a timetable describes one repeating week
 - `HOLIDAY_CALENDAR` (registry rule) reuses this mechanism: its validator (`_holiday_calendar` in `app/engine/constraint_registry.py`) refuses any candidate whose materialized `slot_date` appears in `config_json.holidays` (`["YYYY-MM-DD", ...]`), and is a **no-op** when the slot carries no date — so a profile without `term_start` cannot accidentally blank out every week.
 - `EXAM_DATE_SEPARATION` (registry rule, §5.4) uses the same dates: it rejects an exam candidate placed closer than `min_days` to another exam of the same group, and is a no-op when the slot carries no date.
 
-### 8.9 Notification config (env + college singleton)
+### 8.9 Notification config (env + college settings)
 
 Publish notifications (§7.7) are switched by `.env` flags on `app/config.py` and one college-level
 value:
@@ -1728,6 +1773,16 @@ value:
 | `SMTP_FROM` | `.env` (default empty) | ✅ `From:` header; empty → mailer is a no-op |
 | `config_json["notification_emails"]` | `CollegeSettings` (via `PUT /settings/`) | ✅ list of HOD/admin addresses receiving the publish summary (§7.7) |
 | `student_groups.incharge_email` | per-group column (migration `f5a1b3c8e6d2`) | ✅ class incharge contact; nullable, set via `POST /groups` |
+
+### 8.10 Accounts and shared installations (env)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `SIGN_UP` | `open` | `closed`: colleges are made only by `scripts.create_admin` |
+| `PLANS_PER_DAY` | `0` | plans one college may start in 24 hours; 0 is no limit |
+| `MAX_RECORDS` | `0` | records of each kind (rooms, teachers, classes, …) in one college; 0 is no limit |
+| `WEB_URL` | empty | where the links in emails lead. Password and confirmation emails need this, `SMTP_HOST` and `SMTP_FROM`, whatever `EMAIL_ENABLED` says |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `720` | how long a sign-in lasts |
 
 ---
 

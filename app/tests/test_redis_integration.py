@@ -10,7 +10,10 @@ that need a live client substitute ``redis_client._get_client``.
 import time
 import types
 
+from fnmatch import fnmatchcase
+
 from app.tests.test_runner import suite, test
+from app.tenancy import current_college
 from app.services import redis_client as rc
 
 
@@ -56,8 +59,7 @@ class _FakeRedis:
         return removed
 
     def scan_iter(self, match=None, **_):
-        prefix = match[:-1] if match and match.endswith("*") else (match or "")
-        return (k for k in list(self._data) if k.startswith(prefix))
+        return [k for k in list(self._data) if fnmatchcase(k, match or "*")]
 
     def incr(self, key):
         self._counters[key] = self._counters.get(key, 0) + 1
@@ -238,6 +240,7 @@ def _redis_caching(s):
     @test("cache_get/set_json and prefix delete round-trip")
     def t_cache_roundtrip(client):
         fake, real = _fake_redis()
+        token = current_college.set(1)
         try:
             assert rc.cache_get("k") is None
             rc.cache_set_json("k", [{"a": 1}])
@@ -249,7 +252,13 @@ def _redis_caching(s):
             assert rc.cache_get_json("prefix:2") is None
             assert rc.cache_get_json("k") == [{"a": 1}], \
                 "a prefix delete must not touch other keys"
+            current_college.set(2)
+            assert rc.cache_get("k") is None, "another college must not see it"
+            current_college.set(None)
+            rc.cache_set("k", "x")
+            assert rc.cache_get("k") is None, "nobody in particular gets no cache"
         finally:
+            current_college.reset(token)
             _restore_get_client(real)
 
     @test("rooms list is served from cache and busted on write")

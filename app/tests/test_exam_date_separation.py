@@ -250,24 +250,28 @@ def _phase2_exam_date_separation(s):
         from app.models.generation import (TimetableInstance, TimetableSlot,
                                            SessionType, InstanceStatus)
 
+        from app.tenancy import EVERY_COLLEGE
+
         def _seed_slots():
             reset_db_slots = _seed_exam_subjects(1)
             db = TestingSessionLocal()
+            # Rows that point at nothing, which a college's own session refuses.
+            db.info["college"] = EVERY_COLLEGE
             try:
-                inst = TimetableInstance(generation_id=1, instance_number=1,
+                inst = TimetableInstance(college_id=1, generation_id=1, instance_number=1,
                                          status=InstanceStatus.PUBLISHED)
                 db.add(inst); db.flush()
                 g_a = reset_db_slots["group"]
                 g_b = g_a + 100
                 db.add_all([
-                    TimetableSlot(instance_id=inst.id, slot_date=date(2025, 1, 6),
+                    TimetableSlot(college_id=1, instance_id=inst.id, slot_date=date(2025, 1, 6),
                                   day_of_week=0, slot_number=1,
                                   start_time=time(9), end_time=time(10),
                                   faculty_id=reset_db_slots["faculty"],
                                   room_id=reset_db_slots["room"],
                                   student_group_id=g_a,
                                   session_type=SessionType.LECTURE),
-                    TimetableSlot(instance_id=inst.id, slot_date=date(2025, 1, 6),
+                    TimetableSlot(college_id=1, instance_id=inst.id, slot_date=date(2025, 1, 6),
                                   day_of_week=0, slot_number=1,
                                   start_time=time(9), end_time=time(10),
                                   faculty_id=99, room_id=98,

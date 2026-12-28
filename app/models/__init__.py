@@ -7,6 +7,7 @@ from .faculty_subject_competency import FacultySubjectCompetency
 from .settings import CollegeSettings
 
 from .admin import Admin
+from .college import College
 from .profiles import (TimetableProfile, ProfileResource,
                                   ProfileParameter, ProfileCombination,
                                   ProfileCombinationMember)

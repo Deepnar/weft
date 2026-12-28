@@ -13,10 +13,11 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import text
 
 from .config import check_settings, settings as app_settings
-from .database import engine, SessionLocal
+from .database import college_session
 from . import models
 from .models.audit import AuditLog
-from .utils.access import PUBLIC, Unlisted, allowed_roles, closed_in_demo
+from .utils.access import PUBLIC, Unlisted, allowed_roles
+from .tenancy import EVERY_COLLEGE, LimitReached, NotInCollege, current_college
 from .utils.body_limit import BodyLimit
 from .utils.auth import authenticate_token
 from .router import (
@@ -43,8 +44,8 @@ from .router import (
     overrides,
     my,
     notifications,
+    college,
 )
-from .services.settings_service import get_settings
 
 logging.basicConfig(
     level=logging.INFO,
@@ -57,9 +58,7 @@ _MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Ensure the college-settings singleton row exists on startup.
-
-    Also fail fast (Phase 3b, A10) if the validator registry and the
+    """Fail fast on unsafe settings, and (Phase 3b, A10) if the validator registry and the
     ``ConstraintType`` enum have drifted — the two previously grew apart and
     left eight rules unreachable through the API.
     """
@@ -67,11 +66,6 @@ async def lifespan(app: FastAPI):
 
     check_settings()
     assert_registry_enum_parity()
-    db = SessionLocal()
-    try:
-        get_settings(db)
-    finally:
-        db.close()
     yield
 
 
@@ -118,6 +112,16 @@ async def _validation_error_handler(request: Request, exc: RequestValidationErro
     )
 
 
+@app.exception_handler(NotInCollege)
+async def _not_in_college_handler(_request: Request, exc: NotInCollege):
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+@app.exception_handler(LimitReached)
+async def _limit_reached_handler(_request: Request, exc: LimitReached):
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+
 @app.exception_handler(Exception)
 async def _unhandled_error_handler(request: Request, exc: Exception):
     request_id = getattr(request.state, "request_id", None)
@@ -150,10 +154,13 @@ def _identify(request: Request) -> None:
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("bearer "):
         return
-    request.state.db = SessionLocal()
+    request.state.db = college_session(EVERY_COLLEGE)
     admin = authenticate_token(header[7:].strip(), request.state.db)
     if admin is not None:
         request.state.admin = admin
+        # From here on this request can touch its own college only.
+        request.state.db.info["college"] = admin.college_id
+        request.state.college_id = admin.college_id
         # Plain values: the audit trail outlives the session.
         request.state.admin_id = admin.id
         request.state.role = getattr(admin.role, "value", admin.role)
@@ -173,12 +180,6 @@ async def require_auth(request: Request, call_next):
         roles = allowed_roles(request.scope["path"])
     except Unlisted:
         roles = frozenset()  # nobody
-    if (app_settings.PUBLIC_DEMO and request.method in _MUTATING_METHODS
-            and closed_in_demo(request.scope["path"])):
-        return JSONResponse(
-            status_code=status.HTTP_403_FORBIDDEN,
-            content={"detail": "Everyone shares this demo, so this cannot be changed "
-                               "here. Run your own copy to try it."})
     if roles is PUBLIC:
         return await call_next(request)
     try:
@@ -192,6 +193,7 @@ async def require_auth(request: Request, call_next):
             return JSONResponse(
                 status_code=status.HTTP_403_FORBIDDEN,
                 content={"detail": "Insufficient permissions for this role"})
+        current_college.set(request.state.college_id)
         return await call_next(request)
     finally:
         await run_in_threadpool(_close_session, request)
@@ -199,7 +201,10 @@ async def require_auth(request: Request, call_next):
 
 # ── Observability: request logging, global error handling, audit ──────
 def _write_audit(request: Request, status_code: int, request_id: str) -> None:
-    db = SessionLocal()
+    college = getattr(request.state, "college_id", None)
+    if college is None:
+        return  # a stranger's request is in the log, not in anyone's trail
+    db = college_session(college)
     try:
         db.add(AuditLog(
             method=request.method,
@@ -287,6 +292,7 @@ app.include_router(audit.router)
 app.include_router(overrides.router)
 app.include_router(my.router)
 app.include_router(notifications.router)
+app.include_router(college.router)
 
 # ── API versioning ─────────────────────────────────────────
 # One /api/v1 aggregator mounts the same routers at a versioned prefix; the
@@ -317,6 +323,7 @@ for _router in (
     overrides.router,
     my.router,
     notifications.router,
+    college.router,
 ):
     api_v1.include_router(_router)
 app.include_router(api_v1)
@@ -328,7 +335,7 @@ def health() -> dict:
     """Liveness + DB reachability check used by deployment monitors."""
     db_ok = True
     db_error: str | None = None
-    db = SessionLocal()
+    db = college_session(EVERY_COLLEGE)
     try:
         db.execute(text("SELECT 1"))
     except Exception as exc:  # pragma: no cover - exercised in prod

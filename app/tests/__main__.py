@@ -28,6 +28,7 @@ from app.tests import test_batches  # noqa: F401  registers suites
 from app.tests import test_views  # noqa: F401  registers suites
 from app.tests import test_quality  # noqa: F401  registers suites
 from app.tests import test_access  # noqa: F401  registers suites
+from app.tests import test_colleges  # noqa: F401  registers suites
 
 if __name__ == "__main__":
     import argparse

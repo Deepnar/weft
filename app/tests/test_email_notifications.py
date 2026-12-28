@@ -88,7 +88,7 @@ def _email_composition(s):
         prev = _enable_email()
         try:
             sent = []
-            with mock.patch.object(mail_service, "_deliver", side_effect=sent.append):
+            with mock.patch.object(mail_service, "deliver", side_effect=sent.append):
                 db = TestingSessionLocal()
                 try:
                     instance = db.get(TimetableInstance, instance_id)
@@ -165,7 +165,7 @@ def _email_composition(s):
             try:
                 instance = db.get(TimetableInstance, instance_id)
                 with mock.patch.object(
-                    mail_service, "_deliver",
+                    mail_service, "deliver",
                     side_effect=RuntimeError("SMTP gone"),
                 ):
                     messages = mail_service.send_publish_notifications(instance, db)
@@ -188,7 +188,7 @@ def _email_degradation(s):
             settings.SMTP_HOST = ""
             assert mail_service.is_email_enabled() is False
             with mock.patch("threading.Thread", side_effect=AssertionError("must not thread")):
-                mail_service.dispatch_publish_notifications(999)
+                mail_service.dispatch_publish_notifications(999, 1)
         finally:
             _restore_email(prev)
 
@@ -204,7 +204,7 @@ def _email_degradation(s):
 
         # conftest leaves EMAIL_ENABLED=False / SMTP_HOST="" here.
         assert mail_service.is_email_enabled() is False
-        with mock.patch.object(mail_service, "_deliver") as deliver:
+        with mock.patch.object(mail_service, "deliver") as deliver:
             db = TestingSessionLocal()
             try:
                 instance = db.get(TimetableInstance, instance_id)
@@ -224,7 +224,7 @@ def _email_degradation(s):
         calls = []
         with mock.patch.object(
             mail_service, "dispatch_publish_notifications",
-            side_effect=lambda iid: calls.append(iid),
+            side_effect=lambda iid, college: calls.append(iid),
         ):
             r = client.post(f"/instances/{instance_id}/publish", headers=headers)
         assert r.status_code == 200, r.text
@@ -312,12 +312,12 @@ def _email_live_delivery(s):
                     tracked.append(self)
                     super().start()
 
-            # Keep the _deliver patch live until the worker thread finishes,
+            # Keep the deliver patch live until the worker thread finishes,
             # or the background send would hit the real smtplib path.
             with mock.patch("threading.Thread", new=_TrackingThread):
-                with mock.patch.object(mail_service, "_deliver",
+                with mock.patch.object(mail_service, "deliver",
                                        side_effect=sent.append):
-                    mail_service.dispatch_publish_notifications(instance_id)
+                    mail_service.dispatch_publish_notifications(instance_id, 1)
                     assert len(tracked) == 1, "dispatch must spawn exactly one thread"
                     assert tracked[0].daemon, "the notification thread must be a daemon"
                     tracked[0].join(timeout=10)
@@ -349,7 +349,7 @@ def _email_live_delivery(s):
             db = TestingSessionLocal()
             try:
                 instance = db.get(TimetableInstance, instance_id)
-                # No _deliver patch: the real smtplib dialog runs against the
+                # No deliver patch: the real smtplib dialog runs against the
                 # loopback server, proving EHLO/MAIL/RCPT/DATA actually work.
                 messages = mail_service.send_publish_notifications(instance, db)
             finally:

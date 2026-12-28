@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from app.config import settings
+from app.tenancy import current_college
 
 logger = logging.getLogger("timetable")
 
@@ -102,23 +103,34 @@ def release_lock(lock) -> None:
 
 
 # ── Response caching ────────────────────────────────────────
+def _of_college(key: str) -> str:
+    """The key inside the current college's part of the cache."""
+    return f"{key}@{current_college.get()}"
+
+
+def _cache_client():
+    """The client, or None outside a college's request: an answer that belongs
+    to nobody in particular must not be kept for somebody else."""
+    return _get_client() if current_college.get() is not None else None
+
+
 def cache_get(key: str) -> str | None:
-    client = _get_client()
+    client = _cache_client()
     if client is None:
         return None
     try:
-        return client.get(key)
+        return client.get(_of_college(key))
     except Exception:
         logger.debug("cache_get(%s) failed; treating as a miss", key)
         return None
 
 
 def cache_set(key: str, value: str, ttl: int = DEFAULT_CACHE_TTL) -> None:
-    client = _get_client()
+    client = _cache_client()
     if client is None:
         return
     try:
-        client.set(key, value, ex=ttl)
+        client.set(_of_college(key), value, ex=ttl)
     except Exception:
         logger.debug("cache_set(%s) failed", key)
 
@@ -139,11 +151,11 @@ def cache_set_json(key: str, value, ttl: int = DEFAULT_CACHE_TTL) -> None:
 
 def cache_delete_prefix(prefix: str) -> None:
     """Delete every key starting with ``prefix`` (cache-bust on writes)."""
-    client = _get_client()
+    client = _cache_client()
     if client is None:
         return
     try:
-        keys = list(client.scan_iter(match=f"{prefix}*"))
+        keys = list(client.scan_iter(match=_of_college(f"{prefix}*")))
         if keys:
             client.delete(*keys)
     except Exception:

@@ -9,17 +9,53 @@ class AdminCreate(BaseModel):
     role: AdminRole
 
 
-class RegisterRequest(BaseModel):
-    """Public self-registration — deliberately has NO role field.
+class NewAccount(BaseModel):
+    """What everybody types to get an account.
 
-    Self-registration must never grant elevated roles (a public endpoint
-    accepting a role would be vertical privilege escalation). The account is
-    created with the least-privilege default; admins provision other roles via
-    ``POST /auth/users``.
+    There is no role here on purpose: who signs up a college becomes its
+    administrator, who joins one becomes a student, and an administrator hands
+    out the rest with ``POST /auth/users``.
     """
     name: str = Field(min_length=1, max_length=100)
     email: EmailStr = Field(max_length=100)
     password: str = Field(min_length=8, max_length=128)
+
+
+class SignUp(NewAccount):
+    college: str = Field(min_length=2, max_length=120)
+    # Fill the new college with an invented one, to look around in.
+    sample: bool = False
+
+
+class Join(NewAccount):
+    code: str = Field(max_length=20)
+
+
+class JoinInvitation(BaseModel):
+    college: str
+
+
+class SignInOptions(BaseModel):
+    """What this installation offers people without an account."""
+    sign_up: bool
+    email: bool
+
+
+class EmailOnly(BaseModel):
+    email: EmailStr
+
+
+class TokenOnly(BaseModel):
+    token: str = Field(max_length=2000)
+
+
+class NewPassword(TokenOnly):
+    password: str = Field(min_length=8, max_length=128)
+
+
+class OwnPassword(BaseModel):
+    password: str
+
 
 class AdminUpdate(BaseModel):
     """Omitted fields stay as they are."""
@@ -59,3 +95,6 @@ class MeResponse(BaseModel):
     name: str
     email: EmailStr
     role: AdminRole
+    college: str
+    # False only where this installation can send the email that confirms it.
+    email_confirmed: bool

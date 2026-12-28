@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     DB_NAME: str
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 12 * 60
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -29,9 +29,13 @@ class Settings(BaseSettings):
     ENV: str = "development"
     # Limits on login and registration attempts (app/services/rate_limit.py).
     RATE_LIMIT_ENABLED: bool = True
-    # For a demo anyone can open: strangers may plan, publish and move lessons,
-    # but not touch accounts, college data or free text (app/utils/access.py).
-    PUBLIC_DEMO: bool = False
+    # "closed": nobody can make a new college here; scripts.create_admin still can.
+    SIGN_UP: str = "open"
+    # What one college may use on a shared installation. 0 means no limit.
+    PLANS_PER_DAY: int = 0
+    MAX_RECORDS: int = 0
+    # Where the web app lives. Links in emails point here.
+    WEB_URL: str = ""
     # Set by Vercel itself; decides whether its visitor-address header is trusted.
     VERCEL: bool = False
     # Whether /docs + /openapi.json are served (security audit M-5).

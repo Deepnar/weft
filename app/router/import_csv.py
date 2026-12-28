@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import logging
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -10,7 +11,10 @@ from app.models.faculty import Faculty
 from app.models.groups import StudentGroup, GroupType
 from app.models.subjects import Subject
 from app.models.admin import Admin
+from app.tenancy import LimitReached, NotInCollege
 from app.utils.auth import get_current_admin, require_roles
+
+logger = logging.getLogger("timetable")
 
 router = APIRouter(prefix="/import", tags=["CSV Import"],
                  dependencies=[Depends(require_roles("admin", "hod"))])
@@ -76,13 +80,16 @@ def _atomic_import(db: Session, rows: list[dict], build) -> dict:
     try:
         db.add_all(pending)
         db.commit()
-    except Exception as e:  # noqa: BLE001 — integrity error at commit
+    except (LimitReached, NotInCollege):
+        raise
+    except Exception:  # noqa: BLE001 — integrity error at commit
+        logger.exception("CSV import failed at commit")
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={
                 "inserted": 0,
-                "errors": [{"row": None, "error": str(e)}],
+                "errors": [{"row": None, "error": "a value is too long, or used twice"}],
                 "total_rows": len(rows),
                 "message": "Import rejected: fix the errors and re-upload.",
             },

@@ -4,6 +4,7 @@ from sqlalchemy import (Enum, Integer, Date, DateTime, ForeignKey, Text)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 import enum
 
 
@@ -16,7 +17,7 @@ class OverrideType(str, enum.Enum):
     CUSTOM = "CUSTOM"
 
 
-class TimetableOverride(Base):
+class TimetableOverride(OwnedByCollege, Base):
     """A manual mid-year change to a published/locked timetable.
 
     Published timetables are normally immutable (re-generation is the
@@ -55,7 +56,7 @@ class TimetableOverride(Base):
         ForeignKey("timetable_slots.id", ondelete="SET NULL"), nullable=True)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by: Mapped[int | None] = mapped_column(
-        ForeignKey("admins.id"), nullable=True)
+        ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow)

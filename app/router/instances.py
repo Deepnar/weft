@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from app.config import settings
 from app.database import get_db
 from app.models.admin import Admin
 from app.models.generation import (TimetableInstance, TimetableSlot,
@@ -202,7 +201,7 @@ def publish_instance(
     # never roll back a successful publish. In-app rows + emails are
     # dispatched best-effort (DD-027); SMTP being unconfigured is a no-op.
     try:
-        notification_service.dispatch_publish([instance.id])
+        notification_service.dispatch_publish([instance.id], instance.college_id)
     except Exception:
         logger.exception("Publish notifications failed for instance %s", instance.id)
 
@@ -270,8 +269,7 @@ def override_slot(
         )
 
     slot.is_manual_override = True
-    # Nobody writes text for the next visitor of a public demo.
-    slot.override_reason = None if settings.PUBLIC_DEMO else override.override_reason
+    slot.override_reason = override.override_reason
     db.flush()
     if resolved is not None:
         _remeasure(db, instance_id, resolved.params)

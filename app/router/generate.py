@@ -8,6 +8,7 @@ from app.models.generation import TimetableGeneration
 from app.schemas.generation import GenerationRequest, GenerationResponse
 from app.utils.auth import get_current_admin, require_roles
 from app.utils.pagination import Pagination, pagination, paginate
+from app.services.plan_limit import refuse_over_limit
 from app.engine.scheduler import Scheduler, GenerationLockError, FeasibilityError
 from app.tasks.generation import enqueue_generation
 from app.services import redis_client
@@ -68,6 +69,7 @@ def trigger_generation(
             detail="Either profile_id or combination_id must be provided"
         )
 
+    refuse_over_limit(db)
     scheduler = Scheduler(db=db)
     try:
         if settings.ASYNC_GENERATION:
@@ -144,7 +146,7 @@ def _start_async_generation(
     scheduler.db.commit()
 
     try:
-        enqueue_generation(generation.id)
+        enqueue_generation(generation.id, generation.college_id)
     except Exception:
         logger.exception(
             "Failed to enqueue generation run %s; falling back to "

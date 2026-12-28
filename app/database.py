@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import Request
 from sqlalchemy import create_engine, URL
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 load_dotenv()
@@ -28,11 +28,19 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 class Base(DeclarativeBase):
     pass
 
+def college_session(college: int | str) -> Session:
+    """A new session for one college's rows (see app/tenancy.py)."""
+    db = SessionLocal()
+    db.info["college"] = college
+    return db
+
+
 def get_db(request: Request):
     """The request's session.
 
     The auth middleware already opened one to look up the caller, so it is
-    handed over here instead of opening a second.
+    handed over here instead of opening a second. On a public address there is
+    no caller; that session can read no college's rows until a route assigns it.
     """
     db = getattr(request.state, "db", None) or SessionLocal()
     request.state.db = None  # this dependency closes it now

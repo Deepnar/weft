@@ -1,6 +1,7 @@
 from sqlalchemy import String, Boolean, Enum, Text, DateTime, ForeignKey, Integer, DECIMAL, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from ..database import Base
+from app.tenancy import OwnedByCollege
 from datetime import datetime
 import enum
 
@@ -26,8 +27,9 @@ class ParamType(str, enum.Enum):
     TIME = "TIME"
     JSON = "JSON"
 
-class TimetableProfile(Base):
+class TimetableProfile(OwnedByCollege, Base):
     __tablename__ = "timetable_profiles"
+    __counts_as_record__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(150))
@@ -36,13 +38,14 @@ class TimetableProfile(Base):
     academic_year: Mapped[str] = mapped_column(String(10))
     semester: Mapped[int | None]
     department: Mapped[str | None] = mapped_column(String(100))
-    created_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL"))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
-class ProfileResource(Base):
+class ProfileResource(OwnedByCollege, Base):
     __tablename__ = "profile_resources"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -50,7 +53,16 @@ class ProfileResource(Base):
     resource_type: Mapped[ResourceType] = mapped_column(Enum(ResourceType))
     resource_id: Mapped[int]
 
-class ProfileParameter(Base):
+    def other_reference(self) -> tuple[type, int]:
+        """What ``resource_id`` points at. It has no foreign key because the
+        table depends on ``resource_type`` (checked in app/tenancy.py)."""
+        from . import Faculty, Room, StudentGroup, Subject
+        return {
+            ResourceType.ROOM: Room, ResourceType.FACULTY: Faculty,
+            ResourceType.STUDENT_GROUP: StudentGroup, ResourceType.SUBJECT: Subject,
+        }[ResourceType(self.resource_type)], self.resource_id
+
+class ProfileParameter(OwnedByCollege, Base):
     __tablename__ = "profile_parameters"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -64,15 +76,16 @@ class ProfileParameter(Base):
         UniqueConstraint("profile_id", "param_key", name="uq_profile_param"),
     )
 
-class ProfileCombination(Base):
+class ProfileCombination(OwnedByCollege, Base):
     __tablename__ = "profile_combinations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str | None] = mapped_column(String(150))
-    created_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))
+    created_by: Mapped[int | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
-class ProfileCombinationMember(Base):
+class ProfileCombinationMember(OwnedByCollege, Base):
     __tablename__ = "profile_combination_members"
 
     combination_id: Mapped[int] = mapped_column(

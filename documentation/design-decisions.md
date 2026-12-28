@@ -1151,7 +1151,7 @@ single timetable, muted and at 15%.
 
 ### DD-054 — A demo on the internet is not an administrator's account
 
-**Status: Decided / Tested.**
+**Status: `PUBLIC_DEMO` is superseded by DD-055; the rest stands. Tested.**
 
 **Problem.** The demo's sign-ins are printed on its first page, and one of them is an administrator. On
 one's own computer that is the point. On the internet a stranger could change the password, switch the
@@ -1166,3 +1166,25 @@ could only lock people out. *Rejected:* a read-only demo, which hides the one th
 brought three libraries this project never used. The web app sends a content policy, so a foreign
 script has nowhere to send a token. Bodies over 11 MB are refused. The images carry no package manager
 for Node and take the system's security updates when built.
+
+### DD-055 — A product people sign up for, with each college kept apart in the data layer
+
+**Status: Decided / Tested.** Replaces the demo mode of DD-054 and "one installation per college" (DD-025).
+
+**Problem.** A shared demo shows the software but nobody can use it. For that, a college needs its own
+space on an installation it does not run.
+
+**Decision.** Every row carries a `college_id`. The limit is applied once, below the routers, by listeners
+on the database session (`app/tenancy.py`), instead of a condition in each of some 300 queries. It fails
+closed: a session nobody assigned cannot read. References are checked too, or a college could book
+another's teacher by number. The planner needed no change.
+
+*Rejected:* a database or schema per college, which free hosting does not allow and which makes every
+migration a loop; PostgreSQL row security, which the tests on SQLite would not exercise and a pooled
+connection can carry over to the next request.
+
+**With it.** Whoever signs up a college is its administrator. Students join with a link that can be
+replaced. An administrator can export everything and delete everything. The invented college is now a
+choice at sign-up, in one's own space, and there are no published passwords.
+
+**Not covered.** `text()` statements are not limited; the one there is reads no table.

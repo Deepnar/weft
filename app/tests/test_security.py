@@ -50,7 +50,7 @@ def _phase5_security(s):
         r = client.get("/api/v1/rooms", headers=teacher)
         assert r.status_code == 403, r.text
 
-    @test("self-registration cannot request an elevated role")
+    @test("joining a college cannot request an elevated role")
     def t_register_role_locked(client):
         from app.tests.test_runner import seed_minimal
         from app.tests.conftest import TestingSessionLocal
@@ -64,12 +64,13 @@ def _phase5_security(s):
             db.commit()
         finally:
             db.close()
-        # The register schema has no role field, so a caller cannot escalate.
-        r = client.post("/auth/register", json={
-            "name": "X", "email": "x@x.com", "password": "pass1234",
+        r = client.post("/auth/join", json={
+            "code": "TESTCODE22", "name": "X", "email": "x@x.com",
+            "password": "pass1234", "role": "admin",
         })
         assert r.status_code == 201, r.text
-        assert r.json()["role"] == "student", r.json()
+        me = client.get("/auth/me", headers=auth_headers(r.json()["access_token"]))
+        assert me.json()["role"] == "student", me.json()
 
     @test("health endpoint returns a generic db_error, not internals")
     def t_health_sanitized(client):
@@ -116,14 +117,15 @@ def _phase5_security(s):
 
         # Deliberately-student-accessible mutations (matched against the path
         # with the /api/v1 prefix stripped):
-        #  - /auth/login and /auth/register are public (self-registration is
-        #    the least-privilege path).
-        #  - /auth/password changes the caller's own password.
+        #  - Signing in, signing up and joining are public.
+        #  - /auth/password and DELETE /auth/me concern the caller's own account.
         #  - /notifications/*/read and /notifications/read-all are
         #    recipient-scoped self-service: the student marks their OWN rows
         #    read, so it is not privilege escalation.
         _STUDENT_ALLOWED = {
-            "/auth/login", "/auth/register", "/auth/password",
+            "/auth/login", "/auth/sign-up", "/auth/join", "/auth/forgot-password",
+            "/auth/new-password", "/auth/confirm-email", "/auth/send-confirmation",
+            "/auth/password", "/auth/me",
             "/notifications/read-all",
             "/notifications/{notification_id}/read",
         }

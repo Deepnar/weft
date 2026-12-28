@@ -115,8 +115,8 @@ def _batches(s):
         seen, store = [], engine._report_progress
         engine._REPORT_EVERY_S, was = 0, engine._REPORT_EVERY_S
 
-        def watch(batch_id, value, live):
-            store(batch_id, value, live)
+        def watch(college_id, batch_id, value, live):
+            store(college_id, batch_id, value, live)
             seen.append(client.get(f"/batches/{batch_id}", headers=headers).json())
         engine._report_progress = watch
         try:

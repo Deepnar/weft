@@ -1,6 +1,7 @@
 from sqlalchemy import String, Boolean, JSON, ForeignKey, DECIMAL
 from sqlalchemy.orm import Mapped, mapped_column
 from ..database import Base
+from app.tenancy import OwnedByCollege
 import enum
 
 class ConstraintType(str, enum.Enum):
@@ -102,7 +103,7 @@ SOFT_CONSTRAINT_TYPES = [
     ConstraintType.ROOM_STABILITY,
 ]
 
-class HardConstraint(Base):
+class HardConstraint(OwnedByCollege, Base):
     __tablename__ = "hard_constraints"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -114,7 +115,7 @@ class HardConstraint(Base):
     description: Mapped[str | None] = mapped_column(String(300))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-class SoftConstraint(Base):
+class SoftConstraint(OwnedByCollege, Base):
     __tablename__ = "soft_constraints"
 
     id: Mapped[int] = mapped_column(primary_key=True)

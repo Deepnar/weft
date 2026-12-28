@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import SessionLocal
+from app.database import college_session
 from app.models.faculty import Faculty
 from app.models.generation import TimetableGeneration, TimetableInstance, TimetableSlot
 from app.models.groups import StudentGroup
@@ -49,7 +49,7 @@ def is_email_enabled() -> bool:
     )
 
 
-def dispatch_publish_notifications(instance_id: int) -> None:
+def dispatch_publish_notifications(instance_id: int, college_id: int) -> None:
     """Trigger the publish emails from the HTTP layer, without blocking it.
 
     Runs in a daemon thread so SMTP latency (or an outage) never delays the
@@ -61,7 +61,7 @@ def dispatch_publish_notifications(instance_id: int) -> None:
     try:
         threading.Thread(
             target=_run_background,
-            args=(instance_id,),
+            args=(instance_id, college_id),
             daemon=True,
             name="publish-notifications",
         ).start()
@@ -69,9 +69,9 @@ def dispatch_publish_notifications(instance_id: int) -> None:
         logger.exception("Failed to start publish-notification thread")
 
 
-def _run_background(instance_id: int) -> None:
+def _run_background(instance_id: int, college_id: int) -> None:
     """Open a fresh session and send the notifications for ``instance_id``."""
-    db = SessionLocal()
+    db = college_session(college_id)
     try:
         instance = db.get(TimetableInstance, instance_id)
         if instance is None:
@@ -91,7 +91,7 @@ def send_publish_notifications(instance, db: Session) -> list[EmailMessage]:
     messages = _build_messages(instance, db)
     for msg in messages:
         try:
-            _deliver(msg)
+            deliver(msg)
         except Exception:  # never let one bad recipient abort the rest
             logger.exception("Failed to send publish notification to %s", msg["To"])
     return messages
@@ -233,7 +233,7 @@ def _attach_pdf(msg: EmailMessage, buffer: BytesIO, filename: str) -> None:
     )
 
 
-def _deliver(msg: EmailMessage) -> bool:
+def deliver(msg: EmailMessage) -> bool:
     """Send one message over SMTP. Logs and swallows failures."""
     try:
         with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
@@ -244,5 +244,5 @@ def _deliver(msg: EmailMessage) -> bool:
             server.send_message(msg)
         return True
     except Exception:
-        logger.exception("Failed to send publish notification to %s", msg["To"])
+        logger.exception("Failed to send an email")
         return False

@@ -1,26 +1,24 @@
-"""Helpers to read/write the college settings singleton.
+"""Helpers to read and write a college's settings.
 
-The table is a singleton (id=1) so the engine, routers, and any future
+There is one row per college, so the engine, routers, and any future
 background jobs can all call ``get_settings()`` to know which optional
 features are enabled for this college.
 """
 from __future__ import annotations
 
 from typing import Optional
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.settings import CollegeSettings
 
-SINGLETON_ID = 1
-
 
 def get_settings(db: Session) -> CollegeSettings:
-    """Return the (single) CollegeSettings row, creating it with defaults
+    """Return the college's settings row, creating it with defaults
     if it does not yet exist."""
-    settings = db.get(CollegeSettings, SINGLETON_ID)
+    settings = db.scalars(select(CollegeSettings)).first()
     if settings is None:
         settings = CollegeSettings(
-            id=SINGLETON_ID,
             enable_lab_batches=False,
             allow_cross_dept_subjects=False,
             enable_soft_constraint_scoring=True,

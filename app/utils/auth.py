@@ -40,7 +40,7 @@ def check_login(admin: Admin | None, password: str) -> bool:
     return bool(admin and admin.is_active and matches)
 
 
-def _password_stamp(admin: Admin) -> str:
+def password_stamp(admin: Admin) -> str:
     """Changes with the password, which ends every session opened before."""
     return hashlib.sha256(admin.password.encode()).hexdigest()[:16]
 
@@ -51,7 +51,7 @@ def create_access_token(admin: Admin) -> str:
     expire = datetime.utcnow() + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return jwt.encode(
-        {"admin_id": admin.id, "pw": _password_stamp(admin), "exp": expire},
+        {"admin_id": admin.id, "pw": password_stamp(admin), "exp": expire},
         settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
@@ -69,7 +69,7 @@ def authenticate_token(token: str, db: Session) -> Admin | None:
     admin = db.scalars(select(Admin).where(Admin.id == admin_id)).first()
     if admin is None or not admin.is_active:
         return None
-    if not hmac.compare_digest(str(payload.get("pw", "")), _password_stamp(admin)):
+    if not hmac.compare_digest(str(payload.get("pw", "")), password_stamp(admin)):
         return None
     return admin
 

@@ -1,8 +1,9 @@
 from sqlalchemy import (ForeignKey, String, Float, Index)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
-class FacultySubjectCompetency(Base):
+class FacultySubjectCompetency(OwnedByCollege, Base):
     """Which faculty members may teach which subjects (A9, B4).
 
     Seeded by the importer from grid-derived assignments: every (faculty,

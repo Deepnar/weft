@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
+from app.services.plan_limit import refuse_over_limit
 from app.engine.batch import OverlapError, create_batch, run_batch
 from app.models.admin import Admin
 from app.models.generation import (
@@ -35,8 +36,6 @@ router = APIRouter(prefix="/batches", tags=["Batches"],
 
 # A run that has been "going" this long belongs to a process that died.
 _STALE_AFTER = timedelta(minutes=10)
-# All visitors of a public demo together: free hosting has a monthly allowance.
-_DEMO_PLANS_PER_HOUR = 20
 
 
 def _summary(db: Session, batch: TimetableBatch) -> dict:
@@ -74,13 +73,7 @@ def start_batch(
         other.status = GenerationStatus.FAILED.value
         other.error_log = "Interrupted before it finished"
 
-    if settings.PUBLIC_DEMO:
-        recent = db.scalar(select(func.count(TimetableBatch.id)).where(
-            TimetableBatch.triggered_at > datetime.utcnow() - timedelta(hours=1)))
-        if recent >= _DEMO_PLANS_PER_HOUR:
-            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
-                                "This demo has made many plans in the last hour. "
-                                "Look at an earlier one, or try again later.")
+    refuse_over_limit(db)
 
     profile_ids = list(dict.fromkeys(request.profile_ids or []))
     if request.profile_ids is None:
@@ -108,17 +101,17 @@ def start_batch(
 
     if settings.ASYNC_GENERATION:
         try:
-            enqueue_batch(batch.id)
+            enqueue_batch(batch.id, batch.college_id)
         except Exception:
             logger.exception("Broker unreachable; planning batch %s here", batch.id)
-            background.add_task(run_batch, batch.id)
+            background.add_task(run_batch, batch.id, batch.college_id)
     elif settings.VERCEL:
         # A serverless function may be frozen once it has answered, so there the
         # work comes first. Progress can be read from another request meanwhile.
-        run_batch(batch.id)
+        run_batch(batch.id, batch.college_id)
         db.refresh(batch)
     else:
-        background.add_task(run_batch, batch.id)
+        background.add_task(run_batch, batch.id, batch.college_id)
     return _summary(db, batch)
 
 
@@ -195,7 +188,7 @@ def print_option(batch_id: int, number: int, db: Session = Depends(get_db)):
 
 @router.post("/{batch_id}/publish", response_model=BatchDetail)
 def publish_batch(batch_id: int, body: PublishOption, db: Session = Depends(get_db),
-                  _admin: Admin = Depends(get_current_admin)):
+                  current_admin: Admin = Depends(get_current_admin)):
     """Publish every division of one option together, or none of them."""
     _get(db, batch_id)
     instances = list(db.scalars(
@@ -215,5 +208,6 @@ def publish_batch(batch_id: int, body: PublishOption, db: Session = Depends(get_
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
     db.commit()
-    notification_service.dispatch_publish([i.id for i in pending])
+    notification_service.dispatch_publish(
+        [i.id for i in pending], current_admin.college_id)
     return get_batch(batch_id, db)

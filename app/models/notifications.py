@@ -4,6 +4,7 @@ from sqlalchemy import (String, Boolean, Integer, DateTime, ForeignKey, Text)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 import enum
 
 
@@ -13,7 +14,7 @@ class NotificationKind(str, enum.Enum):
     CHANGE = "CHANGE"
 
 
-class AppNotification(Base):
+class AppNotification(OwnedByCollege, Base):
     """An in-app dashboard notification for one admin account.
 
     The counterpart to the publish/change emails: ``notification_service``

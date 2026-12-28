@@ -17,7 +17,13 @@ PUBLIC = None
 _ACCESS: dict[tuple[str, str], frozenset[str] | None] = {
     ("health", ""): PUBLIC,
     ("auth", "login"): PUBLIC,
-    ("auth", "register"): PUBLIC,
+    ("auth", "options"): PUBLIC,
+    ("auth", "sign-up"): PUBLIC,
+    ("auth", "join"): PUBLIC,
+    ("auth", "forgot-password"): PUBLIC,
+    ("auth", "new-password"): PUBLIC,
+    ("auth", "confirm-email"): PUBLIC,
+    ("auth", "send-confirmation"): EVERYONE,
     ("auth", "me"): EVERYONE,
     ("auth", "password"): EVERYONE,
     ("auth", "users"): ADMIN,
@@ -40,6 +46,7 @@ _ACCESS: dict[tuple[str, str], frozenset[str] | None] = {
     ("history", "*"): STAFF,
     ("constraints", "*"): ADMIN,
     ("settings", "*"): ADMIN,
+    ("college", "*"): ADMIN,
     ("reset", "*"): ADMIN,
     ("audit", "*"): ADMIN,
 }
@@ -74,13 +81,3 @@ def allowed_roles(path: str) -> frozenset[str] | None:
             return _ACCESS[key]
     raise Unlisted(path)
 
-
-# What a stranger may change where settings.PUBLIC_DEMO is on. Everything else
-# would let one visitor lock out, or write to, the next one.
-_DEMO_OPEN = {"batches", "instances", "notifications"}
-
-
-def closed_in_demo(path: str) -> bool:
-    """Whether a change to ``path`` is refused in a public demo."""
-    path = path.removeprefix(_VERSION_PREFIX).removeprefix("/").rstrip("/")
-    return path != "auth/login" and path.partition("/")[0] not in _DEMO_OPEN

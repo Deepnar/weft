@@ -24,7 +24,7 @@ from typing import Iterable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database import college_session
 from app.models.admin import Admin, AdminRole
 from app.models.faculty import Faculty
 from app.models.groups import StudentGroup
@@ -122,11 +122,11 @@ def _publish_body(names: list[str]) -> str:
 
 # ── dispatch (called from routers) ────────────────────────
 
-def dispatch_publish(instance_ids: list[int]) -> None:
+def dispatch_publish(instance_ids: list[int], college_id: int) -> None:
     """Tell people about timetables published together: one in-app row each,
     naming the classes that concern them. The email side is the existing
     ``mail_service`` (no-op when SMTP is unconfigured)."""
-    db = SessionLocal()
+    db = college_session(college_id)
     try:
         names = dict(db.execute(
             select(TimetableInstance.id, TimetableProfile.name)
@@ -155,14 +155,14 @@ def dispatch_publish(instance_ids: list[int]) -> None:
     # Email last, so a mail problem never costs anyone the in-app row.
     for instance_id in instance_ids:
         try:
-            mail_service.dispatch_publish_notifications(instance_id)
+            mail_service.dispatch_publish_notifications(instance_id, college_id)
         except Exception:
             logger.exception("Publish email failed for instance %s", instance_id)
 
 
-def dispatch_change(override_id: int) -> None:
+def dispatch_change(override_id: int, college_id: int) -> None:
     """Fan out in-app rows + a compact change email for a mid-year edit."""
-    db = SessionLocal()
+    db = college_session(college_id)
     try:
         override = db.get(TimetableOverride, override_id)
         if override is None:
@@ -230,15 +230,15 @@ def _email_change(override: TimetableOverride) -> None:
         return
     try:
         threading.Thread(
-            target=_run_change_email, args=(override.id,),
+            target=_run_change_email, args=(override.id, override.college_id),
             daemon=True, name="change-notification",
         ).start()
     except Exception:
         logger.exception("Failed to start change-notification thread")
 
 
-def _run_change_email(override_id: int) -> None:
-    db = SessionLocal()
+def _run_change_email(override_id: int, college_id: int) -> None:
+    db = college_session(college_id)
     try:
         override = db.get(TimetableOverride, override_id)
         if override is None:
@@ -258,7 +258,7 @@ def _run_change_email(override_id: int) -> None:
             msg["To"] = email
             msg.set_content(f"{title}\n\n{body}")
             try:
-                mail_service._deliver(msg)
+                mail_service.deliver(msg)
             except Exception:
                 logger.exception("Failed to send change notification to %s", email)
     finally:

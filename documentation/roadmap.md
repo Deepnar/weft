@@ -27,4 +27,3 @@ What is missing, most useful first. Background for each decision (DD-…) is in
   Planning classes together with construct-and-improve already places everything on real data
   (DD-045, DD-048).
 - **Signing in with Google**, until a college asks (DD-028).
-- **Several colleges in one installation.** Each runs its own.

@@ -31,14 +31,16 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
+# The tests' own sessions work in college 1. The app gets a factory without a
+# college, as in production, so code that forgets to say whose data it wants fails.
 TestingSessionLocal = sessionmaker(
-    autocommit=False, autoflush=False, bind=engine
+    autocommit=False, autoflush=False, bind=engine, info={"college": 1}
 )
 
 # Bring the app modules online BEFORE we patch the DB bits.
 import app.database as app_db  # noqa: E402
 app_db.engine = engine
-app_db.SessionLocal = TestingSessionLocal
+app_db.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # The suite has no Redis: force the redis client to a no-op so caching, rate
 # limiting, and generation locking are inert in every test unless a test
@@ -58,6 +60,7 @@ _app_settings.RATE_LIMIT_ENABLED = False
 # Make sure all models are registered on the Base metadata.
 from app import models  # noqa: F401, E402
 from app.database import Base  # noqa: E402
+from app.models.college import College  # noqa: E402
 
 Base.metadata.create_all(bind=engine)
 
@@ -67,6 +70,9 @@ def reset_db() -> None:
     for table in reversed(Base.metadata.sorted_tables):
         with engine.begin() as conn:
             conn.execute(table.delete())
+    with engine.begin() as conn:
+        conn.execute(College.__table__.insert().values(
+            id=1, name="Test College", join_code="TESTCODE22"))
 
 
 # ── Test client + helpers ────────────────────────────────────

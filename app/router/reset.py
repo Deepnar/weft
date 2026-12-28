@@ -77,14 +77,14 @@ def _archive_instance(
     db.add(history)
 
 
-def _record_start(request: Request, admin_id: int) -> None:
+def _record_start(request: Request, admin: Admin) -> None:
     """Commit an audit row (status 102, "processing") in its own transaction,
     so a reset that dies halfway still leaves a trace of who began it."""
-    db = database.SessionLocal()
+    db = database.college_session(admin.college_id)
     try:
         db.add(AuditLog(
             method=request.method, path=request.url.path, status_code=102,
-            admin_id=admin_id, request_id=getattr(request.state, "request_id", None)))
+            admin_id=admin.id, request_id=getattr(request.state, "request_id", None)))
         db.commit()
     finally:
         db.close()
@@ -107,7 +107,7 @@ def trigger_reset(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f'Type "{phrase}" to confirm. Nothing was changed.')
-    _record_start(http_request, current_admin.id)
+    _record_start(http_request, current_admin)
 
     archived_count = 0
     profiles_cleared = []

@@ -1,13 +1,15 @@
 from sqlalchemy import (ForeignKey, Integer, Float, String, Index, text)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
-class SubjectAssignment(Base):
+class SubjectAssignment(OwnedByCollege, Base):
     """
     Maps a subject to a specific faculty member and student group.
     Handles cross-department subjects and shared teaching loads (e.g., 80/20 splits).
     """
     __tablename__ = "subject_assignments"
+    __counts_as_record__ = True
 
     __table_args__ = (
         # One class, one subject, one teacher, one row. A whole-division row

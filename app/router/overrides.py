@@ -15,7 +15,6 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.database import get_db
 from app.models.admin import Admin
 from app.models.generation import (TimetableInstance, TimetableSlot,
@@ -240,14 +239,14 @@ def create_override(
         swap_with_slot_id=payload.swap_with_slot_id,
         date_from=payload.date_from,
         date_to=payload.date_to,
-        reason=None if settings.PUBLIC_DEMO else payload.reason,
+        reason=payload.reason,
         created_by=current_admin.id,
     )
     db.add(override)
     db.commit()
     db.refresh(override)
     try:
-        notification_service.dispatch_change(override.id)
+        notification_service.dispatch_change(override.id, override.college_id)
     except Exception:
         pass  # never fail the change because a notification couldn't dispatch
     return override
@@ -281,14 +280,14 @@ def swap_slots(
         slot_id=slot.id,
         override_type=OverrideType.SWAP,
         swap_with_slot_id=swap_slot.id,
-        reason=None if settings.PUBLIC_DEMO else payload.reason,
+        reason=payload.reason,
         created_by=current_admin.id,
     )
     db.add(override)
     db.commit()
     db.refresh(override)
     try:
-        notification_service.dispatch_change(override.id)
+        notification_service.dispatch_change(override.id, override.college_id)
     except Exception:
         pass  # never fail the swap because a notification couldn't dispatch
     return override

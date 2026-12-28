@@ -4,6 +4,7 @@ from sqlalchemy import String, Boolean, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
 class GroupType(str, enum.Enum):
     DIVISION = "DIVISION"
@@ -12,8 +13,9 @@ class GroupType(str, enum.Enum):
     DEPARTMENT = "DEPARTMENT"
     CUSTOM = "CUSTOM"
 
-class StudentGroup(Base):
+class StudentGroup(OwnedByCollege, Base):
     __tablename__ = "student_groups"
+    __counts_as_record__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))

@@ -1874,13 +1874,13 @@ def _phase5_constraint_types(s):
         from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
         from app.models.generation import TimetableSlot, SessionType
         from datetime import time
-        from sqlalchemy import select
+        from sqlalchemy import delete, select
         reset_db(); create_admin()
         ids = seed_minimal(weekly_hours=2)
         db = TestingSessionLocal()
         try:
             # Same-subject-same-day with no institutional row at all: free.
-            db.execute(HardConstraint.__table__.delete())
+            db.execute(delete(HardConstraint))
             db.commit()
             committed = [TimetableSlot(
                 instance_id=1, day_of_week=0, slot_number=1,

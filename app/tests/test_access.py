@@ -249,32 +249,6 @@ def _limits(s):
         finally:
             db.close()
 
-    @test("a public demo lets strangers plan, and closes everything else")
-    def t_public_demo(client):
-        from app.config import settings
-        from app.router import batches
-        from app.utils.access import closed_in_demo
-        headers = _fresh(client)
-        settings.PUBLIC_DEMO, was = True, batches._DEMO_PLANS_PER_HOUR
-        try:
-            for method, path in (("post", "/auth/register"), ("post", "/auth/users"),
-                                 ("patch", "/auth/users/1"), ("post", "/auth/password"),
-                                 ("post", "/rooms/"), ("post", "/api/v1/rooms/"),
-                                 ("put", "/settings/"), ("post", "/import/rooms"),
-                                 ("post", "/reset/"), ("post", "/generate/")):
-                r = client.request(method, path, headers=headers, json={})
-                assert r.status_code == 403 and "demo" in r.json()["detail"], (path, r.text)
-            assert client.get("/rooms/", headers=headers).status_code == 200
-            assert login_token(client)
-            for path in ("/batches/", "/api/v1/instances/1/publish", "/notifications/read-all"):
-                assert not closed_in_demo(path), path
-            batches._DEMO_PLANS_PER_HOUR = 0
-            r = client.post("/batches/", headers=headers,
-                            json={"academic_year": "2025-26", "options": 1})
-            assert r.status_code == 429, r.text
-        finally:
-            settings.PUBLIC_DEMO, batches._DEMO_PLANS_PER_HOUR = False, was
-
     @test("only tokens signed here, with an end, are accepted")
     def t_tokens(client):
         import jwt
@@ -311,4 +285,4 @@ def _limits(s):
             assert r.status_code == 400 and "CSV" in r.json()["detail"], r.text
 
     return [t_no_redis, t_shared, t_vercel, t_account, t_startup, t_reset,
-            t_public_demo, t_tokens, t_body, t_not_csv]
+            t_tokens, t_body, t_not_csv]

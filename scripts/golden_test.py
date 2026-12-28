@@ -28,7 +28,7 @@ import sys
 import time
 from collections import Counter
 
-from app.database import SessionLocal
+from app.database import college_session
 from app.engine.campus import CampusPlanner
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.quality import assess
@@ -38,6 +38,7 @@ from app.engine.fidelity import (
     teachers_per_subject_group, grid_gap_subjects,
 )
 from app.models.profiles import TimetableProfile
+from scripts.colleges import choose_college
 
 
 def main() -> int:
@@ -46,10 +47,11 @@ def main() -> int:
                         help="comma-separated department codes to score")
     parser.add_argument("--slack", action="store_true",
                         help="report regressions without failing")
+    parser.add_argument("--college", help="its name, when there are several")
     args = parser.parse_args()
     codes = {c.strip().upper() for c in args.codes.split(",") if c.strip()}
 
-    db = SessionLocal()
+    db = college_session(choose_college(args.college))
     results: list[dict] = []
     t0 = time.time()
     profiles = [

@@ -21,11 +21,11 @@ from app.models.generation import TimetableGeneration, GenerationStatus
 
 
 @shared_task(name="timetable.run_generation", acks_late=True)
-def run_generation(run_id: int) -> None:
+def run_generation(run_id: int, college_id: int) -> None:
     """Execute one generation run. ``solve_generation`` records the outcome on
     the run row (COMPLETED, or FAILED + ``error_log``); the exception is
     swallowed here so an already-failed run is not redelivered and re-solved."""
-    db = database.SessionLocal()
+    db = database.college_session(college_id)
     try:
         generation = db.get(TimetableGeneration, run_id)
         if generation is None:
@@ -42,18 +42,18 @@ def run_generation(run_id: int) -> None:
 
 
 @shared_task(name="timetable.run_batch", acks_late=True)
-def run_batch_task(batch_id: int) -> None:
+def run_batch_task(batch_id: int, college_id: int) -> None:
     """Plan a batch; ``run_batch`` records the outcome on its row."""
     from app.engine.batch import run_batch
 
-    run_batch(batch_id)
+    run_batch(batch_id, college_id)
 
 
-def enqueue_batch(batch_id: int) -> None:
+def enqueue_batch(batch_id: int, college_id: int) -> None:
     """Push a batch to the broker. Raises if the broker is unreachable."""
-    run_batch_task.delay(batch_id)
+    run_batch_task.delay(batch_id, college_id)
 
 
-def enqueue_generation(run_id: int) -> None:
+def enqueue_generation(run_id: int, college_id: int) -> None:
     """Push a run to the broker. Raises if the broker is unreachable."""
-    run_generation.delay(run_id)
+    run_generation.delay(run_id, college_id)

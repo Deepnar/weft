@@ -1,6 +1,7 @@
 from sqlalchemy import String, Boolean, Enum, Text, DateTime, ForeignKey, Integer, Date, Time, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
+from app.tenancy import OwnedByCollege
 from datetime import datetime, date, time
 import enum
 
@@ -46,7 +47,7 @@ class VariationMode(str, enum.Enum):
     MINIMIZE_TEACHER_GAPS = "minimize-teacher-gaps"
     MINIMIZE_STUDENT_GAPS = "minimize-student-gaps"
 
-class TimetableBatch(Base):
+class TimetableBatch(OwnedByCollege, Base):
     """Many profiles planned against each other in one go.
 
     Each profile keeps its own generation run (``batch_id``); instance number
@@ -65,13 +66,14 @@ class TimetableBatch(Base):
     live: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     error_log: Mapped[str | None] = mapped_column(Text)
     run_duration_ms: Mapped[int | None]
-    triggered_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))
+    triggered_by: Mapped[int | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL"))
     triggered_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
-class TimetableGeneration(Base):
+class TimetableGeneration(OwnedByCollege, Base):
     __tablename__ = "timetable_generations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -92,7 +94,8 @@ class TimetableGeneration(Base):
     instances_produced: Mapped[int] = mapped_column(default=0)
     score_best_instance: Mapped[float | None]
     run_duration_ms: Mapped[int | None]
-    triggered_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))
+    triggered_by: Mapped[int | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL"))
     triggered_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime)
@@ -112,7 +115,7 @@ class TimetableGeneration(Base):
     batch_id: Mapped[int | None] = mapped_column(
         ForeignKey("timetable_batches.id"), index=True)
 
-class TimetableInstance(Base):
+class TimetableInstance(OwnedByCollege, Base):
     __tablename__ = "timetable_instances"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -131,12 +134,13 @@ class TimetableInstance(Base):
     quality: Mapped[dict | None] = mapped_column(JSON)
     status: Mapped[InstanceStatus] = mapped_column(
         Enum(InstanceStatus), default=InstanceStatus.DRAFT)
-    selected_by: Mapped[int | None] = mapped_column(ForeignKey("admins.id"))
+    selected_by: Mapped[int | None] = mapped_column(
+        ForeignKey("admins.id", ondelete="SET NULL"))
     selected_at: Mapped[datetime | None] = mapped_column(DateTime)
     published_at: Mapped[datetime | None] = mapped_column(DateTime)
     notes: Mapped[str | None] = mapped_column(Text)
 
-class TimetableSlot(Base):
+class TimetableSlot(OwnedByCollege, Base):
     __tablename__ = "timetable_slots"
 
     id: Mapped[int] = mapped_column(primary_key=True)

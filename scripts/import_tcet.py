@@ -34,12 +34,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 import re
 import sys
 
 from sqlalchemy import select, func
 
-from app.database import SessionLocal
+from app.database import college_session
 from app.models.faculty import Faculty
 from app.models.groups import StudentGroup, GroupType
 from app.models.rooms import Room, RoomType
@@ -57,10 +58,12 @@ IMPORT_DIR = os.environ.get(
     "TCET_IMPORT_DIR", os.path.join(os.path.dirname(HERE), "info", "import"))
 
 # The college-default institutional constraint rows seeded by migration
-# c9d4e8f2a6b0. ``--wipe`` truncates hard_constraints, so the importer
+# c9d4e8f2a6b0. ``--wipe`` empties hard_constraints, so the importer
 # re-seeds them to keep the migrated behaviour after a full re-import
 # (Phase 3b, A10: institutional policy lives in rows, not in code).
 from app.engine.constraint_registry import DEFAULT_INSTITUTIONAL_CONFIGS  # noqa: E402
+from app.services.college_service import create_college  # noqa: E402
+from scripts.colleges import choose_college  # noqa: E402
 
 # Only import the branches with real published-grid knowledge. MBA/MCA/BCA,
 # AI&ML, AI&DS, IoT, CSE-IoT, CS&E, MME and the FE group either publish no
@@ -209,26 +212,20 @@ def _source_for(grid_total: int) -> str:
 
 
 def wipe(db) -> None:
-    from sqlalchemy import text
-    tables = [
-        "timetable_slots", "timetable_instances", "timetable_generations",
-        "timetable_overrides", "timetable_history", "timetable_reset_log",
-        "profile_combination_members", "profile_combinations",
-        "profile_parameters", "profile_resources", "timetable_profiles",
-        "subject_assignments", "faculty_subject_competency",
-        "hard_constraints", "soft_constraints",
-        "faculty_availability", "room_blackouts",
-        "student_groups", "subjects", "faculty", "rooms", "audit_logs",
-    ]
-    with db.begin():
-        for t in tables:
-            db.execute(text(f"TRUNCATE {t} RESTART IDENTITY CASCADE"))
+    """Delete the college's data. Its accounts and settings stay, and so does
+    every other college."""
+    from sqlalchemy import delete
+    from app.services.college_service import owned_models
+    for model in reversed(owned_models()):
+        if model.__tablename__ not in ("admins", "college_settings"):
+            db.execute(delete(model))
+    db.commit()
 
 
 def _seed_institutional_defaults(db) -> None:
     """Re-seed the college-default institutional constraint rows.
 
-    ``--wipe`` truncates hard_constraints, taking the migration-seeded
+    ``--wipe`` empties hard_constraints, taking the migration-seeded
     defaults with it. Institutional policy rules fire only from a row
     (Phase 3b, A10), so without these a wiped DB would silently lose
     SAME_SUBJECT_SAME_DAY / MAX_ONE_LAB_PER_DAY / CROSS_DEPT_DAILY_CAP.
@@ -254,11 +251,12 @@ def _seed_institutional_defaults(db) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wipe", action="store_true",
-                        help="truncate all scheduling tables before importing")
+                        help="delete this college's data before importing")
     parser.add_argument("--fill-gaps", action="store_true",
                         help="assign least-loaded qualified teachers to subjects "
                              "the published grids leave unassigned (reported "
                              "as data gaps by default)")
+    parser.add_argument("--college", help="its name, when there are several")
     parser.add_argument("--codes", default=DEFAULT_REAL_DATA_CODES,
                         help="comma-separated department codes to import "
                              f"(default: {DEFAULT_REAL_DATA_CODES!r}; e.g. "
@@ -287,7 +285,12 @@ def main() -> int:
                         if a["group_name"].split("-")[0] in codes]
     rooms_rows = [r for r in rooms_rows if r.get("department_code") in codes]
 
-    db = SessionLocal()
+    college_id = choose_college(args.college)
+    if college_id is None:
+        college_id = create_college(
+            "Imported college", admin_name="Seed Admin", email="seed@example.com",
+            password=secrets.token_urlsafe(16))
+    db = college_session(college_id)
     try:
         if args.wipe:
             print("wiping scheduling tables…")
@@ -306,12 +309,6 @@ def main() -> int:
 
         from app.models.admin import Admin
         admin = db.query(Admin).first()
-        if admin is None:
-            from app.utils.auth import hash_password
-            admin = Admin(email="seed@example.com", name="Seed Admin",
-                          password=hash_password("seed123"))
-            db.add(admin)
-            db.flush()
 
         dept_by_code = {d["code"]: d for d in departments}
         term_start = (calendar.get("odd_semester") or {}).get("start") or "2026-06-08"

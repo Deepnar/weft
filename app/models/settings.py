@@ -1,13 +1,15 @@
-from sqlalchemy import Boolean, String, JSON
+from sqlalchemy import Boolean, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
-class CollegeSettings(Base):
+class CollegeSettings(OwnedByCollege, Base):
     """
-    Singleton table for college-wide feature flags and configurations.
+    One row per college: its feature flags and configuration.
     Allows colleges to toggle optional features like lab batches or cross-dept subjects.
     """
     __tablename__ = "college_settings"
+    __table_args__ = (UniqueConstraint("college_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     

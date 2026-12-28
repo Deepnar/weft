@@ -93,9 +93,9 @@ def create_batch(db: Session, profile_ids: list[int], academic_year: str,
     return batch
 
 
-def run_batch(batch_id: int) -> None:
+def run_batch(batch_id: int, college_id: int) -> None:
     """Solve a stored batch in its own session; the outcome lands on its row."""
-    db = database.SessionLocal()
+    db = database.college_session(college_id)
     started = time.monotonic()
     try:
         batch = db.get(TimetableBatch, batch_id)
@@ -133,9 +133,9 @@ def _runs(db: Session, batch_id: int) -> list[TimetableGeneration]:
         ).order_by(TimetableGeneration.id)))
 
 
-def _report_progress(batch_id: int, value: float, live: dict) -> None:
+def _report_progress(college_id: int, batch_id: int, value: float, live: dict) -> None:
     """Commit progress on a separate session; the solving one stays untouched."""
-    db = database.SessionLocal()
+    db = database.college_session(college_id)
     try:
         batch = db.get(TimetableBatch, batch_id)
         batch.progress = round(value, 3)
@@ -147,7 +147,7 @@ def _report_progress(batch_id: int, value: float, live: dict) -> None:
         db.close()
 
 
-def _watch(batch_id: int, planner: CampusPlanner, option: int, options: int) -> Callable:
+def _watch(college_id: int, batch_id: int, planner: CampusPlanner, option: int, options: int) -> Callable:
     """A progress callback that stores what the planner is doing right now."""
     ids = [p.profile_id for p in planner.profiles]
     last = 0.0
@@ -156,7 +156,7 @@ def _watch(batch_id: int, planner: CampusPlanner, option: int, options: int) -> 
         nonlocal last
         if time.monotonic() - last < _REPORT_EVERY_S:
             return
-        _report_progress(batch_id, (option + share) / options, {
+        _report_progress(college_id, batch_id, (option + share) / options, {
             "option": option + 1,
             "phase": "improving" if planner.placed else "placing",
             "working": [ids[i] for i in working],
@@ -190,7 +190,7 @@ def _solve(db: Session, batch: TimetableBatch) -> None:
             outside, variation=variation, seed=option)
         solved.append(planner.run(
             budget_s=_BUDGET_S,
-            on_progress=_watch(batch_id, planner, option, options)))
+            on_progress=_watch(batch.college_id, batch_id, planner, option, options)))
     for option, solvers in enumerate(solved, start=1):
         _store(db, scheduler, runs, profiles, solvers, outside, option)
     for run in runs:

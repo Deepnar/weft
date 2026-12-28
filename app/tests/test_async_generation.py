@@ -57,7 +57,7 @@ def _phase3_async(s):
         finally:
             db.close()
 
-        run_generation(run_id)
+        run_generation(run_id, 1)
 
         db = TestingSessionLocal()
         try:
@@ -103,7 +103,7 @@ def _phase3_async(s):
         finally:
             db.close()
 
-        run_generation(run_id)
+        run_generation(run_id, 1)
 
         row = _run_row(run_id)
         assert row.generation_status == GenerationStatus.FAILED, row.generation_status

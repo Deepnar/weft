@@ -1,10 +1,11 @@
 import enum
 
-from sqlalchemy import String, Boolean, Enum, ForeignKey, Date, JSON
+from sqlalchemy import UniqueConstraint, String, Boolean, Enum, ForeignKey, Date, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import time, date
 
 from ..database import Base
+from app.tenancy import OwnedByCollege
 
 class RoomType(str, enum.Enum):
     CLASSROOM = "CLASSROOM"
@@ -13,12 +14,14 @@ class RoomType(str, enum.Enum):
     AUDITORIUM = "AUDITORIUM"
     CUSTOM = "CUSTOM"
 
-class Room(Base):
+class Room(OwnedByCollege, Base):
     __tablename__ = "rooms"
+    __table_args__ = (UniqueConstraint("college_id", "room_code"),)
+    __counts_as_record__ = True
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
-    room_code: Mapped[str] = mapped_column(String(20), unique=True)
+    room_code: Mapped[str] = mapped_column(String(20))
     room_type: Mapped[RoomType] = mapped_column(Enum(RoomType))
     capacity: Mapped[int]
     building: Mapped[str | None] = mapped_column(String(50))
@@ -31,7 +34,7 @@ class Room(Base):
     equipment_json: Mapped[list | None] = mapped_column(JSON, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-class RoomBlackout(Base):
+class RoomBlackout(OwnedByCollege, Base):
     __tablename__ = "room_blackouts"
 
     id : Mapped[int] = mapped_column(primary_key=True, nullable=False)

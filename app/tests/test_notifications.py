@@ -4,7 +4,7 @@ from app.tests.test_runner import suite, test, login_token, auth_headers
 
 @suite("Phase 5 — Public registration (DD-028)")
 def _phase5_registration(s):
-    @test("register → login → me round-trips")
+    @test("join by link → login → me round-trips")
     def t_register_flow(client):
         from app.tests.test_runner import seed_minimal
         from app.tests.conftest import TestingSessionLocal
@@ -20,19 +20,17 @@ def _phase5_registration(s):
         finally:
             db.close()
 
-        r = client.post("/auth/register", json={
-            "name": "New User", "email": "new@x.com", "password": "pass1234",
-        })
+        assert client.get("/auth/join/nope").status_code == 404
+        assert client.get("/auth/join/testcode22").json() == {"college": "Test College"}
+        body = {"code": "TESTCODE22", "name": "New User", "email": "New@x.com",
+                "password": "pass1234"}
+        r = client.post("/auth/join", json=body)
         assert r.status_code == 201, r.text
-        created = r.json()
-        assert created["email"] == "new@x.com"
-        # Public self-registration is least-privilege (C-1): never admin.
-        assert created["role"] == "student", created
+        # Whoever joins with a link gets the least there is (C-1): never admin.
+        me = client.get("/auth/me", headers=auth_headers(r.json()["access_token"])).json()
+        assert (me["role"], me["college"]) == ("student", "Test College"), me
 
-        # duplicate email is rejected
-        r2 = client.post("/auth/register", json={
-            "name": "New User 2", "email": "new@x.com", "password": "pass1234",
-        })
+        r2 = client.post("/auth/join", json={**body, "email": "new@X.com"})
         assert r2.status_code == 409, r2.text
 
         token = login_token(client, email="new@x.com", password="pass1234")
@@ -41,12 +39,12 @@ def _phase5_registration(s):
         assert me.status_code == 200, me.text
         assert me.json()["email"] == "new@x.com"
 
-    @test("short passwords are rejected on register and user provisioning")
+    @test("short passwords are rejected on joining and user provisioning")
     def t_password_length(client):
         from app.tests.test_runner import seed_minimal
         seed_minimal()
-        r = client.post("/auth/register", json={
-            "name": "Weak Pass", "email": "weak@x.com", "password": "123",
+        r = client.post("/auth/join", json={
+            "code": "TESTCODE22", "name": "Weak Pass", "email": "weak@x.com", "password": "123",
         })
         assert r.status_code == 422, r.text
         admin_headers = auth_headers(login_token(client))

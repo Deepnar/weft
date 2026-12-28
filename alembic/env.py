@@ -7,7 +7,7 @@ from app.database import Base
 # import all models so alembic can detect them
 from app.models import (
     rooms, faculty, groups, subjects, subject_assignments, settings as college_settings,
-    admin, profiles, constraints, generation, history
+    admin, college, profiles, constraints, generation, history
 )
 
 config = context.config

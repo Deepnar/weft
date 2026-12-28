@@ -74,7 +74,13 @@ group triad. The solver expands each assignment into `weekly_hours` sessions and
 a subject in the profile has no assignment, it produces zero sessions. This is the single source of
 truth the greedy solver reads instead of assuming every teacher teaches every subject.
 
-**`CollegeSettings` is a singleton (id=1).** Auto-created on app startup and lazily by
+**Colleges are kept apart below the routers** (`app/tenancy.py`, DD-055). A session belongs to one
+college: `college_session(id)` in `app/database.py`, or the request's own through `get_db`. Queries are
+limited to it, new rows are stamped with it and references to other colleges are refused. A session
+without a college raises `NoCollege`. Every new table inherits `OwnedByCollege`; use ORM statements, as
+raw `text()` and Core statements are not limited. Background work takes the `college_id` along.
+
+**`CollegeSettings` is one row per college.** Made with the college, or lazily by
 `get_settings()` (`app/services/settings_service.py`). Boolean feature flags gate optional solver
 behavior (e.g. `allow_cross_dept_subjects` — cross-department sessions are dropped when off), and
 `config_json` holds arbitrary tunables (e.g. `max_cross_dept_per_day`, read inside the constraint
@@ -105,7 +111,7 @@ middleware found; `get_db` takes over the session it opened.
 - **Registering a new table:** define the model, export it from `app/models/__init__.py` (so
   `Base.metadata` and Alembic autogenerate see it), then create a migration. The Alembic history is a
   single linear chain, listed in §3 of the architecture document.
-- There are **26 tables**.
+- There are **27 tables**.
 - No linter/formatter is enforced; PEP 8, 4-space indent. Commits follow the standing rules below.
 
 ## Traps
