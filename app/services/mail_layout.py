@@ -60,9 +60,10 @@ class Letter:
                 "</td></tr></table>")
         body += "".join(paragraph(line, _SOFT, 14) for line in self.after)
         if self.button:
-            body += (f'<p style="margin:0;{_FONT}font-size:12px;line-height:1.5;color:{_SOFT};'
-                     'word-break:break-all">If the button does nothing, open this address: '
-                     f'<a href="{link}" style="color:{_GREEN}">{link}</a></p>')
+            # The whole address is in the plain text version; here it is only noise.
+            body += (f'<p style="margin:0;{_FONT}font-size:14px;line-height:1.6;color:{_SOFT}">'
+                     f'Button not working? <a href="{link}" style="color:{_GREEN}">'
+                     "Open the link here</a>.</p>")
         site = settings.WEB_URL.rstrip("/")
         name = f'<a href="{escape(site)}" style="color:{_GREEN}">Weft</a>' if site else "Weft"
         return (
