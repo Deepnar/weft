@@ -18,6 +18,7 @@ const config: Config = {
         primary: { DEFAULT: "#0C4A3E", foreground: "#FFFFFF", hover: "#083429" },
         secondary: { DEFAULT: "#44525F", foreground: "#FFFFFF" },
         muted: { DEFAULT: "#EDF1F1", foreground: "#5C6A76" },
+        strip: { DEFAULT: "#C3DAD2", long: "#6FA593" },
         accent: { DEFAULT: "#E3EFEB", foreground: "#0C4A3E" },
         destructive: { DEFAULT: "#B3262E", foreground: "#FFFFFF" },
         danger: "#B3262E",

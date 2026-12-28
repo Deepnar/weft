@@ -3,8 +3,8 @@
 The product is called Weft, after the thread that is passed across a loom. A timetable is the same
 job: many threads crossing, none in the same place.
 
-**Character:** clean, precise, quiet. The colour belongs to the timetables. Everything around them
-is white, ink and one green.
+**Character:** clean, precise, quiet. White, ink and one green everywhere. Other colours appear only
+inside a single timetable, softly, where they tell subjects apart.
 
 ## Tokens (`frontend/tailwind.config.ts`)
 
@@ -16,6 +16,7 @@ is white, ink and one green.
 | Main action, current page | `primary` | `#0C4A3E` |
 | Chosen, published | `accent` | `#E3EFEB` |
 | Lines | `border` | `#DFE5E6` |
+| Week strips | `strip`, `strip-long` | `#C3DAD2`, `#6FA593` |
 
 Radius is 8 px for panels, 6 px for controls and 3 px for badges. Panels have a border and no shadow.
 
@@ -24,15 +25,16 @@ little narrower (`.narrow`), so one typeface does every job.
 
 ## Subject colours
 
-Twelve dyes in `src/lib/dyes.ts`. A class's subjects take them in order, so its colours match on the
-home page, its grid and its printout. Lessons use a 17% wash with ink text, so contrast does not
+Twelve muted dyes in `src/lib/dyes.ts`. A class's subjects take them in order, so its colours match on the
+grid, its phone view and its printout. Lessons use a 15% wash with ink text, so contrast does not
 depend on the colour, and every lesson also names its subject.
 
 ## The week strip
 
-`WeekStrip` shows a class's whole week in one line: a stripe per hour, a length per day, grey for a
-free hour between lessons. It appears on the home page, in plans and on the sign-in page. It lets a
-person judge 18 timetables without opening one.
+`WeekStrip` shows the shape of a class's week in one line: a length per day, a stripe per hour. One
+hour is pale, a lab is deeper, a free hour between lessons is hollow. It carries no subject colours:
+eighteen rows of twelve colours were loud and said nothing. It appears on the home page and in plans,
+with a key below, and lets a person judge 18 timetables without opening one.
 
 ## Rules
 

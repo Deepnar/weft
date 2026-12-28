@@ -1,7 +1,7 @@
 import { Logo } from "@/components/Logo";
 
-/** The brand greens, with a little yellow and blue thread. */
-const THREADS = ["#0C4A3E", "#7FBBA8", "#CFE2DC", "#2E8B6F", "#A9CFC2", "#E3EFEB", "#1C6B58", "#F0C24B", "#CFE2DC", "#5F86B8", "#7FBBA8"];
+/** One green, in pale shades. */
+const THREADS = ["#E3EDE9", "#D3E3DD", "#EAF1EE", "#BDD6CD", "#DCE9E4", "#D3E3DD", "#EAF1EE", "#8DB9AA", "#E3EDE9", "#CADDD6", "#A9CABE"];
 const CLASSES = 18;
 const DAYS = 5;
 const HOURS = 7;

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { latest, total } from "@/lib/quality";
 import type { Overview } from "@/lib/types";
 import { PageHeader } from "@/components/PageHeader";
-import { WeekStrip } from "@/components/WeekStrip";
+import { StripKey, WeekStrip } from "@/components/WeekStrip";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,7 +64,7 @@ function Published({ data }: { data: Overview }) {
   return (
     <section>
       <h2 className="mb-1 text-lg font-semibold">This week</h2>
-      <p className="mb-5 text-ink-soft">One line per class, Monday to {rows[0].week.length > 5 ? "Saturday" : "Friday"}. Each colour is a subject.</p>
+      <p className="mb-5 text-ink-soft">One line per class, Monday to {rows[0].week.length > 5 ? "Saturday" : "Friday"}.</p>
       <ul className="grid gap-x-12 gap-y-1 xl:grid-cols-2">
         {rows.map((p) => (
           <li key={p.instance_id}>
@@ -75,6 +75,7 @@ function Published({ data }: { data: Overview }) {
           </li>
         ))}
       </ul>
+      <div className="mt-5"><StripKey /></div>
     </section>
   );
 }

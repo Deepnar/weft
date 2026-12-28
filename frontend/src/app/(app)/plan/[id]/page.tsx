@@ -12,7 +12,7 @@ import { latest, measure, total } from "@/lib/quality";
 import type { BatchDetail, BatchOption } from "@/lib/types";
 import { Confirm } from "@/components/Confirm";
 import { PageHeader } from "@/components/PageHeader";
-import { WeekStrip } from "@/components/WeekStrip";
+import { StripKey, WeekStrip } from "@/components/WeekStrip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/ui/error-banner";
@@ -56,6 +56,7 @@ export default function PlanResultPage() {
 
 function Progress({ batch, title }: { batch: BatchDetail; title: string }) {
   const percent = Math.round(batch.progress * 100);
+  const rows = Math.min(18, Math.max(1, batch.division_count));
   return (
     <>
       <PageHeader title={title}>You can leave this page. The plan carries on and waits for you here.</PageHeader>
@@ -64,8 +65,16 @@ function Progress({ batch, title }: { batch: BatchDetail; title: string }) {
           <span>{percent === 0 ? "Getting ready" : "Fitting lessons together"}</span>
           <span>{percent}%</span>
         </p>
-        <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Planning" className="h-3 overflow-hidden rounded-sm bg-muted">
-          <div className="h-full origin-left bg-primary transition-transform duration-700" style={{ transform: `scaleX(${batch.progress})` }} />
+        <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Planning" className="space-y-1.5">
+          {/* One band per class, filled from the top like cloth on a loom. */}
+          {Array.from({ length: rows }, (_, row) => (
+            <div key={row} className="h-3 overflow-hidden rounded-[3px] bg-ink/[0.05]">
+              <div
+                className="h-full origin-left bg-strip-long transition-transform duration-200 motion-reduce:transition-none"
+                style={{ transform: `scaleX(${Math.min(1, Math.max(0, batch.progress * rows - row))})` }}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </>
@@ -113,7 +122,7 @@ function Result({ batch, title }: { batch: BatchDetail; title: string }) {
           </>
         }
       >
-        Each line below is one class's week. Every subject has its own colour, and a grey gap is a free hour.
+        Each line below is one class's week. Open one to see its lessons.
       </PageHeader>
       {publish.error && <div className="mb-6"><ErrorBanner message={publish.error.message} /></div>}
 
@@ -181,6 +190,7 @@ function ClassWeeks({ option }: { option: BatchOption }) {
           );
         })}
       </ul>
+      <div className="mt-5"><StripKey /></div>
     </div>
   );
 }
