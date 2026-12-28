@@ -1,78 +1,103 @@
-# Weft
+<div align="center">
 
-**Plans the timetables of a whole college at once, with no clashes.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/name-dark.svg">
+  <img src="assets/name-light.svg" width="420" alt="Weft">
+</picture>
 
-Pick the classes, press one button, and get complete options to choose from: no teacher, room or
-class in two places, labs in lab rooms, lunch kept free. Publish one and every teacher and student
-sees their own week.
+### Every class. One plan. No clashes.
 
-![Two options for 18 classes, one line per class](documentation/images/plan.png)
+**Weft plans the timetables of a whole college at once, then shows you which plan is best.**
+
+[![CI](https://github.com/Deepnar/timetable-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/Deepnar/timetable-generator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0C4A3E)](LICENSE)
+
+</div>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/plan.png">
+  <img src="assets/plan.webp" width="100%" alt="Choosing 18 classes, planning them together, comparing two options and publishing one. Each class is one line, a stripe per hour.">
+</picture>
+
+Teachers, rooms and labs are shared, so one class's timetable decides what the next can have. By hand
+that takes weeks. Weft plans all of them together: 18 classes, two complete options, about 12 seconds.
+
+## What you get
+
+- **Whole plans to choose from.** Up to three, with one line per class, so you can judge a college's
+  week at a glance.
+- **Good weeks, not only legal ones.** Few free hours, even days, lunch kept, early finishes. You see
+  each number.
+- **Honest answers.** A lesson that does not fit is listed with the reason. Nothing is dropped quietly.
+- **Safe changes.** Move a lesson, bring in cover or swap two teachers: a clash is refused, in plain
+  words.
+- **A week for everyone.** Teachers and students see their own, on a phone too. PDF, CSV and calendar
+  files come with it.
+
+<table>
+  <tr><th width="72%">A class</th><th>A teacher's phone</th></tr>
+  <tr>
+    <td><img src="assets/timetable.png" alt="The week of one class: subjects in colour, lab batches side by side, tutorials with a dashed outline, the lunch break across all days"></td>
+    <td><img src="assets/phone.png" alt="A teacher's Monday on a phone"></td>
+  </tr>
+</table>
 
 ## Try it
 
-You need Docker.
+With [Docker](https://docs.docker.com/get-docker/) on Windows, Mac or Linux:
 
 ```bash
-docker compose up --build
+curl -fsSLO https://raw.githubusercontent.com/Deepnar/timetable-generator/main/docker-compose.yml
+docker compose up
 ```
 
-Open <http://localhost:3000> and choose Administrator, Teacher or Student. The first start creates
-Fernhill, an invented college with 18 classes, and plans it, which takes about half a minute.
+Open <http://localhost:3000> and enter as Administrator, Teacher or Student. The first start invents
+Fernhill, a college with 18 classes and 33 teachers, and plans it, which takes about half a minute.
+In Windows PowerShell, type `curl.exe`.
 
-If a port is taken, choose others: `WEB_PORT=3100 API_PORT=8100 docker compose up --build`.
-For an empty installation, set `DEMO=false`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+<details>
+<summary>Start with an empty college, or use other ports</summary>
 
-## What it does
-
-- **Plans many classes together** around shared teachers, rooms and labs, with up to three options.
-- **Shows whether a plan is good**, not only valid: free hours, even days, lunch, latest finish.
-- **Explains what did not fit**, lesson by lesson, with the reason.
-- **Checks every change.** Moving a lesson is only possible where it causes no clash. Teacher cover,
-  room changes and swaps can be added to a published timetable.
-- **Handles real college rules**: lab batches in parallel, tutorials, breaks and hours per class,
-  teachers who are away, closed rooms, exams.
-- **Exports** to PDF (A4, a page per class), CSV and calendar files.
-
-| A class | A teacher's phone |
-|---|---|
-| ![A class's week](documentation/images/timetable.png) | <img src="documentation/images/phone.png" alt="A teacher's Monday on a phone" width="260"> |
-
-## How it works
-
-```
-Next.js web app  →  FastAPI  →  planner  →  PostgreSQL
-                                   │
-                       construct, then improve
+```bash
+DEMO=false ADMIN_EMAIL=you@college.edu ADMIN_PASSWORD='a long password' docker compose up
 ```
 
-1. **Construct.** Lessons that are hardest to place go first. Each one is checked against the hard
-   rules before it is accepted.
-2. **Improve.** Moves and swaps close free hours, even out the days and bring back lessons that did
-   not fit. A change is kept only if the timetable gets better.
-3. **Plan around each other.** Classes in one run see each other's bookings and those of every
-   published timetable. Publishing checks again and refuses a double booking.
+Other ports need a copy of this repository: `WEB_PORT=3100 API_PORT=8100 docker compose up --build`
+</details>
 
-Single classes and exams can also be solved with Google OR-Tools (CP-SAT). Rules are rows in the
-database, so a college turns them on or off without code.
+## How it plans
 
-The [architecture document](documentation/timetable-generator-architecture.md) covers the schema,
-API and engine. The [decision log](documentation/design-decisions.md) says why things are as they
-are, and the [design system](documentation/design-system.md) describes the look.
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 30, "rankSpacing": 32}}}%%
+flowchart TB
+    A["Who teaches what, to which class, for how many hours"] --> B["Construct: the hardest lessons first, each checked against every hard rule"]
+    B --> C["Improve: move and swap to close gaps, even out days, bring back what did not fit"]
+    C --> D(["Next class, which sees every booking so far"])
+    D --> B
+    D --> E["Two or three whole plans, measured side by side"]
+    E --> F["You publish one. Everything is checked for double bookings once more"]
+```
 
-## Results
+Rules are rows in the database, so a college turns them on and off without code. A single class or an
+exam can also be solved with [Google OR-Tools](https://developers.google.com/optimization).
+
+It handles what real colleges do: lab batches in parallel with different subjects, tutorials, breaks
+and hours that differ by class, home rooms, teachers who are away, closed rooms, exams.
+
+## Does it work?
 
 | Check | Result |
 |---|---|
-| Backend tests | 307 of 307 pass |
-| Demo college, 18 classes, 2 options | every lesson placed, 0 double bookings, about 18 s |
-| Real grids of a college, 21 classes, names replaced | every lesson placed, 0 double bookings, about 16 s |
-| Accessibility (axe, WCAG 2.1 AA) | no violations on 18 pages |
+| Demo college: 18 classes, 2 plans | every lesson placed, no double bookings, about 12 s |
+| A real college's grids: 21 classes, names replaced | every lesson placed, no double bookings |
+| Backend tests | 309 pass |
+| Accessibility: axe, WCAG 2.1 AA | no violations on 18 pages |
 
-Times are from a desktop computer. Continuous integration runs the backend tests and the frontend
-build on every push.
+<sub>The time is from a desktop computer. <a href="scripts/golden_test.py">The second check</a> fails if the planner ever gets worse.</sub>
 
-## Development
+## Work on it
 
+**Built with** FastAPI, SQLAlchemy, PostgreSQL and OR-Tools; Next.js, React, TypeScript and Tailwind.
 You need [uv](https://docs.astral.sh/uv/), Node 22 and Docker.
 
 ```bash
@@ -80,21 +105,18 @@ cp .env.example .env                                   # then set SECRET_KEY
 docker compose -f docker/docker-compose.yml up -d      # PostgreSQL and Redis
 uv sync && uv run alembic upgrade head
 uv run python -m scripts.seed_demo                     # the demo college
-uv run uvicorn app.main:app --reload                   # API on :8000, docs at /docs
-cd frontend && npm install && npm run dev              # web app on :3000
+uv run uvicorn app.main:app --reload                   # API, described at :8000/docs
+cd frontend && npm install && npm run dev              # web app at :3000
 ```
 
-```bash
-uv run python -m app.tests --jobs 8                    # backend tests, no database needed
-cd frontend && npm run typecheck
-```
+`uv run python -m app.tests --jobs 8` runs the tests in about 20 seconds, without a database.
 
-## Limits
-
-- One installation serves one college.
-- Parts of the class setup, such as solver time limits, can only be changed through the API.
-- CSV import has an API endpoint but no screen.
-
-## License
+[How it is built](documentation/timetable-generator-architecture.md) ·
+[Why it is built that way](documentation/design-decisions.md) ·
+[The design](documentation/design-system.md) ·
+[Host it](documentation/hosting.md) ·
+[What is next](documentation/roadmap.md) ·
+[Contribute](CONTRIBUTING.md) ·
+[Security](SECURITY.md)
 
 [MIT](LICENSE)

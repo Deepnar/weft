@@ -4,12 +4,15 @@
 This document is the architectural blueprint for the Timetable Generator backend. The service is a **standalone product** — it is not a module of a larger ERP. The runtime stack is **FastAPI + SQLAlchemy 2.0 + PostgreSQL 15** (via Docker). The Alembic migration history is a single linear chain:
 
 ```
-aeaadc4f2374 → e47081302c4e → 0d633dc08f98 → 0f8db8a263c5
-            → e5f8a91c0d4e → b7d9f2a1c3e4 → c8e1a4b6d2f7
-            → d3f5a7c9e1b2 → e9f4a2b6d8c0 → b4f1c9d3e7a2
+aeaadc4f2374 → e47081302c4e → 0d633dc08f98 → 0f8db8a263c5 → e5f8a91c0d4e →
+b7d9f2a1c3e4 → c8e1a4b6d2f7 → d3f5a7c9e1b2 → e9f4a2b6d8c0 → b4f1c9d3e7a2 →
+c2e8a4d6f0b1 → d7a3c5e9f1b2 → f5a1b3c8e6d2 → 1d8688977519 → 48c4fc85dd73 →
+d319882e1438 → 9fe4f7187298 → 92a486f10bf9 → b3a1c7e2d9f4 → c4d2e8f1a5b7 →
+e6a1b7c3d9f2 → f7b2c8d4e1a3 → a1b3c5d7e9f1 → b6c2d4e8f0a2 → c9d4e8f2a6b0 →
+d4e8f2a6c0b1 → b8f3d1a6e4c2 → c7e2a9d4f1b3 → d1e5b7f3a920
 ```
 
-Where this document disagrees with the code, **the code is the source of truth** (per `CLAUDE.md`).
+Where this document disagrees with the code, **the code is the source of truth** (per `AGENTS.md`).
 
 ---
 
@@ -204,7 +207,7 @@ CREATE TABLE student_groups (
 -- instead of scattering across the pool (245/245 pairs were split before).
 -- NOTE: the doc previously listed `department_id INT NOT NULL` and
 -- `parent_group_id INT` (hierarchical grouping); the actual model has neither.
--- Hierarchical grouping is tracked in plan.md as a future lever.
+-- Hierarchical grouping is listed in roadmap.md as a future lever.
 
 -- SUBJECT ↔ FACULTY ↔ GROUP MAPPING (Phase 1 — implemented)
 -- The single source of truth for "who teaches what to which division";
@@ -712,9 +715,9 @@ timetable-api/
 │   ├── create_admin.py              # first administrator, or a password reset
 │   ├── anonymise_import.py          # invented names for the tracked import data
 │   ├── seed_demo.py                 # small invented college with a published timetable (DD-050)
-│   ├── battle_test.py               # runs greedy/OR-Tools generations at scale
-│   ├── api_drive.py                 # drives the live HTTP API (generate/select/publish/export)
-│   └── async_drive.py               # exercises the real Celery worker + Redis async path
+│   ├── golden_test.py               # plans real grids, fails on regression
+│   ├── synthetic_problem.py         # problems with a known answer, used by the tests
+│   └── generate_tcet_import.py, import_tcet.py, cell_parser.py, build_synthetic_branches.py
 ├── tests/
 │   ├── conftest.py                  # FastAPI TestClient over in-memory SQLite
 │   ├── test_runner.py               # @suite / @test decorators, seed_minimal()
@@ -757,9 +760,8 @@ The `engine/` tree intentionally does **not** have a `conflict_detector.py` or
 > archives any other PUBLISHED instance that shares one of its student groups —
 > **across generations**, not just the same generation. Without this, a class's own
 > earlier published timetable reserves its slots (cross-timetable safety) and a
-> regeneration is pushed into the evening. `scripts/generate_college.py` also retires
-> the class's old published timetable *before* solving it, so a clean run is never
-> self-blocked.
+> regeneration is pushed into the evening. Planning a class again ignores its own
+> published timetable for the same reason.
 
 ### 4.2 Core Endpoints
 
@@ -1087,7 +1089,7 @@ GET    /export/instances/{id}/ical    Weekly-recurring .ics calendar (RFC 5545)
 ```
 GET    /history                        List archived snapshots (filter: academic_year; paginated)
 GET    /history/{id}                   View one archived snapshot (returns snapshot_json)
-                                        # NOTE: no POST /history/restore/{id} yet — tracked in plan.md.
+                                        # NOTE: no POST /history/restore/{id} yet — listed in roadmap.md.
 
 POST   /reset                          Trigger reset
                                         # Needs confirm = "RESET <academic_year>" (else 400). An audit
@@ -1306,6 +1308,9 @@ Greedy construction never looks back, so the last sessions land wherever is left
 - **Batch (`app/engine/batch.py`)** stores the plan: one generation run per profile, and instance *k* of every run belongs to option *k*. Only instances of the same option are planned around each other.
 
 Publishing (`app/services/publishing.py`) takes a set of instances: it archives the same classes' previous timetable of the same type, then refuses the whole set with 409 if a teacher, room or class would be booked twice.
+
+Every solver and checker of a run shares one `RunReads` (`app/engine/run_reads.py`), so subjects,
+rooms, availability and assignments are read from the database once per run.
 
 ### 5.3 Multiple Instances Strategy
 
@@ -1718,75 +1723,14 @@ value:
 
 ---
 
-## 9. Implementation Status & Roadmap
+## 9. Status
 
-This section reflects the **actual** state of the codebase rather than the original week-by-week plan (which dates from before OR-Tools, the constraint registry, and the audit middleware landed). For the underlying plan see `documentation/plan.md`.
+Sections 1 to 8 describe what exists. Parts marked *not implemented* there have no code. What is
+missing or planned is in [`roadmap.md`](roadmap.md), and why things are as they are is in
+[`design-decisions.md`](design-decisions.md).
 
-### ✅ Shipped (matches the doc above)
-
-- **Schema (26 tables)** — Alembic chain `aeaadc4f2374 → … → c9d4e8f2a6b0`; latest migration is `d1e5b7f3a920` (account names may repeat).
-- **CRUD** — `/auth`, `/profiles`, `/subjects`, `/faculty`, `/groups`, `/rooms`, `/blackouts`, `/availability`, `/assignments`, `/settings`, `/constraints`.
-- **Generation** — `POST /generate` with greedy (default) and OR-Tools CP-SAT, running synchronously by default or through a Celery worker when `ASYNC_GENERATION=true` (§7.1). `Scheduler` is split into `create_generation()` (PENDING row + run_id) and `solve_generation()` (worker entry point); failures flip the run to `FAILED` with `error_log`.
-- **Profile combination resolution** — `POST /generate` accepts `combination_id`; `ProfileResolver` (`app/engine/profile_resolver.py`) merges member resources / parameters / hard+soft constraints into one effective profile before solving (§6.2). `GET /profiles/combinations` lists combinations with member names/weights and a `resolution_status` preview, and `POST /profiles/combinations/{id}/resolve` returns the merged `ResolvedProfile` for manual preview (§4.2).
-- **Two-stream subjects (Phase 5, DD-046)** — `subject_assignments.tutorial_hours` splits a subject's weekly load into lecture-type sessions + TUTORIAL sessions (exempt from SAME_SUBJECT_SAME_DAY); the importer reads the split from the grid's TUTORIAL cells. IT-SE-C unplaced 4 → 0.
-- **Fidelity + golden tests (Phase 5, A8/D4/D3)** — `app/engine/fidelity.py` scores a generated timetable against the published grids (hours deltas, break/Saturday violations, room stability, teacher counts, utilisation, batch coverage, grid-side gaps); `scripts/synthetic_problem.py` plants valid timetables and derives the solver inputs (any unplaced session is provably a solver bug; the D3 second-fixture shape — no home rooms, 2-slot labs — solves with zero engine changes); `scripts/golden_test.py` regenerates every division and fails on regression (COMP+IT: 21/21 zero unplaced, 0 solver-attributable hour misses).
-- **Constraint engine** — `HARD_CONSTRAINT_REGISTRY` + `SOFT_CONSTRAINT_REGISTRY`; rules are **tiered** (INVARIANT / INSTITUTIONAL / OPTIONAL / PREFERENCE, Phase 3b A10): invariant physics (double-booking, room requirements, availability, blackouts, cross-timetable safety, break slots, lab-rotation integrity) is always-on, while institutional policy (`SAME_SUBJECT_SAME_DAY`, `MAX_ONE_LAB_PER_DAY`, `CROSS_DEPT_DAILY_CAP`, room capacity, faculty load caps) fires only from a profile/college-default row — the migration + importer seed the defaults that preserve pre-Phase-3b behaviour, and a registrar tunes them through the API. Optional rule-pack rules (`SUBJECT_TIME_PREFERENCE`, `MAX_CONSECUTIVE_SAME_TEACHER`, `MAX_DAILY_SUBJECTS`, `TEACHER_YEAR_RESTRICTION`, `LAB_BATCH_ROTATION`, `HOLIDAY_CALENDAR`, `EXAM_DATE_SEPARATION`, `CONTIGUOUS_LAB_SLOTS`) stay per-profile opt-in. All six soft types (`TEACHER_PREFERS_MORNING`, `AVOID_CONSECUTIVE_SAME_SUBJECT`, `MINIMIZE_STUDENT_FREE_SLOTS`, `MINIMIZE_TEACHER_FREE_SLOTS`, `DISTRIBUTE_SUBJECTS_EVENLY`, `BALANCE_TEACHER_LOAD`) ship scorers + CP-SAT objective builders, and the greedy solver pursues them during placement via a preference-aware scan. A startup assertion (`assert_registry_enum_parity`) pins the registry to the `ConstraintType` enum, and `GET /constraints/types` returns tier + config JSON-schema per type. Phase 4 (A6/A4): `is_valid` is fail-fast, the greedy order is most-constrained-first, quality (best-scoring distinct attempt) is the default when soft rules exist, and the faculty caps include published load.
-- **Lab windows (Phase 2 A1 + DD-044)** — a window is `(group, period_number)`; members share `window_key`. The cell parser reads lab faculty positionally (between the batch pattern and the room) so a pair's second initial is never dropped, and window members that share (subject, faculty) — one teacher for a batch pair — merge into a single session covering the pair, so the window co-locates. The batch<->subject rotation is constructed as a Latin square, never searched.
-- **Exam scheduling** — `session_type: EXAM` profile mode turns each assignment into one `SessionType.EXAM` session; `EXAM_DATE_SEPARATION` spaces a group's exams by `min_days` (relational CP-SAT rule in OR-Tools); the published-conflict loader exempts the examing groups' own class slots so one branch can exam while others teach (§5.4).
-- **Multi-slot lab sessions** — `CONTIGUOUS_LAB_SLOTS` registry rule: `_build_sessions` expands governed lab subjects into contiguous blocks, the checker double-booking/load/reservation checks are block-aware via `SlotCandidate.block_length`, and OR-Tools models blocks per start slot with per-sub-slot exclusivity (§5.2).
-- **Soft scoring** — `TEACHER_PREFERS_MORNING`, `MINIMIZE_STUDENT_FREE_SLOTS`, `MINIMIZE_TEACHER_FREE_SLOTS` registered as post-hoc scorers **and** as CP-SAT objective builders (`soft_objective.py`); `AVOID_CONSECUTIVE_SAME_SUBJECT`, `DISTRIBUTE_SUBJECTS_EVENLY`, `BALANCE_TEACHER_LOAD` catalogued only.
-- **Diversity filter + objective-based variation** — seeded re-rolls (`_DIVERSITY_ATTEMPTS=6`, `_DIVERSITY_MIN_DISTANCE=1`), with a per-run `variation` strategy (`random` / `best` / `minimize-teacher-gaps` / `minimize-student-gaps`, §5.3).
-- **Instance lifecycle** — `DRAFT → SELECTED → PUBLISHED → ARCHIVED`; publishing auto-archives the previous `PUBLISHED` sibling of the same generation.
-- **Manual override** — `PATCH /instances/{instance_id}/slots/{slot_id}` sets `is_manual_override=true`, writes `override_reason`, and re-validates the new position with the full constraint checker (409 on conflict).
-- **Cross-timetable safety** — `Scheduler._load_published_conflicts()` + `ConstraintChecker._check_published_conflicts()` (per-resource split sets).
-- **Exports** — PDF, CSV, iCal (RFC 5545) via `/generate/export/{pdf|csv|ical}?...` with shared filter layer (`group_id`, `faculty_id`, `year`, `department`).
-- **History** — `POST /history` snapshots, `GET /history`, `GET /history/{id}`; no restore endpoint.
-- **Audit** — global HTTP middleware writes `audit_logs` for every `POST | PUT | PATCH | DELETE`; `GET /audit/` for admins.
-- **Settings** — `college_settings` singleton auto-created on startup; `GET/PUT /settings/`.
-- **Health** — `GET /health` with Postgres reachability check.
-- **CSV import** — `/import/{rooms|faculty|groups|subjects}` and `/import/assignments` (dry-run + commit). All-or-nothing: any invalid row rejects the whole file (422, `inserted=0`).
-- **Reset** — `POST /reset/` (FULL_YEAR archives published + clears profiles; PROFILE_SPECIFIC clears only; SEMESTER no-op) plus `GET /reset/log`; `timetable_reset_log` row written for every reset.
-- **Pagination utility** — `app/utils/pagination.py` exposes `Pagination`, `pagination`, `paginate`; every top-level list endpoint (`rooms`, `faculty`, `groups`, `subjects`, `assignments`, `audit`, `profiles`, `constraints/hard`, `constraints/soft`, `history`, `blackouts`, `faculty_availability`, `generate`) paginates with `?skip=`/`?limit=` and an `X-Total-Count` header (§4.2).
-- **Redis integration** — optional client (`app/services/redis_client.py`) with graceful degradation: generation-conflict locking (`409` on a busy run), response caching for rooms/subjects/profiles/settings (busted on write), and IP rate limiting on `/auth/login` + `/auth/register` (`429`). Gated by `REDIS_ENABLED` (§7.9).
-- **Two-channel notifications (DD-027)** — publish and mid-year changes notify in-app + email. A new `app_notifications` table holds one row per recipient Admin (resolved by email from the schema links: admin/hod accounts, the instance's faculty, linked group `incharge_email`/`student_email`, and affected teachers for a change); `notification_service.dispatch_publish` / `dispatch_change` run after the publish/override commits, best-effort. Email reuses the publish mailer (§7.7) and adds a compact change email; a mail outage never fails the request. The topbar bell polls unread count and `/notifications` lists/marks rows (§4.1).
-- **Email notifications on publish** — opt-in SMTP mailer (`app/services/mail_service.py`): on `POST /instances/{id}/publish`, faculty get their personal PDF, HOD/admins (`config_json["notification_emails"]`) the full-instance summary, and class incharges (`student_groups.incharge_email`, migration `f5a1b3c8e6d2`) their group's PDF. Delivery is a non-blocking daemon thread; unconfigured SMTP (`EMAIL_ENABLED=false` or empty `SMTP_HOST`/`SMTP_FROM`) is a strict no-op and mail failures never fail the publish (§7.7, §8.9).
-- **API versioning + JSON error envelope** — the whole API is mounted at `/api/v1/` via one aggregator router (unversioned paths stay live); global handlers guarantee the `{"detail": ...}` envelope with `request_id` on 422/500 (§7.10).
-- **Frontend** — `frontend/` is Weft, a Next.js 16 App Router + TypeScript + Tailwind app (DD-017, DD-051). It covers planning many classes together, viewing, editing, comparing, publishing, printing and exporting timetables, college data, class setups, rules, settings, accounts, and a week view for teachers and students. The browser calls `/api/v1/*` directly at `NEXT_PUBLIC_API_URL` (DD-019). Compare is worked out in the browser from the two `/view` responses. A lesson can only be moved after a `POST …/slots/{id}/revalidate` dry run finds no clash. The look is described in `design-system.md`.
-- **Full-stack Dockerization** — top-level `docker-compose.yml` runs App + Frontend + PostgreSQL + Redis in one command (DD-018); backend `Dockerfile` uses the official uv image and runs `alembic upgrade head` before uvicorn. `docker/docker-compose.yml` stays the backend-only dev infra.
-- **Demo college** — `scripts/seed_demo.py` fills an empty database with Fernhill College: 3 departments, 18 classes, 33 teachers, shared labs, sign-ins for every role, and two planned options with the first one published (DD-050). It replaced a 12-department scale fixture whose classes each had their own teachers, which hid the clashes real colleges have.
-- **Backend saleability hardening** — the follow-up pass closed the remaining loose ends: all six soft constraint types ship scorers + CP-SAT builders and greedy pursues them during placement; OR-Tools models `MAX_CONSECUTIVE_SAME_TEACHER`, `MAX_DAILY_SUBJECTS`, and `EXAM_DATE_SEPARATION` relationally; `scope_type=EXAM` implies exam mode; `solver_timeout_seconds` / `diversity_threshold` profile params are read; `ALLOW_FREE_LAST_SLOT` and `MAX_DAILY_SUBJECTS` are new data-driven rules; `placement_warning` and honest `hard_violations` surface on runs/instances; and RBAC (roles + `require_roles` + `/auth/me` + `/auth/users`) landed.
-- **Full-features-at-scale verification** — `scripts/full_stack_test.py` re-verifies every capability at whole-department scale (soft pursuit, new rules, OR-Tools relational + greedy fallback, honesty fields, RBAC, conflict audit, real Celery async path). Surfaced and fixed two more real bugs: OR-Tools returned **0 slots** on a big relational-rule profile when CP-SAT exceeded its budget before a first solution (now falls back to greedy — a whole-dept run returns 288/288 instead of empty), and a duplicate admin name returned **500** (now **409**).
-
-### 🟡 Partial — *working, but with documented gaps*
-
-- **Profile scope** — `ScopeType` values: DEPARTMENT/YEAR/DIVISION share the class-timetable engine; **`EXAM` scope now implies exam mode** (`session_type` param no longer required, §5.4); **EVENT/CUSTOM are escape hatches** that run the same engine with custom data (e.g. an event profile whose "subjects" are the sessions to place in "rooms") rather than dedicated solver branches.
-- **Manual override** — re-validated by the constraint checker, but there is still no `DELETE /instances/{id}/slots/{slot_id}` and no `GET /instances/{id}/conflicts`.
-- **Export JSON** — there is no `/generate/export/json` route; consumers fetch slots via `GET /instances/{id}/slots` instead.
-- **Soft scoring in CP-SAT** — soft preferences are folded into the OR-Tools objective (`soft_objective.py`) and the greedy solver now also pursues them during placement (preference-aware scan); all six catalogued soft types have both a post-hoc scorer and a CP-SAT builder.
-- **`SEMESTER` reset** — accepted by the schema (`ResetType` enum) but no branch handles it; falls through with the `reset_log` still written.
-
-### 🔴 Not implemented (planned, but no code)
-
-- **Async / Celery generation** — opt-in via `ASYNC_GENERATION=true`; `POST /generate` returns 202 PENDING and a worker runs `solve_generation()`, flipping the run to COMPLETED/FAILED with `error_log` (§7.1). *Remaining:* WebSocket progress push, Celery result inspection via the API.
-- **Profile shift** — front-end is on its own.
-- **RBAC read-scoping** — roles exist (DD-021: admin/hod/teacher/student, JWT role claim, `require_roles`, `/auth/me`, admin-only `/auth/users`), but teacher/student reads are not yet filtered to their own schedule/group. (HOD *mail* recipients are still configured via `config_json["notification_emails"]`, §7.7 — re-pointing the mailer at HOD-role accounts is a DD-001 follow-up.)
-- **History restore** — read-only.
-- **Genetic solver** — `AlgorithmType` has only `GREEDY` and `OR_TOOLS`.
-- **Frontend depth** — shipped: Auth + Dashboard + Resource CRUD (with drill-down navigation), Generation trigger, Instances list, the TimetableGrid viewer with exports, **compare mode**, the **slot override editor**, the **assignment grid**, the **profile/constraint builder**, the **mid-year change mode** on published timetables, the **role portals** (`/my-schedule` teacher + `/my-timetable` student — Today card + weekly grid + own exports, with role-based login redirect), and the **notification bell + /notifications page** (§4.1). Remaining (plan.md Phase 4): the date-resolution day layer (DD-022 #2/#3).
-
-### Recommended Order for Remaining Work
-
-1. **WebSocket progress push for generation** — the async worker (§7.1) already exposes PENDING/RUNNING/COMPLETED; push state changes instead of polling.
-2. **Wire `profile_parameters` to the engine** — most of §8 is in the table but not in the solver.
-3. ~~**Fold soft scoring into the CP-SAT objective**~~ — ✅ done (`soft_objective.py`; `TEACHER_PREFERS_MORNING`, `MINIMIZE_STUDENT_FREE_SLOTS`, `MINIMIZE_TEACHER_FREE_SLOTS`).
-4. ~~**Object-based instance variation**~~ — ✅ done (`variation` field on `POST /generate`; `random` / `best` / `minimize-teacher-gaps` / `minimize-student-gaps`, §5.3).
-5. ~~**Frontend (first slice)**~~ — ✅ done (Auth + Dashboard + Resource CRUD, §4.1). Remaining UI: the date-resolution day layer (plan.md Phase 4).
-6. ~~**Notification service**~~ — ✅ done (email on publish, §7.7; WebSocket / SSE push remains open).
-7. ~~**RBAC**~~ — ✅ roles exist (DD-021); the remaining teacher/student read-scoping is listed under 🟡 Partial.
-8. **Genetic solver** — only if CP-SAT still leaves real departments unsolved.
-
-
-
----
-
-*End of Timetable Generator Architecture Blueprint*
+**Deployment (DD-052).** `docker-compose.yml` runs everything on one computer. `vercel.json` lets the
+API run as a Vercel function: 300 seconds per request, no Celery, no Redis, so planning runs inside
+the request and the sign-in limit is counted per process. Migrations are run by hand there. Steps are
+in [`hosting.md`](hosting.md). `.github/workflows/images.yml` publishes both container images after
+the tests pass on `main`.

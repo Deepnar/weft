@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for people and coding agents working in this repository.
 
 ## What this is
 
@@ -39,15 +39,15 @@ restart `npm run dev -- -p 3001`, and hard-refresh the browser.
 
 ## Tests
 
-There are two independent test entry points; they are **not** pytest and pytest is not installed.
+**`uv run python -m app.tests --jobs 8`** is the test suite (not pytest; omit `--jobs` for one
+process). `app/tests/conftest.py` stands up a FastAPI `TestClient` on an **in-memory SQLite**
+database by replacing the session factory in `app.database`, so no Postgres is needed.
+`test_runner.py` is a small runner (`@suite`/`@test`, `seed_minimal()`).
 
-- **`uv run python -m app.tests --jobs 8`** — the real integration suite (omit `--jobs` to run in
-  one process). `app/tests/conftest.py` stands up a
-  FastAPI `TestClient` against an **in-memory SQLite** DB (no Postgres needed) by replacing the
-  session factory in `app.database`. `app/tests/test_runner.py` is a hand-rolled runner
-  (`@suite`/`@test` decorators, `seed_minimal()` helper). Run this to validate changes.
-- **`python run_tests.py`** — a smoke script that hits a **live** server on `:8000`. Requires the
-  server + Postgres running and an admin registered via `POST /auth/register` first.
+**`uv run python -m scripts.golden_test --codes COMP,IT`** plans 21 real grids and fails when
+anything is left unplaced or gets worse. Run it after planner changes, against a scratch database
+filled by `uv run python -m scripts.import_tcet --fill-gaps --codes COMP,IT`. Its `--wipe` option
+empties the database it is pointed at.
 
 A new test module must be imported in `app/tests/__main__.py` or it will not run.
 
@@ -108,78 +108,37 @@ middleware found; `get_db` takes over the session it opened.
 - There are **26 tables**.
 - No linter/formatter is enforced; PEP 8, 4-space indent. Commits follow the standing rules below.
 
-## Git & commits (standing rules)
+## Traps
 
-This repo is destined to become public, so the git log is part of the artifact — commit accordingly.
+- `npm run build` breaks a running `next dev`. Use `npm run typecheck`, or stop the server first.
+- A new `Settings` field also goes into `.env.example`.
+- NULLs are distinct in Postgres: a unique index on nullable columns needs `COALESCE(col, 0)`.
+- `alembic/env.py` uses `hide_password=False`; the masked address broke migrations.
+- Tutorials are a second stream (`subject_assignments.tutorial_hours`) and are exempt from
+  `SAME_SUBJECT_SAME_DAY` (DD-046). A lab window is `(group, period_number)`; batch pairs with one
+  teacher merge into one session (DD-044).
+- College policy fires only from `hard_constraints` rows (DD-042). Nothing about one college belongs
+  in `app/engine/`; it goes in the facts document, `CollegeSettings.config_json` (DD-043).
+- Do not use real people's names in data, tests or documents (DD-050).
 
-1. **Impersonal, factual messages.** Describe what changed and why, in the repository's voice.
-   Never narrate the session — no "the user said…", "as requested…", "we decided…", "per our
-   discussion". Subject ≤ ~70 chars; body explains the *why*.
-2. **Many small, focused commits.** Split by concern, not by session — one logical change per
-   commit (migration / worker / docs / tests as separate commits). Never one massive end-of-session
-   commit. If a message needs bullets to list unrelated changes, it should have been several commits.
-3. **Stage in logical chunks** (`git add <specific paths>` per commit), not `git add -A` once.
+## Commits
 
-## Session workflow
+The log is public and part of the work.
 
-Roadmap work runs in priority order (`documentation/progress.md` → "Newly Identified" and
-"Planned / Pending", plus the priorities in `documentation/HANDOFF.md`).
+1. **Factual messages**: what changed and why, in the repository's voice, never the story of a
+   session. `area: concise description`, a short body, and `Validated:` with the checks that were run.
+2. **Small commits**, one logical change each. Stage specific paths, not everything.
 
-1. **Work until a handoff point.** Pick up the highest-priority open item and carry it to a
-   natural completion. When the remaining work is substantial enough to be its own session
-   (a fresh feature, a design decision, a deep engine change), stop — don't half-start a big
-   item right at the end of a session.
-2. **Commit, then push.** One logical commit per concern (migration / engine / tests / docs),
-   per the standing rules above. Push at the end of the session.
-3. **Write the handoff.** Overwrite `documentation/HANDOFF.md` so the next session starts with
-   full context: what changed, what to read, and the next task. The git history preserves the
-   previous handoff. The handoff MUST list the open design decisions from
-   `documentation/design-decisions.md` (see "Design decisions" below) so they are addressed,
-   not lost.
-4. **Keep docs in sync.** Update `documentation/timetable-generator-architecture.md`,
-   `plan.md`, and `progress.md` with every change (mandatory, see below).
+## Documents
 
-## Design decisions (ADR log — mandatory)
+| File | Holds |
+|---|---|
+| `documentation/timetable-generator-architecture.md` | schema (§3), API (§4), engine (§5), parameters (§8) |
+| `documentation/design-decisions.md` | every decision, numbered DD-NNN, with its status |
+| `documentation/design-system.md` | the look of the web app |
+| `documentation/roadmap.md` | what is missing |
+| `documentation/hosting.md` | putting it online |
 
-Product/architecture decisions are recorded in **`documentation/design-decisions.md`** — a
-living ADR-style log, not a commit message. Handoffs get overwritten every session; this file
-does not. Every entry carries a **status** (`Decided / Tested`, `Decided / Wire-verified`,
-`Decided / Live-verification pending`, `OPEN`).
-
-Rules:
-
-1. **Record it in the same commit.** Any design choice — especially one that rejects an
-   alternative — gets a numbered entry (DD-NNN) in `documentation/design-decisions.md` in the
-   same change that implements it. "Considered adding X, decided not to" is a decision too:
-   record it with the follow-up OPEN item.
-2. **Carry OPEN items into the HANDOFF.** When you overwrite `documentation/HANDOFF.md`,
-   copy the OPEN/follow-up decisions verbatim into it so the next session resolves them and
-   marks them done in the log.
-3. **Resolve, don't accumulate.** When a follow-up is settled, move the entry's status to the
-   resolved form and add one line on how it was resolved; keep OPEN items short and few.
-4. **New `Settings` fields go in `.env.example` too.** This was a real miss (Redis and SMTP
-   flags shipped without it); a new config field must appear in `.env.example` in the same
-   commit.
-5. **Testing honesty.** If a feature's tests only use fakes/mocks, mark the entry
-   `Live-verification pending` and say what a real dependency would still need to prove. Do not
-   claim "works" from mock coverage alone.
-
-## Reference docs
-
-`documentation/` holds the deeper design material: `timetable-generator-architecture.md` (schema +
-endpoint + solver blueprint), `plan.md` (phased roadmap), `progress.md` (feature checklist),
-`AGENTS.md` (contributor guide), `design-decisions.md` (ADR log — every product/architecture
-decision, with statuses and OPEN items), and `HANDOFF.md` (end-of-session context for the next
-session).
-`rough_plan.md` is a private, gitignored scratchpad
-kept locally only; it is not part of the repository. Treat the code as ground truth
-where these disagree.
-
-## ⚠️ Keep the architecture doc in sync with the code (mandatory)
-
-When you add or change a feature (a table, endpoint, engine rule, parameter, or flag), update
-`documentation/timetable-generator-architecture.md` **in the same change** — schema in §3, endpoints
-in §4, engine in §5, parameters in §8. The blueprint must not drift from the code. Also update
-`plan.md`/`progress.md` checkboxes. (The architecture doc still carries pre-pivot framing — it says
-"MySQL" and "module for an ERP"; the project is now standalone on PostgreSQL, so correct stale bits
-you touch.)
+A change to a table, address, rule or parameter updates the architecture document **in the same
+change**. A choice that rejects an alternative gets a numbered decision. Say so when something was
+only tested with stand-ins. The code is right where a document disagrees.

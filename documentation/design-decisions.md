@@ -4,9 +4,10 @@ A living log of the product/architecture decisions this project has made, and th
 open. Prior to this file, decisions lived only inside handoffs that are overwritten every
 session — the git history preserved them, but nothing pointed a future session at them.
 
-**Rule:** every session must (a) add new decisions here, (b) mark OPEN decisions resolved
-(and how) when they are, and (c) enumerate the open ones in `documentation/HANDOFF.md` so the
-next session is pointed at them. See `AGENTS.md` → "Design decisions".
+New decisions are added at the end, in the change that makes them, and open ones are listed in
+[`roadmap.md`](roadmap.md). Entries keep the wording of their time: they name scripts and documents
+(`HANDOFF.md`, `plan.md`, `progress.md`, `system-audit-and-plan.md`, battle and drive scripts) that
+were removed in December 2026 and remain in the git history.
 
 **Status meanings**
 - **Decided / Tested** — the decision is locked and the *suite* exercises it (unit /
@@ -1188,3 +1189,34 @@ lesson, export, print, rules, settings, accounts and class setup.
 
 **Not done.** Parameters with no control on the setup page (such as `solver_timeout_seconds`) can only
 be changed through the API. CSV upload has an endpoint and no screen.
+
+### DD-052 — One place to run it, one place to host it, and nothing else in the repository
+
+**Status: Decided. Compose tested; hosting not yet run.**
+
+**Decision.** `docker compose up` starts a finished demo from published images, so trying it needs no
+build. A free public demo runs the API and the web app on Vercel with a Neon database. Render was
+considered and dropped: its free machine has a tenth of a processor, too little for planning, and
+sign-ups are sometimes asked for a card. Hugging Face needs a paid plan for containers.
+
+Planning asks the database for each row once per run (`RunReads`). It used to ask some 19,000 times
+for 18 classes, which nobody notices beside the database and everybody does with a network between.
+The timetables are the same, lesson for lesson. On Vercel the plan is made before the request is
+answered, because work left for afterwards may be frozen; the page looks for the running plan itself.
+
+The visitor address comes from Vercel's own header, and only when running there, because any other
+caller could forge it.
+
+Scripts that drove early versions, superseded plans and the session notes were removed. Open work is
+in `roadmap.md`. DD-050's open point is closed: older commits no longer contain real names or the
+notes from the college website.
+
+### DD-053 — Overviews show the shape of a week, not its subjects
+
+**Status: Decided / Tested.** Replaces the strip colours of DD-051.
+
+**Problem.** Eighteen strips in twelve strong colours were loud, and the colours said nothing: nobody
+can read a subject from a stripe. What matters there is where labs, free hours and early finishes are.
+
+**Decision.** Strips use two greens and a hollow box, with a key. Subject colours appear only inside a
+single timetable, muted and at 15%.
