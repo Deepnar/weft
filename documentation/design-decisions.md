@@ -1168,3 +1168,23 @@ published. `--reset` stops if the database holds any teacher or account from out
 
 **Not done.** Older commits still contain the notes and names. Removing them means rewriting
 history, which is the owner's decision.
+
+### DD-051 — The web app is called Weft and is built around the timetable
+
+**Status: Decided / Tested.**
+
+**Problem.** The screens were a generic admin panel. The main task, planning every class together,
+had no page. Rules, settings and accounts were linked but missing. Compare overlapped when a
+timetable held several classes, and the assignment page hid lab-batch rows.
+
+**Decision.** One product name and look, written down in `design-system.md`. Planning is the main
+action. A strip per class shows its week at a glance, so options can be judged together. Navigation
+is a slim top bar instead of a sidebar with twelve links, which gives grids the full width. Settings
+that were raw key and value rows are now real controls: a day plan with times and breaks, and
+switches for rules.
+
+**Checked** in a browser at 1440 and 390 px with the demo college: plan, publish, compare, move a
+lesson, export, print, rules, settings, accounts and class setup.
+
+**Not done.** Parameters with no control on the setup page (such as `solver_timeout_seconds`) can only
+be changed through the API. CSV upload has an endpoint and no screen.

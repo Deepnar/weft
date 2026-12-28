@@ -310,6 +310,17 @@ hours (up to 14 a week in one division before). 287 tests green (13 new); joint 
 
 ---
 
+## 🧵 Weft: the redesigned web app (DD-051)
+
+- [x] New name, look and top-bar navigation; works at phone width
+- [x] Plan many classes together: live progress, options side by side, publish them all at once
+- [x] Pages for rules, settings and accounts; class setup with a real day plan
+- [x] Compare handles timetables with several classes
+- [x] Who teaches what shows lab-batch rows and can suggest teachers
+- [x] One notification per person when classes are published together
+
+---
+
 ## 🧭 Phase 6 — Timetable page and review data (DD-047)
 
 - [x] Real slot times and breaks served by `GET /instances/{id}/grid` and the `/my/*` portals

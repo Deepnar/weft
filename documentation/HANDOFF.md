@@ -64,20 +64,12 @@ Full detail per phase is in `system-audit-and-plan.md` **Part E**. Findings are 
 
 ### Phase 6 — Frontend
 
-Items 1, 2, 3, 5 and 6 are done (DD-047): real breaks and times, batch cells and merged pairs,
-tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
-`uv run alembic upgrade head` first; the migration is `c7e2a9d4f1b3`. Still open on these pages:
+Done (DD-047, DD-051). The app was redesigned as Weft; `design-system.md` describes the look. Run
+`uv run alembic upgrade head` first; the newest migration is `c7e2a9d4f1b3`. Still open:
 
-- Compare draws one grid per instance, so an instance with several divisions overlaps there.
-- The sidebar links to `/constraints`, `/settings` and `/users`, which have no pages.
-- "Diff vs published" from item 6 is not built.
-
-4. **Constraint editor UI** — the Phase 3b done-when: `GET /constraints/types` returns
-   tier + config JSON-schema per type; the editor renders a form from it and writes
-   `hard_constraints` rows (profile_id NULL for college defaults) and `PUT /settings` facts
-   (config_json merges). Include the DD-039 toggle affordance.
-7. Accessibility: grid semantics, keyboard nav, non-colour subject encoding; move route protection
-   from `ProtectedShell` to middleware. **[C7]**
+- Parameters without a control on the class setup page, and rule types that need a JSON config,
+  can only be changed through the API.
+- CSV upload has an endpoint and no screen.
 
 ### Phase 4 — remainder (deferred by DD-045, build when needed)
 
@@ -201,7 +193,7 @@ uv run alembic upgrade head
 uv run python scripts/generate_tcet_import.py      # refresh info/import/*.json from the markdown pack
 uv run python -m scripts.import_tcet --wipe --fill-gaps --codes COMP,IT   # seed Postgres
 uv run python -m scripts.generate_college --instances 1 --clear-locks   # publish all (21 profiles, ~2 min)
-uv run python -m app.tests                         # 263 tests
+uv run python -m app.tests --jobs 8                         # about 300 tests
 uv run python -m scripts.golden_test --codes COMP,IT   # fidelity gate
 cd frontend && npm run typecheck                   # NOT npm run build
 ```
@@ -221,8 +213,7 @@ Backend :8000, frontend :3001, admin@example.com / admin123. Postgres on host po
 - **Backend dev server runs WITHOUT `--reload`** — restart manually after backend edits
   (`kill` the uvicorn pair, `nohup uv run uvicorn app.main:app --port 8000 > /tmp/timetable-api.log 2>&1 &`).
 - **Tests are `uv run python -m app.tests`, not pytest.** New modules register in
-  `app/tests/__main__.py`. When a new router is touched by the SQLite tests, add it to the patch loop
-  in `app/tests/conftest.py` or it will hit Postgres.
+  `app/tests/__main__.py`.
 - **New `Settings` fields must go in `.env.example`** in the same commit.
 - **Postgres NULLs are distinct** — a unique index on nullable columns does NOT dedupe NULL rows.
   Use `COALESCE(col, 0)` in the index expression (see `e6a1b7c3d9f2`).
