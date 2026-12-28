@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   Settings2, UserCheck, DoorOpen, ArrowLeftRight, CalendarClock,
   Loader2, Save, Undo2, Users,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { DAYS } from "@/lib/days";
 import { apiPost, apiDelete } from "@/lib/api";
 import { useOverrides, useAvailableFaculty, useRooms } from "@/hooks/use-resources";
 import type { GridSession } from "./TimetableGrid";
@@ -18,13 +19,11 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
 const TYPE_LABELS: Record<string, string> = {
   TEACHER_COVER: "Teacher cover",
   ROOM_CHANGE: "Room change",
-  SWAP: "Swap lectures",
-  TEMP: "Temporary window",
+  SWAP: "Swap lessons",
+  TEMP: "For some dates only",
   CUSTOM: "Custom",
 };
 
@@ -36,26 +35,19 @@ const TYPE_TONE: Record<string, "info" | "warning" | "success" | "danger" | "neu
   CUSTOM: "neutral",
 };
 
-export interface ChangeCellState {
-  session: GridSession;
-  x: number;
-  y: number;
-}
-
 /** Change-mode editor anchored to a clicked cell on a PUBLISHED timetable. */
 export function ChangeEditor({
   instanceId,
-  cell,
+  session,
   sessions,
   onDone,
 }: {
   instanceId: number;
-  cell: ChangeCellState;
+  session: GridSession;
   sessions: GridSession[];
   onDone: () => void;
 }) {
   const qc = useQueryClient();
-  const session = cell.session;
 
   const [type, setType] = useState("TEACHER_COVER");
   const [newFacultyId, setNewFacultyId] = useState("");
@@ -95,7 +87,7 @@ export function ChangeEditor({
         if (!newRoomId) { toast.error("Pick a room"); setSaving(false); return; }
         body.new_room_id = Number(newRoomId);
       } else if (type === "SWAP") {
-        if (!swapWith) { toast.error("Pick the lecture to swap with"); setSaving(false); return; }
+        if (!swapWith) { toast.error("Pick the lesson to swap with"); setSaving(false); return; }
         body.swap_with_slot_id = Number(swapWith);
       } else if (type === "TEMP") {
         if (dateFrom) body.date_from = dateFrom;
@@ -113,34 +105,18 @@ export function ChangeEditor({
       invalidate();
       onDone();
     } catch (e) {
-      const detail = (e as { detail?: { message?: string; violations?: string[] } })?.detail;
-      if (detail?.violations?.length) {
-        toast.error(detail.violations[0]);
-      } else {
-        toast.error(e instanceof Error ? e.message : "Change failed");
-      }
+      toast.error(e instanceof Error ? e.message : "The change was not saved.");
     } finally {
       setSaving(false);
     }
   }
 
-  const candidateNames = useMemo(() => new Map((candidates.data ?? []).map((c) => [c.id, c])), [candidates.data]);
-
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <p className="font-mono text-xs font-semibold text-primary">{session.subjectCode ?? "—"}</p>
-        <p className="text-sm font-medium text-ink">{session.subjectName ?? "—"}</p>
-        <p className="text-xs text-muted-foreground">
-          {DAY_NAMES[session.day] ?? `Day ${session.day}`} · slot {session.startSlot}
-          {session.roomCode ? ` · ${session.roomCode}` : ""}
-        </p>
-      </div>
-
       <div className="flex flex-col gap-1.5">
         <Label>Change type</Label>
         <Select value={type} onValueChange={setType}>
-          <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+          <SelectTrigger ><SelectValue /></SelectTrigger>
           <SelectContent>
             {Object.entries(TYPE_LABELS).map(([v, l]) => (
               <SelectItem key={v} value={v}>{l}</SelectItem>
@@ -153,16 +129,16 @@ export function ChangeEditor({
         <div className="flex flex-col gap-1.5">
           <Label>Covering teacher</Label>
           <Select value={newFacultyId} onValueChange={setNewFacultyId}>
-            <SelectTrigger className="h-8"><SelectValue placeholder="Available teachers…" /></SelectTrigger>
+            <SelectTrigger ><SelectValue placeholder="Available teachers…" /></SelectTrigger>
             <SelectContent>
               {candidates.data?.length === 0 && <div className="px-2 py-1 text-xs text-muted-foreground">No teachers free at this time.</div>}
               {(candidates.data ?? []).map((f) => (
-                <SelectItem key={f.id} value={String(f.id)}>{f.name} · {f.department}</SelectItem>
+                <SelectItem key={f.id} value={String(f.id)}>{f.name}, {f.department}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Users className="h-3 w-3" /> Only teachers free at this day/slot are listed.
+            <Users className="h-3 w-3" /> Only teachers who are free then are listed.
           </p>
         </div>
       )}
@@ -171,10 +147,10 @@ export function ChangeEditor({
         <div className="flex flex-col gap-1.5">
           <Label>New room</Label>
           <Select value={newRoomId} onValueChange={setNewRoomId}>
-            <SelectTrigger className="h-8"><SelectValue placeholder="Pick a room…" /></SelectTrigger>
+            <SelectTrigger ><SelectValue placeholder="Pick a room…" /></SelectTrigger>
             <SelectContent>
               {(roomsQ.data?.rows ?? []).map((r) => (
-                <SelectItem key={r.id} value={String(r.id)}>{r.room_code} · {r.room_type} · {r.capacity}</SelectItem>
+                <SelectItem key={r.id} value={String(r.id)}>{r.room_code}, {r.capacity} seats</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -183,20 +159,20 @@ export function ChangeEditor({
 
       {type === "SWAP" && (
         <div className="flex flex-col gap-1.5">
-          <Label>Swap with slot</Label>
+          <Label>Swap with</Label>
           <Select value={swapWith} onValueChange={setSwapWith}>
-            <SelectTrigger className="h-8"><SelectValue placeholder="Pick another lecture…" /></SelectTrigger>
+            <SelectTrigger ><SelectValue placeholder="Pick another lesson…" /></SelectTrigger>
             <SelectContent>
               {sessions
                 .filter((s) => s.slotId !== session.slotId)
                 .map((s) => (
                   <SelectItem key={s.slotId} value={String(s.slotId)}>
-                    {DAY_NAMES[s.day] ?? `Day ${s.day}`} slot {s.startSlot} · {s.subjectCode ?? "—"}
+                    {DAYS[s.day]} lesson {s.startSlot}, {s.subjectName ?? s.subjectCode}
                   </SelectItem>
                 ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">Validation checks both resulting positions before saving.</p>
+          <p className="text-xs text-muted-foreground">Both places are checked for clashes before saving.</p>
         </div>
       )}
 
@@ -204,19 +180,19 @@ export function ChangeEditor({
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="df">From</Label>
-            <Input id="df" type="date" className="h-8" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+            <Input id="df" type="date"  value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="dt">To</Label>
-            <Input id="dt" type="date" className="h-8" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+            <Input id="dt" type="date"  value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
           <div className="col-span-2 flex flex-col gap-1.5">
             <Label>Temporary teacher (optional)</Label>
             <Select value={newFacultyId} onValueChange={setNewFacultyId}>
-              <SelectTrigger className="h-8"><SelectValue placeholder="Available teachers…" /></SelectTrigger>
+              <SelectTrigger ><SelectValue placeholder="Available teachers…" /></SelectTrigger>
               <SelectContent>
                 {(candidates.data ?? []).map((f) => (
-                  <SelectItem key={f.id} value={String(f.id)}>{f.name} · {f.department}</SelectItem>
+                  <SelectItem key={f.id} value={String(f.id)}>{f.name}, {f.department}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -224,10 +200,10 @@ export function ChangeEditor({
           <div className="col-span-2 flex flex-col gap-1.5">
             <Label>Temporary room (optional)</Label>
             <Select value={newRoomId} onValueChange={setNewRoomId}>
-              <SelectTrigger className="h-8"><SelectValue placeholder="Pick a room…" /></SelectTrigger>
+              <SelectTrigger ><SelectValue placeholder="Pick a room…" /></SelectTrigger>
               <SelectContent>
                 {(roomsQ.data?.rows ?? []).map((r) => (
-                  <SelectItem key={r.id} value={String(r.id)}>{r.room_code} · {r.room_type}</SelectItem>
+                  <SelectItem key={r.id} value={String(r.id)}>{r.room_code}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -258,10 +234,10 @@ export function ChangeList({ instanceId }: { instanceId: number }) {
     setReverting(id);
     try {
       await apiDelete(`/api/v1/instances/${instanceId}/overrides/${id}`);
-      toast.success("Change reverted");
+      toast.success("Change undone");
       qc.invalidateQueries({ queryKey: ["instance", instanceId, "overrides"] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Revert failed");
+      toast.error(e instanceof Error ? e.message : "The change was not undone.");
     } finally {
       setReverting(null);
     }
@@ -273,7 +249,7 @@ export function ChangeList({ instanceId }: { instanceId: number }) {
       <div className="flex flex-col items-center gap-1 py-6 text-center">
         <Settings2 className="h-8 w-8 text-muted-foreground" />
         <p className="text-sm font-medium text-ink">No changes yet</p>
-        <p className="text-xs text-muted-foreground">Click a cell in change mode to record a mid-year change.</p>
+        <p className="text-xs text-muted-foreground">Choose a lesson in the timetable to arrange cover, another room or a swap.</p>
       </div>
     );
   }
@@ -288,32 +264,32 @@ export function ChangeList({ instanceId }: { instanceId: number }) {
                 <Badge variant={TYPE_TONE[o.override_type] ?? "neutral"}>{TYPE_LABELS[o.override_type] ?? o.override_type}</Badge>
                 {o.date_from && (
                   <span className="text-xs text-muted-foreground">
-                    {o.date_from}{o.date_to ? ` → ${o.date_to}` : " → ongoing"}
+                    {o.date_from}{o.date_to ? ` to ${o.date_to}` : " onwards"}
                   </span>
                 )}
               </div>
               <p className="mt-1 text-sm text-ink">
                 {o.override_type === "TEACHER_COVER" && (
-                  <><UserCheck className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />{o.old_faculty_name ?? "—"} → {o.new_faculty_name ?? "—"}</>
+                  <><UserCheck className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />{o.old_faculty_name ?? "none"} to {o.new_faculty_name ?? "none"}</>
                 )}
                 {o.override_type === "ROOM_CHANGE" && (
-                  <><DoorOpen className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />{o.old_room_code ?? "—"} → {o.new_room_code ?? "—"}</>
+                  <><DoorOpen className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />{o.old_room_code ?? "none"} to {o.new_room_code ?? "none"}</>
                 )}
                 {o.override_type === "SWAP" && (
-                  <><ArrowLeftRight className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />swapped with {DAY_NAMES[o.slot_day ?? 0]} slot {o.slot_number}</>
+                  <><ArrowLeftRight className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />swapped with {DAYS[o.slot_day ?? 0]} slot {o.slot_number}</>
                 )}
                 {o.override_type === "TEMP" && (
                   <><CalendarClock className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />{o.new_faculty_name ?? o.new_room_code ?? "temporary change"}</>
                 )}
               </p>
               {o.subject_code && (
-                <p className="text-xs text-muted-foreground">{o.subject_code} · {o.subject_name}</p>
+                <p className="text-xs text-muted-foreground">{o.subject_name}</p>
               )}
               {o.reason && <p className="mt-0.5 text-xs text-ink-soft">“{o.reason}”</p>}
             </div>
             <Button variant="ghost" size="sm" className="shrink-0 text-muted-foreground" disabled={reverting === o.id} onClick={() => revert(o.id)}>
               {reverting === o.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Undo2 className="h-3.5 w-3.5" />}
-              Revert
+              Undo
             </Button>
           </div>
         </li>

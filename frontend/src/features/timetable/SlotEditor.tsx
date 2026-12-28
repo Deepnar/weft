@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, CheckCircle2, AlertTriangle, Save } from "lucide-react";
-import { apiPost } from "@/lib/api";
-import { useRooms, useFaculty, useSlotOverride } from "@/hooks/use-resources";
+import { DAYS } from "@/lib/days";
+import { apiPatch, apiPost } from "@/lib/api";
+import { useRooms, useFaculty } from "@/hooks/use-resources";
+import type { GridRow } from "@/lib/types";
 import type { GridSession } from "./TimetableGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,29 +15,24 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
 export interface SlotPopoverProps {
   instanceId: number;
   session: GridSession;
   /** 0-indexed days the grid shows. */
   days: number[];
-  slotCount: number;
-  slotTime?: (slot: number) => string;
+  rows: GridRow[];
   onSaved: () => void;
 }
 
 /**
- * Edit drawer content for one slot. Lets the admin move a session to another
- * day/slot/room/faculty, dry-runs the constraint checker (debounced), and only
- * enables Save once the move is clean.
+ * Moves one hour to another day, time, room or teacher. Every change is checked
+ * against the rules first, and can only be saved when it causes no clash.
  */
 export function SlotEditor({
   instanceId,
   session,
   days,
-  slotCount,
-  slotTime = (s) => `${String(8 + Math.floor((s - 1) / 2)).padStart(2, "0")}:${(s - 1) % 2 ? "30" : "00"}`,
+  rows,
   onSaved,
 }: SlotPopoverProps) {
   const roomsQ = useRooms({ limit: 1000 });
@@ -50,7 +47,11 @@ export function SlotEditor({
   const [checking, setChecking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const override = useSlotOverride(instanceId);
+  const [saving, setSaving] = useState(false);
+  const times = new Map(rows.filter((r) => r.slot != null).map((r) => [r.slot as number, r.start.slice(0, 5)]));
+  const [hour, setHour] = useState(0);
+  const slotId = session.slotIds[hour];
+  const startSlot = session.startSlot + hour;
 
   // The proposed state. Day/slot/room/faculty; subject/group stay fixed.
   const proposed = useMemo(
@@ -65,7 +66,7 @@ export function SlotEditor({
 
   const isDirty =
     day !== session.day ||
-    slot !== session.startSlot ||
+    slot !== startSlot ||
     (roomId !== "" && Number(roomId) !== session.roomId) ||
     (facultyId !== "" && Number(facultyId) !== session.facultyId);
 
@@ -80,7 +81,7 @@ export function SlotEditor({
     timer.current = setTimeout(async () => {
       try {
         const res = await apiPost<{ violations: string[] }>(
-          `/api/v1/instances/${instanceId}/slots/${session.slotId}/revalidate`,
+          `/api/v1/instances/${instanceId}/slots/${slotId}/revalidate`,
           proposed,
         );
         setViolations(res.violations ?? []);
@@ -93,27 +94,21 @@ export function SlotEditor({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [proposed, isDirty, instanceId, session.slotId]);
+  }, [proposed, isDirty, instanceId, slotId]);
 
   async function save() {
+    setSaving(true);
     try {
-      await override.mutateAsync({
-        slotId: session.slotId,
-        payload: {
-          day_of_week: day,
-          slot_number: slot,
-          ...(roomId ? { room_id: Number(roomId) } : {}),
-          ...(facultyId ? { faculty_id: Number(facultyId) } : {}),
-          override_reason: reason || "Manual override",
-        },
+      await apiPatch(`/api/v1/instances/${instanceId}/slots/${slotId}`, {
+        ...proposed,
+        override_reason: reason || "Changed by hand",
       });
-      toast.success("Slot updated");
+      toast.success("Lesson changed");
       onSaved();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Save failed");
-      // Surface any checker violations from the 409 detail if present.
-      const detail = (e as { detail?: { violations?: string[] } })?.detail;
-      if (detail?.violations) setViolations(detail.violations);
+      setViolations([e instanceof Error ? e.message : "The change was not saved."]);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -121,33 +116,39 @@ export function SlotEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <p className="font-mono text-xs font-semibold text-primary">{session.subjectCode ?? "—"}</p>
-        {session.subjectName && <p className="text-sm font-medium text-ink">{session.subjectName}</p>}
-        <p className="text-xs text-muted-foreground">
-          {session.groupName ?? "—"} · {session.facultyName ?? "—"}
-        </p>
-      </div>
+      {session.slotIds.length > 1 && (
+        <div className="flex flex-col gap-1.5">
+          <Label>Which hour</Label>
+          <Select value={String(hour)} onValueChange={(v) => { setHour(Number(v)); setSlot(session.startSlot + Number(v)); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {session.slotIds.map((id, i) => (
+                <SelectItem key={id} value={String(i)}>{times.get(session.startSlot + i)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
           <Label>Day</Label>
           <Select value={String(day)} onValueChange={(v) => setDay(Number(v))}>
-            <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+            <SelectTrigger ><SelectValue /></SelectTrigger>
             <SelectContent>
               {days.map((d) => (
-                <SelectItem key={d} value={String(d)}>{DAY_NAMES[d] ?? `Day ${d}`}</SelectItem>
+                <SelectItem key={d} value={String(d)}>{DAYS[d]}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Slot</Label>
+          <Label>Time</Label>
           <Select value={String(slot)} onValueChange={(v) => setSlot(Number(v))}>
-            <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+            <SelectTrigger ><SelectValue /></SelectTrigger>
             <SelectContent>
-              {Array.from({ length: slotCount }, (_, k) => k + 1).map((s) => (
-                <SelectItem key={s} value={String(s)}>{s} · {slotTime(s)}</SelectItem>
+              {[...times].map(([s, time]) => (
+                <SelectItem key={s} value={String(s)}>{time}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -155,18 +156,18 @@ export function SlotEditor({
         <div className="flex flex-col gap-1.5">
           <Label>Room</Label>
           <Select value={roomId} onValueChange={setRoomId}>
-            <SelectTrigger className="h-8"><SelectValue placeholder={session.roomCode ?? "Unchanged"} /></SelectTrigger>
+            <SelectTrigger ><SelectValue placeholder={session.roomCode ?? "Unchanged"} /></SelectTrigger>
             <SelectContent>
               {roomsQ.data?.rows.map((r) => (
-                <SelectItem key={r.id} value={String(r.id)}>{r.room_code} · {r.capacity}</SelectItem>
+                <SelectItem key={r.id} value={String(r.id)}>{r.room_code}, {r.capacity} seats</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Faculty</Label>
+          <Label>Teacher</Label>
           <Select value={facultyId} onValueChange={setFacultyId}>
-            <SelectTrigger className="h-8"><SelectValue placeholder={session.facultyName ?? "Unchanged"} /></SelectTrigger>
+            <SelectTrigger ><SelectValue placeholder={session.facultyName ?? "Unchanged"} /></SelectTrigger>
             <SelectContent>
               {facultyQ.data?.rows.map((f) => (
                 <SelectItem key={f.id} value={String(f.id)}>{f.name}</SelectItem>
@@ -186,33 +187,33 @@ export function SlotEditor({
         {checking ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-            <span className="text-muted-foreground">Checking conflicts…</span>
+            <span className="text-muted-foreground">Checking for clashes…</span>
           </>
         ) : violations === null ? (
-          <span className="text-muted-foreground">No changes yet.</span>
+          <span className="text-muted-foreground">Change the day, time, room or teacher.</span>
         ) : clean ? (
           <>
             <CheckCircle2 className="h-4 w-4 text-success" />
-            <span className="text-success">No conflicts</span>
+            <span className="text-success">No clashes</span>
           </>
         ) : (
           <>
             <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
             <span className="text-destructive">
-              {violations.length} conflict{violations.length === 1 ? "" : "s"}:
+              This would not work:
             </span>
           </>
         )}
       </div>
       {!checking && violations && violations.length > 0 && (
-        <ul className="max-h-24 space-y-1 overflow-y-auto rounded-md bg-destructive/5 p-2 text-xs text-destructive">
-          {violations.map((v, i) => <li key={i}>· {v}</li>)}
+        <ul className="space-y-1 rounded-md bg-destructive/5 p-3 text-sm text-destructive">
+          {violations.map((v, i) => <li key={i}>{v}</li>)}
         </ul>
       )}
 
-      <Button onClick={save} disabled={!isDirty || !clean || override.isPending} className="w-full">
-        {override.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-        {override.isPending ? "Saving…" : "Save override"}
+      <Button onClick={save} disabled={!isDirty || !clean || saving} className="w-full">
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+        {saving ? "Saving…" : "Save change"}
       </Button>
     </div>
   );

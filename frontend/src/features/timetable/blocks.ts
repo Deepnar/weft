@@ -28,8 +28,9 @@ export function mergeBlocks(sessions: GridSession[], rows: GridRow[]): GridSessi
     const lastSlot = prev ? prev.startSlot + prev.duration - 1 : 0;
     if (prev && s.startSlot === lastSlot + 1 && index.get(s.startSlot) === (index.get(lastSlot) ?? -2) + 1) {
       prev.duration += 1;
+      prev.slotIds.push(...s.slotIds);
     } else {
-      const block = { ...s };
+      const block = { ...s, slotIds: [...s.slotIds] };
       open.set(id, block);
       out.push(block);
     }
