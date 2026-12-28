@@ -48,7 +48,7 @@ from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
 from app.engine.quality import assess
 from app.engine.reservations import reservations
 from app.engine.scorer import ScoringContext, combine, score_breakdown
-from app.engine.time_grid import break_slot_numbers
+from app.engine.time_grid import break_slot_numbers, build_slot_times, teaching_days
 
 
 class GenerationLockError(RuntimeError):
@@ -430,22 +430,10 @@ class Scheduler:
         profile_subject_ids = resolved.resource_ids(ResourceType.SUBJECT)
 
         # Weekly slot capacity for the profile's groups.
-        slots_per_day = 0
-        try:
-            slots_per_day = int(resolved.params.get("slots_per_day", 0) or 0)
-        except (TypeError, ValueError):
-            slots_per_day = 0
-        break_slots = resolved.params.get("break_slots") or []
-        if not isinstance(break_slots, list):
-            break_slots = []
-        try:
-            teachable_per_day = max(slots_per_day - len(break_slots), 0)
-        except TypeError:
-            teachable_per_day = 0
-        working_days = resolved.params.get("working_days") or []
-        if not isinstance(working_days, list):
-            working_days = []
-        weekly_slots = len(working_days) * teachable_per_day
+        # Counted as the solver counts, defaults included.
+        numbers = {number for number, _start, _end in build_slot_times(resolved.params)}
+        teachable_per_day = len(numbers - break_slot_numbers(resolved.params))
+        weekly_slots = len(teaching_days(resolved.params)) * teachable_per_day
 
         # Demand: non-batched rows expand into weekly_hours sessions; batched
         # rows group into one window per (group, period) occupying
