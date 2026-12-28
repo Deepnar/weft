@@ -39,6 +39,9 @@ class SignInOptions(BaseModel):
     """What this installation offers people without an account."""
     sign_up: bool
     email: bool
+    # What one college may use here; 0 is no limit.
+    plans_per_day: int
+    max_records: int
 
 
 class EmailOnly(BaseModel):

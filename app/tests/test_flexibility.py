@@ -340,5 +340,64 @@ def _phase6_custom(s):
         assert subjects[0]["requirements_json"] == {
             "room_types": ["LAB"], "min_capacity": 30}, subjects
 
+    def _upload(client, headers, kind, *lines):
+        return client.post(f"/import/{kind}", headers=headers,
+                           files={"file": (f"{kind}.csv", "\n".join(lines), "text/csv")})
+
+    @test("five files and one button take a college from nothing to a plan")
+    def t_from_files(client):
+        from app.tests.test_runner import (
+            reset_db, create_admin, login_token, auth_headers)
+        reset_db(); create_admin()
+        headers = auth_headers(login_token(client))
+        files = {
+            "rooms": ["name;room_code;room_type;capacity", "Room 1;R1;CLASSROOM;60", "Lab 1;L1;LAB;30"],
+            "faculty": ["name,email,department", "Ana,ana@f.edu,CS", "Ben,ben@f.edu,CS"],
+            "groups": ["name,group_type,department,semester,strength", "CS-1A,DIVISION,CS,1,50", "CS-1B,DIVISION,CS,1,50"],
+            "subjects": ["name,subject_code,department,semester,hours_per_week,requires_lab",
+                         "Logic,LO1,CS,1,3,false", "Logic lab,LO1L,CS,1,2,true"],
+            "assignments": ["class,subject_code,teacher_email,weekly_hours,batch,lab_period",
+                            "cs-1a,lo1,ANA@f.edu,3,,", "CS-1A,LO1L,ben@f.edu,2,1,1"],
+        }
+        for kind, lines in files.items():
+            r = _upload(client, headers, kind, *lines)
+            assert r.status_code == 200, (kind, r.text)
+            assert r.json()["inserted"] == len(lines) - 1
+
+        body = {"academic_year": "2026-27", "parameters": [
+            {"param_key": "slot_times", "param_type": "JSON",
+             "param_value": '[["09:00","10:00"],["10:00","11:00"],["11:00","12:00"]]'},
+            {"param_key": "slots_per_day", "param_type": "INT", "param_value": "3"}]}
+        r = client.post("/profiles/for-classes", headers=headers, json=body)
+        assert r.json() == {"created": 1, "without_lessons": ["CS-1B"]}, r.text
+        assert client.post("/profiles/for-classes", headers=headers, json=body).json()["created"] == 0
+
+        batch = client.post("/batches/", headers=headers, json={"academic_year": "2026-27", "options": 1}).json()
+        placed = client.get(f"/batches/{batch['id']}", headers=headers).json()
+        assert placed["status"] == "COMPLETED", placed
+        division = placed["options"][0]["divisions"][0]
+        view = client.get(f"/instances/{division['instance_id']}/view", headers=headers).json()
+        assert len(view["sessions"]) == 5 and not view["instance"]["unplaced_sessions"], view
+
+    @test("a rejected file says which row is wrong, in plain words")
+    def t_plain_errors(client):
+        from app.tests.test_runner import (
+            reset_db, create_admin, login_token, auth_headers)
+        reset_db(); create_admin()
+        headers = auth_headers(login_token(client))
+        r = _upload(client, headers, "rooms", "name,room_code,room_type,capacity",
+                    "A,A1,CLASSROOM,many", "B,B1,GARAGE,30", "C,C1,LAB,", "D,D1")
+        errors = [e["error"] for e in r.json()["detail"]["errors"]]
+        assert r.status_code == 422
+        assert errors[0] == "many is not a whole number", errors
+        assert errors[1].startswith("GARAGE is not one of CLASSROOM, "), errors
+        assert errors[2] == "a number is missing", errors
+        assert errors[3] == "the row has fewer cells than the first line", errors
+        r = _upload(client, headers, "rooms", "name,room_code", "A,A1")
+        assert r.json()["detail"]["errors"][0]["error"] == "the column room_type is missing", r.text
+        r = _upload(client, headers, "assignments", "class,subject_code", "X,Y")
+        assert r.json()["detail"]["errors"][0]["error"] == "class X is not in the list yet", r.text
+        assert client.get("/rooms/", headers=headers).json() == []
+
     return [t_enum_values, t_api_rooms, t_api_subjects,
-            t_csv_rooms, t_csv_subjects]
+            t_csv_rooms, t_csv_subjects, t_from_files, t_plain_errors]

@@ -62,7 +62,8 @@ def _signed_in(admin: Admin) -> dict:
 
 @router.get("/options", response_model=SignInOptions)
 def options():
-    return {"sign_up": settings.SIGN_UP == "open", "email": account_mail.can_send()}
+    return {"sign_up": settings.SIGN_UP == "open", "email": account_mail.can_send(),
+            "plans_per_day": settings.PLANS_PER_DAY, "max_records": settings.MAX_RECORDS}
 
 
 @router.post("/sign-up", response_model=Token, status_code=status.HTTP_201_CREATED,

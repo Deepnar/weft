@@ -13,10 +13,12 @@ from ..schemas.profiles import (ProfileCreate, ProfileResponse,
                                    ProfileParameterCreate, ProfileParameterResponse,
                                    ProfileCombinationCreate, ProfileCombinationResponse,
                                    ProfileCombinationListResponse,
-                                   ProfileCombinationResolveResponse)
+                                   ProfileCombinationResolveResponse,
+                                   SetupsForClasses, SetupsMade)
 from ..utils.auth import get_current_admin, require_roles
 from ..engine.profile_resolver import ProfileResolver
 from ..services import redis_client
+from ..services.class_setup import set_up_remaining
 
 router = APIRouter(prefix="/profiles", tags=["Profiles"],
                  dependencies=[Depends(require_roles("admin", "hod"))])
@@ -159,6 +161,16 @@ def resolve_profile_combination(id: int, db: Session = Depends(get_db)):
         "soft_constraints": [_constraint_dict(c)
                              for c in resolved.soft_constraints],
     }
+
+@router.post("/for-classes", response_model=SetupsMade)
+def set_up_classes(body: SetupsForClasses, db: Session = Depends(get_db),
+                   current_admin: Admin = Depends(get_current_admin)):
+    """A setup for every class that has lessons and none yet, all at once."""
+    created, idle = set_up_remaining(
+        db, academic_year=body.academic_year, created_by=current_admin.id,
+        parameters=[(p.param_key, p.param_value, p.param_type) for p in body.parameters])
+    redis_client.cache_delete_prefix(_PROFILES_CACHE_PREFIX)
+    return {"created": created, "without_lessons": idle}
 
 @router.get("/{id}", response_model=ProfileResponse)
 def get_profile(id: int, db: Session = Depends(get_db)):

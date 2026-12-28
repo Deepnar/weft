@@ -1,13 +1,13 @@
 """Self-service portal routes (/my/*, DD-022 #1).
 
-Both roles resolve their identity by email match:
+Who is asking decides what they see:
 
 - A **teacher** signs in with a JWT whose role claim is ``teacher`` and whose
   email matches a ``Faculty`` row → ``/my/schedule`` (their own slots),
   ``/my/today``, ``/my/export``.
-- A **student** signs in with role ``student`` and an email matching a
-  ``StudentGroup.student_email`` row → ``/my/timetable`` (their group's
-  published slots), ``/my/today``, ``/my/export``.
+- A **student** picks their class once with ``PUT /my/class``; an email equal
+  to a ``StudentGroup.student_email`` does it for them → ``/my/timetable``
+  (their group's published slots), ``/my/today``, ``/my/export``.
 
 No list endpoint and no instance id to hunt for: the identity IS the filter.
 """
@@ -22,11 +22,11 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.admin import Admin
 from app.models.faculty import Faculty
-from app.models.groups import StudentGroup
+from app.models.groups import GroupType, StudentGroup
 from app.models.generation import (TimetableInstance, TimetableSlot,
                                    InstanceStatus)
 from app.utils.auth import get_current_admin, require_roles
-from app.schemas.my import (MyFaculty, MySlot, MyScheduleResponse,
+from app.schemas.my import (MyClass, MyFaculty, MySlot, MyScheduleResponse,
                             MyTimetableResponse, MyTodayResponse, MyGroup)
 from app.services.export_service import (
     generate_timetable_csv, generate_timetable_ical,
@@ -49,7 +49,9 @@ def _resolve_faculty(db: Session, admin: Admin) -> Faculty | None:
 
 
 def _resolve_group(db: Session, admin: Admin) -> StudentGroup | None:
-    """The StudentGroup whose student_email matches the caller's account."""
+    """The class the student chose, or the one that names their email."""
+    if admin.student_group_id is not None:
+        return db.get(StudentGroup, admin.student_group_id)
     return db.scalars(
         select(StudentGroup).where(StudentGroup.student_email == admin.email)
     ).first()
@@ -167,6 +169,29 @@ def my_timetable(db: Session = Depends(get_db),
     return MyTimetableResponse(group=_group_schema(group), slots=slots,
                                grid=_my_grid(db, group_id=group.id),
                                published_instance_ids=ids)
+
+
+@router.get("/classes", response_model=list[MyGroup],
+            dependencies=[Depends(require_roles("student"))])
+def classes_to_choose_from(db: Session = Depends(get_db)):
+    """The classes of the college, for a student to say which is theirs."""
+    return [_group_schema(g) for g in db.scalars(
+        select(StudentGroup)
+        .where(StudentGroup.is_active.is_(True),
+               StudentGroup.group_type == GroupType.DIVISION)
+        .order_by(StudentGroup.department, StudentGroup.name))]
+
+
+@router.put("/class", response_model=MyGroup,
+            dependencies=[Depends(require_roles("student"))])
+def choose_class(body: MyClass, db: Session = Depends(get_db),
+                 current: Admin = Depends(get_current_admin)):
+    group = db.get(StudentGroup, body.group_id)
+    if group is None or not group.is_active:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "This class does not exist")
+    current.student_group_id = group.id
+    db.commit()
+    return _group_schema(group)
 
 
 @router.get("/today", response_model=MyTodayResponse,

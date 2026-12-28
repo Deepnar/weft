@@ -12,7 +12,7 @@ people are notified twice:
 Recipients are resolved by email from the schema links:
 * the instance's faculty (``Faculty.email``) and their Admin accounts,
 * the instance's groups' ``incharge_email`` / ``student_email`` (when an Admin
-  exists with that email),
+  exists with that email), and the students who chose one of those groups,
 * every ``admin``/``hod`` Admin account (the "all relevant people" tier).
 """
 from __future__ import annotations
@@ -78,6 +78,8 @@ def _relevant_admin_ids(db: Session, instance_id: int) -> set[int]:
                 admin = _admin_by_email(db, email)
                 if admin:
                     ids.add(admin.id)
+        ids.update(db.scalars(select(Admin.id).where(
+            Admin.student_group_id.in_(group_ids))))
     return ids
 
 

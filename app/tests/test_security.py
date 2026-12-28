@@ -118,14 +118,14 @@ def _phase5_security(s):
         # Deliberately-student-accessible mutations (matched against the path
         # with the /api/v1 prefix stripped):
         #  - Signing in, signing up and joining are public.
-        #  - /auth/password and DELETE /auth/me concern the caller's own account.
+        #  - /auth/password, /auth/me and /my/class concern the caller's own account.
         #  - /notifications/*/read and /notifications/read-all are
         #    recipient-scoped self-service: the student marks their OWN rows
         #    read, so it is not privilege escalation.
         _STUDENT_ALLOWED = {
             "/auth/login", "/auth/sign-up", "/auth/join", "/auth/forgot-password",
             "/auth/new-password", "/auth/confirm-email", "/auth/send-confirmation",
-            "/auth/password", "/auth/me",
+            "/auth/password", "/auth/me", "/my/class",
             "/notifications/read-all",
             "/notifications/{notification_id}/read",
         }

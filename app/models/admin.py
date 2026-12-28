@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, DateTime, Enum, String
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 import enum
@@ -34,3 +34,7 @@ class Admin(OwnedByCollege, Base):
         Enum(AdminRole, values_callable=lambda e: [m.value for m in e]),
         default=AdminRole.ADMIN)
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime)
+    # The class a student belongs to, chosen by the student.
+    student_group_id: Mapped[int | None] = mapped_column(
+        ForeignKey("student_groups.id", ondelete="SET NULL",
+                   name="fk_admins_student_group"))

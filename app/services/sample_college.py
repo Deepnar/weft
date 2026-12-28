@@ -12,16 +12,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.admin import Admin
-from app.models.constraints import HardConstraint, SoftConstraint
 from app.models.faculty import Faculty
 from app.models.groups import GroupType, StudentGroup
-from app.models.profiles import (
-    ParamType, ProfileParameter, ProfileResource, ResourceType, ScopeType,
-    TimetableProfile,
-)
+from app.models.profiles import ParamType
 from app.models.rooms import Room, RoomType
 from app.models.subject_assignments import SubjectAssignment
 from app.models.subjects import Subject
+from app.services.class_setup import make_setup
 
 DOMAIN = "fernhill.example.edu"
 ACADEMIC_YEAR = "2026-27"
@@ -171,37 +168,18 @@ def _plan_year(db, dept: _Department, year: int, theory, labs, rooms) -> list:
     return [(group, subjects + practicals) for group in classes]
 
 
-def _profile(db, dept: _Department, group: StudentGroup, subjects, admin) -> int:
-    profile = TimetableProfile(
-        name=group.name, scope_type=ScopeType.DIVISION, academic_year=ACADEMIC_YEAR,
-        semester=group.semester, department=dept.name, created_by=admin.id)
-    db.add(profile)
-    db.flush()
-    teachers = set(db.scalars(select(SubjectAssignment.faculty_id).where(
-        SubjectAssignment.group_id == group.id)))
+def _set_up(db, dept: _Department, group: StudentGroup, admin) -> None:
     home = db.get(Room, group.home_room_id)
-    for kind, ids in (
-        (ResourceType.STUDENT_GROUP, [group.id]),
-        (ResourceType.FACULTY, sorted(teachers)),
-        (ResourceType.ROOM, [r.id for r in dept.classrooms + dept.labs]),
-        (ResourceType.SUBJECT, [s.id for s in subjects]),
-    ):
-        db.add_all(ProfileResource(profile_id=profile.id, resource_type=kind,
-                                   resource_id=i) for i in ids)
-    for key, value, kind in (
-        ("slots_per_day", str(len(SLOT_TIMES)), ParamType.INT),
-        ("slot_times", json.dumps(SLOT_TIMES), ParamType.JSON),
-        ("working_days", '["MON","TUE","WED","THU","FRI"]', ParamType.JSON),
-        ("term_start", "2026-08-03", ParamType.STRING),
-        ("preferred_rooms", json.dumps([home.room_code]), ParamType.JSON),
-    ):
-        db.add(ProfileParameter(profile_id=profile.id, param_key=key,
-                                param_value=value, param_type=kind))
-    db.add(HardConstraint(profile_id=profile.id, constraint_type="CONTIGUOUS_LAB_SLOTS",
-                          config_json={"default_block_length": 2}))
-    db.add(SoftConstraint(profile_id=profile.id, constraint_type="ROOM_STABILITY",
-                          config_json={}, weight=1.0))
-    return profile.id
+    make_setup(
+        db, group, room_ids=[r.id for r in dept.classrooms + dept.labs],
+        academic_year=ACADEMIC_YEAR, created_by=admin.id,
+        parameters=[
+            ("slots_per_day", str(len(SLOT_TIMES)), ParamType.INT),
+            ("slot_times", json.dumps(SLOT_TIMES), ParamType.JSON),
+            ("working_days", '["MON","TUE","WED","THU","FRI"]', ParamType.JSON),
+            ("term_start", "2026-08-03", ParamType.STRING),
+            ("preferred_rooms", json.dumps([home.room_code]), ParamType.JSON),
+        ])
 
 
 def add_sample(db: Session, admin: Admin) -> int:
@@ -216,7 +194,7 @@ def add_sample(db: Session, admin: Admin) -> int:
         for n, (year, (theory, labs)) in enumerate(years.items()):
             rooms = dept.classrooms[2 * n:2 * n + 2]
             for group, subjects in _plan_year(db, dept, year, theory, labs, rooms):
-                _profile(db, dept, group, subjects, admin)
+                _set_up(db, dept, group, admin)
                 classes += 1
     db.commit()
     return classes

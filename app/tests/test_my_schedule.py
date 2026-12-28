@@ -374,5 +374,31 @@ def _phase5_my_schedule(s):
         assert body["day_of_week"] == datetime.utcnow().weekday()
         assert isinstance(body["slots"], list)
 
+    @test("a student who joined with the link chooses a class and sees its week")
+    def t_choose_class(client):
+        ids, _ = _seed_student_with_timetable()
+        other = client.post("/auth/sign-up", json={
+            "college": "Elsewhere", "name": "E", "email": "e@else.edu",
+            "password": "pass-1234", "sample": True})
+        assert other.status_code == 201, other.text
+        foreign = client.get("/groups/", headers=auth_headers(
+            other.json()["access_token"])).json()[0]["id"]
+        joined = client.post("/auth/join", json={
+            "code": "TESTCODE22", "name": "New", "email": "new@s.com",
+            "password": "pass-1234"})
+        assert joined.status_code == 201, joined.text
+        me = auth_headers(joined.json()["access_token"])
+        assert client.get("/my/timetable", headers=me).json()["group"] is None
+        offered = client.get("/my/classes", headers=me).json()
+        assert [g["id"] for g in offered] == [ids["group"]], offered
+        for wrong in (foreign, 99999):
+            r = client.put("/my/class", headers=me, json={"group_id": wrong})
+            assert r.status_code == 404, r.text
+        r = client.put("/my/class", headers=me, json={"group_id": ids["group"]})
+        assert r.status_code == 200, r.text
+        assert client.get("/my/timetable", headers=me).json()["slots"]
+        admin = auth_headers(login_token(client))
+        assert client.get("/my/classes", headers=admin).status_code == 403
+
     return [t_my_schedule, t_my_schedule_empty, t_role_gate, t_my_export,
-            t_my_today]
+            t_my_today, t_choose_class]

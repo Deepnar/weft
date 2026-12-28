@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import logging
+import re
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -10,6 +11,7 @@ from app.models.rooms import Room, RoomType
 from app.models.faculty import Faculty
 from app.models.groups import StudentGroup, GroupType
 from app.models.subjects import Subject
+from app.models.subject_assignments import SubjectAssignment
 from app.models.admin import Admin
 from app.tenancy import LimitReached, NotInCollege
 from app.utils.auth import get_current_admin, require_roles
@@ -36,7 +38,10 @@ def parse_csv(file: UploadFile) -> list[dict]:
     try:
         # Excel starts its UTF-8 files with a mark that is not part of the text.
         text = content.decode("utf-8-sig")
-        rows = list(csv.DictReader(io.StringIO(text)))
+        # Spreadsheets in many countries separate the cells with a semicolon.
+        first = text.partition("\n")[0]
+        comma = ";" if first.count(";") > first.count(",") else ","
+        rows = list(csv.DictReader(io.StringIO(text), delimiter=comma))
     except (UnicodeDecodeError, csv.Error):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -48,6 +53,22 @@ def parse_csv(file: UploadFile) -> list[dict]:
             detail=f"Too many rows (max {MAX_CSV_ROWS})",
         )
     return rows
+
+
+def _in_words(error: Exception) -> str:
+    """What is wrong with a row, for the person who typed it."""
+    text = str(error)
+    if isinstance(error, KeyError):
+        return f"the column {error.args[0]} is missing"
+    if isinstance(error, (TypeError, AttributeError)):
+        return "the row has fewer cells than the first line"
+    if match := re.match(r"invalid literal for int\(\).*: (.*)$", text):
+        found = match[1].strip("'\"")
+        return f"{found} is not a whole number" if found else "a number is missing"
+    if match := re.match(r"'?(.*?)'? is not a valid (Room|Group)Type", text):
+        kinds = RoomType if match[2] == "Room" else GroupType
+        return f"{match[1] or 'an empty type'} is not one of {', '.join(k.value for k in kinds)}"
+    return text
 
 
 def _atomic_import(db: Session, rows: list[dict], build) -> dict:
@@ -63,8 +84,8 @@ def _atomic_import(db: Session, rows: list[dict], build) -> dict:
     for i, row in enumerate(rows, start=2):
         try:
             pending.append(build(row))
-        except (KeyError, ValueError, TypeError) as e:
-            errors.append({"row": i, "error": str(e)})
+        except (KeyError, ValueError, TypeError, AttributeError) as e:
+            errors.append({"row": i, "error": _in_words(e)})
 
     if errors:
         raise HTTPException(
@@ -216,6 +237,59 @@ def import_subjects(
             requires_lab=row.get("requires_lab", "false").lower() == "true",
             requirements_json=_optional_json(row, "requirements_json"),
         )
+
+    return _atomic_import(db, rows, build)
+
+
+@router.post("/assignments")
+def import_assignments(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin)
+):
+    """Who teaches what, by class name, subject code and the teacher's email."""
+    rows = parse_csv(file)
+    classes = {g.name.lower(): g for g in db.scalars(
+        select(StudentGroup).where(StudentGroup.is_active.is_(True)))}
+    subjects = {s.subject_code.lower(): s for s in db.scalars(
+        select(Subject).where(Subject.is_active.is_(True)))}
+    teachers = {f.email.lower(): f for f in db.scalars(
+        select(Faculty).where(Faculty.is_active.is_(True)))}
+    used = {(a.subject_id, a.group_id, a.batch_number or 0, a.period_number or 0)
+            for a in db.scalars(select(SubjectAssignment))}
+
+    def named(known: dict, row: dict, column: str, what: str):
+        wanted = row[column].strip()
+        if wanted.lower() not in known:
+            raise ValueError(f"{what} {wanted} is not in the list yet")
+        return known[wanted.lower()]
+
+    def number(row: dict, column: str, low: int, high: int) -> int | None:
+        cell = (row.get(column) or "").strip()
+        if not cell:
+            return None
+        if not low <= int(cell) <= high:
+            raise ValueError(f"{column} must be between {low} and {high}")
+        return int(cell)
+
+    def build(row):
+        group = named(classes, row, "class", "class")
+        subject = named(subjects, row, "subject_code", "subject")
+        teacher = (named(teachers, row, "teacher_email", "teacher")
+                   if (row.get("teacher_email") or "").strip() else None)
+        batch = number(row, "batch", 1, 50)
+        period = number(row, "lab_period", 1, 50)
+        place = (subject.id, group.id, batch or 0, period or 0)
+        if place in used:
+            raise ValueError(f"{group.name} already has {subject.subject_code}"
+                             + (f" for batch {batch}" if batch else ""))
+        used.add(place)
+        return SubjectAssignment(
+            group_id=group.id, subject_id=subject.id,
+            faculty_id=teacher.id if teacher else None,
+            weekly_hours=number(row, "weekly_hours", 1, 40) or subject.hours_per_week,
+            tutorial_hours=number(row, "tutorial_hours", 0, 40),
+            batch_number=batch, period_number=period)
 
     return _atomic_import(db, rows, build)
 

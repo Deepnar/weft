@@ -97,6 +97,7 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → d1e5b7f3a920   admins.name is no longer unique
    → e4a7c2d9b651   timetable_batches.live
    → f3b8d1c6a745   colleges, college_id on every table, codes unique per college (DD-055)
+   → a9c4e2f71d38   admins.student_group_id (a student's class)
 ```
 
 There are **27 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `colleges`, `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
@@ -117,6 +118,7 @@ The listings below leave it out. `rooms.room_code`, `subjects.subject_code` and 
 within a college; `admins.email` is unique everywhere, because signing in asks for nothing else.
 Columns that say who did something (`created_by`, `triggered_by`, `admin_id` and the like) become NULL
 when that account is deleted. `admins.email_confirmed_at` is set by the link in the confirmation email.
+`admins.student_group_id` is the class a student chose with `PUT /my/class` after joining.
 
 `app/tenancy.py` applies this. A session carries its college in `session.info["college"]`: ORM
 statements are limited to it, new rows are stamped, and a reference to a row of another college is
@@ -710,7 +712,7 @@ timetable-api/
 │   ├── generate.py                  # GET /generate (list runs), POST /generate, GET /generate/{id}/status
 │   ├── groups.py                    # /groups CRUD (incl. PUT /groups/{id})
 │   ├── history.py                   # /history CRUD
-│   ├── import_csv.py                # POST /import/{rooms,faculty,groups,subjects}
+│   ├── import_csv.py                # POST /import/{rooms,faculty,groups,subjects,assignments}
 │   ├── instances.py                 # /instances/{generation_id}, /{instance_id}/{slots,select,publish}
 │   ├── profiles.py                  # /profiles CRUD + /combine + /combinations (list/resolve)
 │   ├── reset.py                     # POST /reset, GET /reset/log
@@ -744,11 +746,12 @@ timetable-api/
 │   ├── create_admin.py              # college from the command line, or a password reset
 │   ├── anonymise_import.py          # invented names for the tracked import data
 │   ├── seed_demo.py                 # Fernhill with accounts and a published timetable, for development
+│   ├── landing_week.py              # writes the planned week the landing page shows
 │   ├── golden_test.py               # plans real grids, fails on regression
 │   ├── synthetic_problem.py         # problems with a known answer, used by the tests
 │   └── generate_tcet_import.py, import_tcet.py, cell_parser.py, build_synthetic_branches.py
 ├── tests/
-│   ├── conftest.py                  # FastAPI TestClient over in-memory SQLite
+│   ├── conftest.py                  # FastAPI TestClient over a temporary SQLite file
 │   ├── test_runner.py               # @suite / @test decorators, seed_minimal()
 │   └── test_settings_and_assignments.py
 └── utils/
@@ -760,8 +763,9 @@ frontend/                            # Weft, the Next.js 16 web app (DD-017, DD-
 ├── Dockerfile                       # multi-stage standalone image (bakes the NEXT_PUBLIC_* values)
 └── src/
     ├── app/
-    │   ├── login, register          # AuthFrame; demo sign-in buttons when NEXT_PUBLIC_DEMO=true
-    │   ├── error.tsx, not-found.tsx
+    │   ├── (site)/                  # public: landing page, help (guide, questions, limits, …), legal
+    │   ├── (account)/               # login, sign-up, join/[code], forgot-password, new-password, confirm-email
+    │   ├── sitemap, robots, manifest, opengraph-image, error.tsx, not-found.tsx
     │   └── (app)/                   # signed-in pages, inside ProtectedShell
     │       ├── dashboard            # published weeks as strips, what needs attention
     │       ├── plan, plan/[id]      # many classes together: progress, options, publish
@@ -774,9 +778,9 @@ frontend/                            # Weft, the Next.js 16 web app (DD-017, DD-
     │       ├── my-schedule, my-timetable          # teacher and student week
     │       └── notifications, account
     ├── components/                  # ResourcePage, WeekStrip, PageHeader, Confirm, layout/, ui/
-    ├── features/                    # timetable/, rules/ (RuleEditor), setup/ (HoursEditor)
+    ├── features/                    # landing/, timetable/, rules/ (RuleEditor), setup/ (HoursEditor), college/
     ├── hooks/use-resources.ts       # TanStack Query reads
-    └── lib/                         # api, auth, roles (navigation per role), rules, dyes, types
+    └── lib/                         # api, auth, roles (navigation per role), site (public pages), rules, dyes, types
 ```
 
 The `engine/` tree intentionally does **not** have a `conflict_detector.py` or
@@ -897,6 +901,9 @@ GET    /profiles/{id}                  Get one profile
 POST   /profiles                       Create profile (created_by = current admin)
 PUT    /profiles/{id}                  Update profile
 DELETE /profiles/{id}                  Soft delete (is_archived=true, is_active=false)
+
+POST   /profiles/for-classes           A setup for every class that has lessons and none yet:
+                                        # its subjects and teachers, all rooms, the hours sent
 
 GET    /profiles/{id}/resources        List resources attached to a profile
 POST   /profiles/{id}/resources        Add a resource (room / faculty / group / subject)
@@ -1110,7 +1117,7 @@ make one row per person, naming the classes that concern them.
 answers "is there class on date X": for a given date it picks the winning
 override per slot — a permanent change applies every date, a TEMP window wins
 inside its `date_from`/`date_to`, a SWAP exchanges the two slots' faculty/room,
-and a covered slot reports the new teacher/room. The `/my/*` endpoints accept
+and a covered slot reports the new teacher/room. A student picks a class from `GET /my/classes` with `PUT /my/class`. The `/my/*` endpoints accept
 `?date=YYYY-MM-DD` and `/my/today` resolves against today, so the day card is
 truthful after mid-year edits.
 

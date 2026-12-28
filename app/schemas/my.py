@@ -21,6 +21,10 @@ class MyGroup(BaseModel):
     semester: int | None = None
 
 
+class MyClass(BaseModel):
+    group_id: int
+
+
 class MySlot(BaseModel):
     """One slot with every name resolved."""
     id: int
@@ -59,8 +63,7 @@ class MyScheduleResponse(BaseModel):
 class MyTimetableResponse(BaseModel):
     """The caller's group published timetable (student portal).
 
-    ``group`` is None when the student account's email matches no
-    ``StudentGroup.student_email``; the UI then shows an empty state.
+    ``group`` is None until the student has chosen a class; the UI then asks.
     """
     group: MyGroup | None
     slots: list[MySlot]

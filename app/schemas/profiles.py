@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from ..models.profiles import ScopeType, ResourceType, ParamType
 from typing import Optional
 from datetime import datetime
@@ -44,6 +44,18 @@ class ProfileParameterCreate(BaseModel):
     param_value: str
     param_type: ParamType
     description: Optional[str] = None
+
+class SetupsForClasses(BaseModel):
+    """The hours every class without a setup gets."""
+    academic_year: str = Field(min_length=4, max_length=20)
+    parameters: list[ProfileParameterCreate] = Field(min_length=1, max_length=20)
+
+
+class SetupsMade(BaseModel):
+    created: int
+    # Classes nobody teaches yet: there is nothing to set up.
+    without_lessons: list[str]
+
 
 class ProfileParameterResponse(BaseModel):
     id: int
