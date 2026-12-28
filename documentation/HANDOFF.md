@@ -81,14 +81,13 @@ Done (DD-047, DD-051). The app was redesigned as Weft; `design-system.md` descri
 3. **Construct-then-repair LNS** (A11) — greedy constructs; CP-SAT re-optimises small
    neighbourhoods. **Never post-filter a CP-SAT answer.**
 
-### Release readiness (not started)
+### Release readiness
 
-- GitHub Actions: backend tests, frontend typecheck and build.
-- Full compose stack from scratch in a browser: login, generate, view, compare, publish, export.
-  Compose publishes fixed ports, has a placeholder `SECRET_KEY`, and the backend image lacks
-  `scripts/`, so there is no demo seed inside the container.
+Done: CI workflow, one-command Docker setup with the demo college, README.
+
+
 - Older commits still contain real staff names and the scraped notes (DD-050).
-- README rewrite with screenshots of demo data; free hosting for the demo.
+- Free hosting for the demo.
 
 ### Phase 7 — Security hardening
 

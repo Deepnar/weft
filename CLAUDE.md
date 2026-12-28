@@ -9,7 +9,7 @@ institutions. It manages schedulable resources, runs a constraint-driven solver 
 candidate timetables, and lets an admin select and publish one. It is the product itself, not a
 microservice for another ERP. Current checkpoint: greedy and OR-Tools (CP-SAT) solvers working,
 data-driven constraint registry, soft-constraint scoring, opt-in async generation (Celery/Redis);
-a frontend is planned (see `documentation/`).
+the web app, Weft, is in `frontend/` (look and rules in `documentation/design-system.md`).
 
 ## Environment & commands
 
@@ -97,8 +97,7 @@ middleware found; `get_db` takes over the session it opened.
   (`app/database.py`) and use `mapped_column`; schemas split `Create`/`Update`/`Response`.
 - **Registering a new table:** define the model, export it from `app/models/__init__.py` (so
   `Base.metadata` and Alembic autogenerate see it), then create a migration. The Alembic history is a
-  single linear chain (`aeaadc4f2374 → e47081302c4e → 0d633dc08f98 → 0f8db8a263c5 → e5f8a91c0d4e →
-  d3f5a7c9e1b2`).
+  single linear chain, listed in §3 of the architecture document.
 - There are **26 tables**.
 - No linter/formatter is enforced; PEP 8, 4-space indent. Commits follow the standing rules below.
 
