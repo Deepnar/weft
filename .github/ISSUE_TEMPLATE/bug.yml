@@ -22,7 +22,7 @@ body:
     id: install
     attributes:
       label: How do you run it?
-      options: [Docker, From source, The online demo]
+      options: [Docker, From source, The website]
     validations:
       required: true
   - type: textarea

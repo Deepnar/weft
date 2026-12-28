@@ -21,6 +21,7 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
+  agentRules: false,
   headers: async () => [{
     source: "/:path*",
     headers: [

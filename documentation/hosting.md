@@ -1,26 +1,27 @@
-# Put a public demo online for free
+# Put Weft online for free
 
-Two services, no card needed for either: **Neon** holds the database, **Vercel** runs the API and the
-web app. Limits below were read in December 2026. Use demo data only: the demo passwords are public, and
-`PUBLIC_DEMO` keeps one visitor from spoiling it for the next.
+Two services, no card needed for either: **Neon** holds the database, **Vercel** runs the API and the web
+app. Limits below were read in December 2026. A third, for password emails, is optional.
 
 | Service | Free plan | What happens when idle |
 |---|---|---|
-| [Neon](https://neon.com) | 1 GB, 100 compute hours a month | sleeps after 5 minutes, wakes in under a second |
+| [Neon](https://neon.com) | 1 GB for each project, 100 compute hours a month | sleeps after 5 minutes, wakes in under a second |
 | [Vercel Hobby](https://vercel.com) | personal, non-commercial; a request may take 300 seconds | the first request afterwards is slower |
+| [Brevo](https://www.brevo.com/free-smtp-server) (optional) | 300 emails a day | |
+
+These steps follow the services' documentation and have not been tried on them yet.
 
 ## 1. Database
 
 1. Sign in to <https://neon.com> with GitHub. Create a project called `weft`, region **AWS US East 1
    (N. Virginia)**, which is where Vercel runs functions unless told otherwise.
 2. Press **Connect**, switch **Connection pooling** off, and note host, database, user and password.
-3. On your computer, in this repository, create the tables and the demo college:
+3. On your computer, in this repository, create the tables:
 
    ```bash
    export DB_HOST=ep-….aws.neon.tech DB_PORT=5432 DB_NAME=neondb DB_USER=neondb_owner PGSSLMODE=require
    read -rs "DB_PASSWORD?Neon password: " && export DB_PASSWORD   # zsh; in bash: read -rsp "Neon password: " DB_PASSWORD
    uv run alembic upgrade head
-   uv run python -m scripts.seed_demo
    ```
 
    Close that terminal afterwards, so later commands do not reach the online database.
@@ -39,33 +40,54 @@ On <https://vercel.com/new>, import the repository.
   | `PGSSLMODE` | `require` |
   | `SECRET_KEY` | the output of `openssl rand -hex 32` |
   | `ENV` | `production` |
-  | `PUBLIC_DEMO` | `true`: strangers may plan, publish and move lessons, not touch accounts or college data |
-  | `REDIS_ENABLED`, `EMAIL_ENABLED` | `false` |
-  | `CORS_ORIGINS` | `https://weft.vercel.app`, corrected in step 4 |
+  | `SHOW_DOCS`, `REDIS_ENABLED`, `EMAIL_ENABLED` | `false` |
+  | `SIGN_UP` | `open`, or `closed` once your own college exists |
+  | `PLANS_PER_DAY` | `30`: plans one college may make a day |
+  | `MAX_RECORDS` | `2000`: records of each kind one college may have |
+  | `CORS_ORIGINS`, `WEB_URL` | `https://weft.vercel.app`, corrected in step 4 |
 
 Deploy, then open `https://<its address>/health`. It should answer `ok`.
 
 ## 3. Web app
 
-Import the same repository a second time.
+Import the same repository a second time, as project `weft` with **Root directory** `frontend`.
 
-- **Project name** `weft`, **Root directory** `frontend`.
-- **Environment variables:** `NEXT_PUBLIC_API_URL` = the address of the API, without a slash at the
-  end; `NEXT_PUBLIC_DEMO` = `true`.
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | the address of the API, without a slash at the end |
+| `NEXT_PUBLIC_SITE_URL` | the address of this site, corrected in step 4 |
+| `NEXT_PUBLIC_OPERATOR` | who runs the site. The privacy page and the terms name them |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | an address you are willing to publish. Empty: people are sent to GitHub |
+| `NEXT_PUBLIC_HOSTS` | `Vercel and Neon, in the United States` |
 
 ## 4. Join them
 
-In the `weft-api` project, set `CORS_ORIGINS` to the address the web app got, without a slash at the
-end, and redeploy. Open the web app and choose **Administrator**.
+1. In `weft-api`, set `CORS_ORIGINS` and `WEB_URL` to the address the web app got, without a slash at
+   the end. In `weft`, set `NEXT_PUBLIC_SITE_URL` to the same. Redeploy both.
+2. Open the site, create a college with the example, plan it and publish.
+3. Read the privacy page and the terms as they now appear. They are written for this software but **no
+   lawyer has checked them**. If real colleges sign up, have that done.
 
 From then on, every push to `main` puts the new version online. A change to the database is the
 exception: run `uv run alembic upgrade head` with the Neon values first.
 
-To put the demo back as it was, run `uv run python -m scripts.seed_demo --reset` with the Neon values.
+## Forgotten passwords
 
-## For a real college
+They need a mail server. With a Brevo account, create an SMTP key, confirm a sender address, and add to
+`weft-api`: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` and `SMTP_PASSWORD` from
+Brevo, `SMTP_FROM` the sender. Leave `EMAIL_ENABLED=false`: with it, publishing sends mail to addresses
+that strangers typed. Without a mail server the site says so, and an administrator sets new passwords.
 
-Use the containers on a server of your own, behind HTTPS: `DEMO=false`, your own `SECRET_KEY` and
-`POSTGRES_PASSWORD`, `ENV=production`, `SHOW_DOCS=false`, backups of the database, and `CORS_ORIGINS` and
-`NEXT_PUBLIC_API_URL` set to the real addresses. Set `FORWARDED_ALLOW_IPS` to the proxy's address, so
-the sign-in limit counts visitors and not the proxy.
+## Backups
+
+Neon's free plan can only go back 6 hours. For a copy of your own, with the values of step 1:
+`PGPASSWORD=$DB_PASSWORD pg_dump -h $DB_HOST -U $DB_USER $DB_NAME > weft.sql`. The privacy page says
+copies are gone within 30 days, so delete old ones.
+
+## On your own server
+
+Use the containers behind HTTPS, with your own `SECRET_KEY` and `POSTGRES_PASSWORD`, `ENV=production`,
+`SHOW_DOCS=false` and backups of the database. The web app must be built with your addresses, because
+they become part of its pages: give the `NEXT_PUBLIC_*` values above as build arguments, and set
+`CORS_ORIGINS` and `WEB_URL` to match. Set `FORWARDED_ALLOW_IPS` to the proxy's address, so the sign-in
+limit counts visitors and not the proxy.

@@ -5,8 +5,8 @@ What is missing, most useful first. Background for each decision (DD-…) is in
 
 ## Next
 
-- **CSV import screen.** The API can check and load rooms, teachers, classes, subjects and
-  assignments from CSV; the web app has no page for it.
+- **Accounts for all teachers at once.** An administrator makes them one by one.
+- **PDF files that a screen reader can follow.**
 - **Every class setting on screen.** Some, such as the solver's time limit, can only be changed
   through the API.
 - **Two teachers sharing one subject.** The data can hold the share, the planner ignores it (DD-032).

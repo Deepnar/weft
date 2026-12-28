@@ -12,11 +12,6 @@ fi
 echo "[entrypoint] applying pending migrations"
 alembic upgrade head
 
-if [ "$DEMO" = "true" ]; then
-    echo "[entrypoint] adding the demo college if the database is empty"
-    python -m scripts.seed_demo --if-empty
-fi
-
 if [ -n "$ADMIN_EMAIL" ] && [ -n "$ADMIN_PASSWORD" ]; then
     python -m scripts.create_admin "$ADMIN_EMAIL" --if-missing
 fi

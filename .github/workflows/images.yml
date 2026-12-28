@@ -37,13 +37,13 @@ jobs:
         with:
           ref: ${{ env.SHA }}
       - run: docker compose build
-      - name: Start everything, with the demo college
+      - name: Start everything and make a college
         run: |
           docker compose up -d --wait --wait-timeout 240 || { docker compose logs --tail 100; exit 1; }
           curl -fsS http://localhost:8000/health
           curl -fsS http://localhost:3000/login | grep -q Weft
-          curl -fsS http://localhost:8000/auth/login -H 'Content-Type: application/json' \
-            -d '{"email":"admin@fernhill.example.edu","password":"fernhill-demo"}' | grep -q access_token
+          curl -fsS http://localhost:8000/auth/sign-up -H 'Content-Type: application/json' \
+            -d '{"college":"Check","name":"Check","email":"check@example.com","password":"only-for-this-check","sample":true}' | grep -q access_token
       - name: Push
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
