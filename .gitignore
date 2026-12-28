@@ -48,7 +48,11 @@ rough_plan.md
 # script embeds the extracted shape; sample/ is not read at runtime.
 sample/
 
-# TCET website crawl archives (raw downloads + extracted page text). They hold
-# personal emails, phone numbers and result registers, so they stay local-only.
+# The college website crawl and the notes written from it. They name real people
+# and hold contact details and result registers, so they stay local-only. The
+# tracked info/import/ is the same data with invented names
+# (scripts/anonymise_import.py); info/private/ keeps the originals.
 info/raw/
 info/text/
+info/private/
+info/0*

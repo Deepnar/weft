@@ -1,0 +1,968 @@
+{
+ "faculty": [
+  {
+   "name": null,
+   "initials": [
+    "AA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AAD"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AB"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Aarti Bapat; Dr. Ajay Bapat; Ms. Aarti Bose"
+  },
+  {
+   "name": null,
+   "initials": [
+    "AD"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Ajay Dalvi; Ms. Aarti Dutta"
+  },
+  {
+   "name": null,
+   "initials": [
+    "ADM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "ADSA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AIML"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AM"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Ajay A. Menon; Ms. Aarti Menon"
+  },
+  {
+   "name": null,
+   "initials": [
+    "AMP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "ANS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Ajay Sathe; Ms. Aarti Sathe"
+  },
+  {
+   "name": null,
+   "initials": [
+    "AP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Aarti Phadke; Mr. Ajay Phadke; Ms. Aarti Parekh"
+  },
+  {
+   "name": null,
+   "initials": [
+    "APM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "ARS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Ajay Sathe; Ms. Aarti Sen; Ms. Aarti Sathe"
+  },
+  {
+   "name": null,
+   "initials": [
+    "ATD"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AVR"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "AW"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CB"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CCF"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CG"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CNS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "COA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "COGC"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "CSS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "DA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "DME"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "DMS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "DSA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "EDC"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "FM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "HPK"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "IEM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "IIS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "IOT"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "IS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "JAVA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "JB"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "JKP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "JM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "KG"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "KOM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "MCA"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "MS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Manoj Sathe; Mr. Manoj Sen; Mr. Manoj G. Sathe"
+  },
+  {
+   "name": null,
+   "initials": [
+    "NB"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Naveen Bapat; Ms. Nandini Bose"
+  },
+  {
+   "name": null,
+   "initials": [
+    "NEP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Naveen P. Phadke; Dr. Naveen Phadke"
+  },
+  {
+   "name": null,
+   "initials": [
+    "NLP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "NP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Naveen P. Phadke; Dr. Naveen Phadke"
+  },
+  {
+   "name": null,
+   "initials": [
+    "OK"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "OOPM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "PD"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Ms. Payal Dalvi; Ms. Payal Dutta"
+  },
+  {
+   "name": null,
+   "initials": [
+    "PEII"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "PK"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Pranav Khanna; Ms. Payal Khanna; Ms. Payal Kelkar"
+  },
+  {
+   "name": null,
+   "initials": [
+    "PP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Pranav Phadke; Ms. Payal Phadke"
+  },
+  {
+   "name": null,
+   "initials": [
+    "RB"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Radha Bapat; Dr. Radha Bose; Ms. Radha G. Bapat"
+  },
+  {
+   "name": null,
+   "initials": [
+    "RD"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "RE"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "RK"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "RP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Rajeev Parekh; Mr. Rajeev Phadke"
+  },
+  {
+   "name": null,
+   "initials": [
+    "RSD"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "RSH"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "SAS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sarita K. Sen; Mr. Sameer Sathe"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SB"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sameer Bose; Dr. Sameer Bapat; Mr. Sameer G. Bapat"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SC"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sameer Chitre; Mr. Sameer Chopra; Mr. Sameer G. Chitre"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SCP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "SD"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sameer Dutta; Dr. Sameer Dalvi; Mr. Sameer G. Dalvi"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SET"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "SJ"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sameer Jain; Mrs. Deepa Jain; Mrs. Jaya Jain"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SK"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sameer Kelkar; Dr. Sameer Khanna; Mr. Sameer G. Kelkar"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SKH"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "SM"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sarita Menon; Mr. Sameer Menon; Mrs. Sarita Malik"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SN"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Sameer Nadkarni; Mr. Sameer Nanda"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SP"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sarita Phadke; Mr. Sameer Phadke; Mr. Sameer Parekh"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sarita K. Sen; Dr. Sameer Sen; Dr. Sarita Sen"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SSH"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "SUS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Sarita N. Sen; Mr. Sameer G. Sen"
+  },
+  {
+   "name": null,
+   "initials": [
+    "SV"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Mr. Sameer Vaidya; Mrs. Charu Vaidya; Mrs. Maya M. Varma"
+  },
+  {
+   "name": null,
+   "initials": [
+    "TBRM"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "TOC"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "TRPW"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "VB"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "VH"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "VN"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Dr. Varsha Nadkarni; Mr. Vivek Nanda"
+  },
+  {
+   "name": null,
+   "initials": [
+    "VNS"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "VS"
+   ],
+   "_note": "ambiguous initial — multiple candidates in glossary",
+   "candidates": "Cdr. Vivek P. Sathe; Mr. Vivek Sathe; Mr. Vivek Sen"
+  },
+  {
+   "name": null,
+   "initials": [
+    "VY"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "WE"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": null,
+   "initials": [
+    "WP"
+   ],
+   "_note": "unresolved initial",
+   "candidates": null
+  },
+  {
+   "name": "Mr. Ajay Chitre",
+   "initials": [
+    "AC"
+   ],
+   "department_code": "ES&H"
+  },
+  {
+   "name": "Ms. Aarti Jain",
+   "initials": [
+    "AJ"
+   ]
+  },
+  {
+   "name": "Ms. Aarti Nadkarni",
+   "initials": [
+    "AN"
+   ],
+   "department_code": "ES&H"
+  },
+  {
+   "name": "Dr. Ajay Roy",
+   "initials": [
+    "AR"
+   ],
+   "department_code": "EXTC"
+  },
+  {
+   "name": "Mr. Ajay Thomas",
+   "initials": [
+    "AT"
+   ],
+   "department_code": "ES&H"
+  },
+  {
+   "name": "Dr. Aarti K. Vaidya",
+   "initials": [
+    "AV"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Bhavna Malik",
+   "initials": [
+    "BM"
+   ],
+   "department_code": "ES&H"
+  },
+  {
+   "name": "Ms. Deepa Jain",
+   "initials": [
+    "DJ"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Farah Sen",
+   "initials": [
+    "FS"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Dr. Girish Jain",
+   "initials": [
+    "GJ"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Mr. Girish Sen",
+   "initials": [
+    "GS"
+   ]
+  },
+  {
+   "name": "Ms. Harsha Sen",
+   "initials": [
+    "HS"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Jaya Thomas",
+   "initials": [
+    "JT"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Kirti Dutta",
+   "initials": [
+    "KD",
+    "KRD"
+   ]
+  },
+  {
+   "name": "Ms. Kirti Parekh",
+   "initials": [
+    "KP"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Dr. Leela Jadhav",
+   "initials": [
+    "LJ"
+   ],
+   "department_code": "EXTC"
+  },
+  {
+   "name": "Dr. Lalit Sen",
+   "initials": [
+    "LS"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Maya Gokhale",
+   "initials": [
+    "MG"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Maya Sen",
+   "initials": [
+    "MIS"
+   ]
+  },
+  {
+   "name": "Ms. Nandini Bose",
+   "initials": [
+    "NIB"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Nandini Walia",
+   "initials": [
+    "NW"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Payal Chopra",
+   "initials": [
+    "PC"
+   ],
+   "department_code": "EXTC"
+  },
+  {
+   "name": "Mr. Pranav Menon",
+   "initials": [
+    "PM"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Dr. Rajeev Anand",
+   "initials": [
+    "RA"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Radha K. Malik",
+   "initials": [
+    "RKM"
+   ],
+   "department_code": "EXTC"
+  },
+  {
+   "name": "Dr. Radha Nanda",
+   "initials": [
+    "RN"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Sarita Ghosh",
+   "initials": [
+    "SG"
+   ],
+   "department_code": "IT"
+  },
+  {
+   "name": "Ms. Sarita Parekh",
+   "initials": [
+    "SIP"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Dr. Sarita K. Sen",
+   "initials": [
+    "SKS"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Dr. Sarita K. Lobo",
+   "initials": [
+    "SL"
+   ]
+  },
+  {
+   "name": "Ms.Sarita P. Sathe",
+   "initials": [
+    "SPS"
+   ]
+  },
+  {
+   "name": "Sarita Ranade",
+   "initials": [
+    "SR"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Tara Nanda",
+   "initials": [
+    "TN"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Ms. Tara Sen",
+   "initials": [
+    "TS"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Dr. Tushar Ullal",
+   "initials": [
+    "TU"
+   ],
+   "department_code": "ES&H"
+  },
+  {
+   "name": "Dr. Umesh Nadkarni",
+   "initials": [
+    "UN"
+   ]
+  },
+  {
+   "name": "Mr. Vivek Jain",
+   "initials": [
+    "VJ"
+   ],
+   "department_code": "COMP"
+  },
+  {
+   "name": "Mr. Vivek V. Phadke",
+   "initials": [
+    "VP"
+   ],
+   "department_code": "ES&H"
+  }
+ ]
+}

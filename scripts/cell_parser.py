@@ -11,7 +11,7 @@ on import). Positional parsing rules (Phase 4, DD-044):
   (VK, LJS, RS, HP, MP-as-initial), turning real parallel windows into
   "shared-faculty" windows that can never co-locate.
 - **Subject** is the FIRST legend-code token in label order, long forms
-  included: "IIS MP 608" is the IIS lecture taught by MP (Quill Selwyn),
+  included: "IIS MP 608" is the IIS lecture taught by MP (Manoj Phadke),
   not an MP lecture — the initial MP collides with the Microprocessor code.
 - **Faculty** in non-lab cells are the initial-like tokens BETWEEN the subject
   token and the room, still gated by the known-initials set so elective
@@ -26,7 +26,7 @@ _ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
 def _initials_tokens(paren: str) -> set:
     """Faculty-initial tokens inside a legend paren, e.g. "(SuS / NW)".
 
-    A paren may hold initial/name pairs ("TN = Farid Merrow"), bare initials
+    A paren may hold initial/name pairs ("TN = Tushar Nanda"), bare initials
     ("LJS, PM"), or a plain word ("online", "multi-faculty"). Return the
     initials only.
     """
@@ -171,7 +171,7 @@ def parse_cell(entry, legend_codes, legend_initials, glossary_initials):
         cell["faculty"] = fac
     # subject: the FIRST legend-code token in label order, scanning the full
     # token set (long forms included). "IIS MP 608" is the IIS lecture taught
-    # by MP (Quill Selwyn) — the old short-form scan never saw "IIS" and
+    # by MP (Manoj Phadke) — the old short-form scan never saw "IIS" and
     # mis-took the faculty initial MP (also a legend code) as the subject,
     # inflating MP's demand to 6h and dropping IIS's lectures entirely.
     subj_match = None

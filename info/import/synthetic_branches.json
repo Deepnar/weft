@@ -1,0 +1,2402 @@
+{
+ "generated_from": "COMP real roster scale",
+ "faculty": [
+  {
+   "department_code": "COMP",
+   "name": "Dr. Radha R. Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Sameer Roy"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Rajeev Tambe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Vivek Khanna"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Sarita Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Harsha P. Phadke"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Rajeev Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Vivek Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mrs. Leela Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mrs. Varsha Kelkar"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mrs. Deepa Jain"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Lalit Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Farah Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Sarita Anand"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Tara Nanda"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Deepa Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Payal Dalvi"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer G. Bapat"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Ajay Dalvi"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Aarti Parekh"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mrs. Varsha Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Aarti Roy"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer Menon"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer G. Parekh"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Pranav Menon"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer H. Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Radha G. Bapat"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Vivek Jain"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Nandini Walia"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Girish Jain"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Rajeev Sen"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Varsha Gokhale"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Pranav Sathe"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Sameer Vaidya"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Dinesh V. Parekh"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Dr. Manoj Phadke"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Kirti Phadke"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Ms. Varsha Bapat"
+  },
+  {
+   "department_code": "COMP",
+   "name": "Mr. Kunal Sathe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Sarita Jadhav"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Nandini Sathe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Payal Ghosh"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Radha Malik"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Aarti G. Phadke"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Ajay Anand"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Omkar Khanna"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Sarita Bose"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Manoj Khanna"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Girish Phadke"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Maya Parekh"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Radha Tambe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Aarti Gokhale"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Sarita G. Sathe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Vivek Dalvi"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Aarti Dalvi"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Varsha Bose"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Radha Sen"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Sarita Roy"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Radha Nadkarni"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Radha Dutta"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Payal G. Kelkar"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Kirti Nanda"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Kunal Thomas"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Ajay Kelkar"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Payal Menon"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Naveen Kelkar"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Deepa Furtado"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Naveen Parekh"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Rajeev G. Sen"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Radha Anand"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Radha Dalvi"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Ila Nanda"
+  },
+  {
+   "department_code": "IT",
+   "name": "Dr. Kirti Ghosh"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Kirti Fadnis"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Payal Tambe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mr. Radha Nadkarni"
+  },
+  {
+   "department_code": "IT",
+   "name": "Mrs. Aarti G. Sathe"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Ila Kelkar"
+  },
+  {
+   "department_code": "IT",
+   "name": "Ms. Radha Vaidya"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Sarita Jain"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Hemant Kelkar"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Sarita G. Parekh"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Harsha Hazare"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Gauri Phadke"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Radha Menon"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Manoj Hora"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Varsha Phadke"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Rajeev Jain"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Radha Kelkar"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Kirti Irani"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Sarita Thomas"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Payal Hazare"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Pranav Malik"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Nandini Chopra"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Nandini Ghosh"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Sameer I. Sathe"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Deepa Hazare"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Girish Phadke"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Naveen Dalvi"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Payal Parekh"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Nandini Sen"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Sarita Gokhale"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Kirti Jadhav"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Tushar Tambe"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Payal Inamdar"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Sameer G. Menon"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Sameer G. Malik"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Ishaan Roy"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Aarti H. Sathe"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Nandini Ranade"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Nandini Phadke"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Payal Jadhav"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Radha G. Dutta"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Deepa Parekh"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mr. Kunal Phadke"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Dr. Tushar Malik"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Tara Ghosh"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Mrs. Nandini Jain"
+  },
+  {
+   "department_code": "EXTC",
+   "name": "Ms. Sarita G. Malik"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Sarita Tambe"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Manoj Vaidya"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Ila Sen"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Manoj G. Sen"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Kirti Nanda"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Tushar Khanna"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Sameer G. Dutta"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Nandini G. Sen"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Aarti Wagle"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Sameer J. Sathe"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Sarita G. Jadhav"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Kirti G. Phadke"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Pranav Nanda"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Kirti Chitre"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Radha Thomas"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Yamini Wagle"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Aarti Jadhav"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Sarita Dutta"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Sarita H. Parekh"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Sarita G. Ranade"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Sarita Nanda"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Nandini Roy"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Manoj Fadnis"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Radha Ranade"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Rajeev Jain"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Nandini Fadnis"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Omkar Khanna"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Ajay Sen"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Sarita Nadkarni"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Sarita Chitre"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Yamini Dutta"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Sarita Hazare"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Kirti Vaidya"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Ila Hazare"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Rajeev Gokhale"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mrs. Manoj Hora"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Kirti H. Phadke"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Mr. Dinesh Thomas"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Dr. Ajay Parekh"
+  },
+  {
+   "department_code": "E&CS",
+   "name": "Ms. Sarita G. Nadkarni"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Ajay Vaidya"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Yash Bapat"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Hemant Roy"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Sameer G. Khanna"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Rajeev Bose"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Radha Roy"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Deepa Bapat"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Radha Jadhav"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Deepa Sen"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Rajeev Apte"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Radha Sathe"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Maya Ghosh"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Sameer H. Parekh"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Deepa Sen"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Sameer H. Dutta"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Payal G. Dalvi"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Naveen Walia"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Manoj Menon"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Nandini Dutta"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Kirti Sathe"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Ishaan Furtado"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Pranav Anand"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Ajay G. Parekh"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Ajay Gokhale"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Radha Khanna"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Kirti Malik"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Pranav Bapat"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Payal Tambe"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Deepa Bapat"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mr. Pranav G. Malik"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Aarti G. Sen"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Nandini Gokhale"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Aarti G. Jadhav"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Maya Inamdar"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Kirti Sen"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Aarti Walia"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Aarti Ranade"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Ms. Nandini G. Sathe"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Mrs. Radha Menon"
+  },
+  {
+   "department_code": "MECH",
+   "name": "Dr. Vivek Kelkar"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Deepa Bose"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Ajay G. Sathe"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Pranav Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Radha G. Sen"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Deepa Chitre"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Nandini Kelkar"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Dinesh Bapat"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Deepa Inamdar"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Vivek Parekh"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Pranav Ghosh"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Maya Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Yamini Kelkar"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Pranav Apte"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Nandini Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Aarti H. Phadke"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Hemant Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Naveen Jain"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Sarita Wagle"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Maya Kelkar"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Harsha Sathe"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Manoj Fadnis"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Radha G. Roy"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Gauri Apte"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Maya Anand"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Aarti I. Parekh"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Aarti G. Gokhale"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Sameer H. Khanna"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Pranav Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Sameer G. Bose"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Naveen Ghosh"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Kunal Bose"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Harsha G. Sen"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Ms. Radha Chitre"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Naveen Khanna"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Sarita G. Sen"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Kirti Apte"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Dr. Ajay H. Sathe"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mr. Dinesh Sen"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Ojaswi Dutta"
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "Mrs. Ojaswi Jadhav"
+  }
+ ],
+ "rooms": [
+  {
+   "department_code": "COMP",
+   "name": "606",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "326",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "304",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "609",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "324",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "325",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "513",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "532",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "608",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "718",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "COMP",
+   "name": "607",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "306",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "305",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "610",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "308",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "336",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "512",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "COMP",
+   "name": "COMP-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "323",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "601",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "204",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "IT",
+   "name": "619",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "203",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "IT",
+   "name": "220",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "IT",
+   "name": "221",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "IT",
+   "name": "617",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "612",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "711",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "IT",
+   "name": "620",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "516",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "517",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "518",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "IT",
+   "name": "IT-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "621",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "105",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "120",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "104",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "214",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "EXTC",
+   "name": "712",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "719",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "622",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "624",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "616",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "EXTC",
+   "name": "EXTC-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "114",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "109",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "605",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "108",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "604",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "E&CS",
+   "name": "E&CS-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "613",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "410",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 4
+  },
+  {
+   "department_code": "MECH",
+   "name": "320",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "313",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "614",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "713",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "MECH",
+   "name": "MECH-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "705",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "215",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 2
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "012",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 0
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "013",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 0
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "118",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "010",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 0
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "704",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "703",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "117",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-1",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-2",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-3",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-4",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-5",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-6",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-7",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-8",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-9",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-10",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-11",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-12",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-13",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 1
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-14",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 5
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-15",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 6
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-CR-16",
+   "room_type": "CLASSROOM",
+   "capacity": 80,
+   "floor": 7
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-1",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-2",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-3",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-4",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-5",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-6",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-7",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  },
+  {
+   "department_code": "CIVIL",
+   "name": "CIVIL-LAB-8",
+   "room_type": "LAB",
+   "capacity": 45,
+   "floor": 3
+  }
+ ]
+}

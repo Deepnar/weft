@@ -49,7 +49,7 @@ From the 36 published instances currently in the DB:
   Observed batch coverage sets: `(1,2,3,4)`×28, `(1,2)`×16, `(1,2,3)`×10, `(1,3)`×3, `(3,)`×3,
   `(3,4)`×2, `(1,)`×1.
 - **The same subject is taught to the same class by two different teachers**, alternating by day
-  (see `COMP-TE-D` Computer Graphics: Farid Ingram / Nikhil Joshi on alternate days).
+  (see `COMP-TE-D` Computer Graphics: Naveen Walia / Nikhil Joshi on alternate days).
   37 of 245 non-batch (subject, group) pairs have more than one assignment row.
 
 Student idle-gap rate is only 2.3%, so *compactness is not the problem*. The problem is that the
@@ -352,8 +352,8 @@ against the live DB, that is wrong.** Supply vastly exceeds demand:
 And the distribution is pathological:
 
 - **279 of 407 teachers have ZERO assignments.** 128 carry the entire college.
-- Meanwhile the busiest are **over their cap**: Dr. Stellan Ellery 33h and Ms. Corin Garrow
-  33h against a 30h limit; Ms. Farid Ingram exactly at 30h. The cap is being violated because
+- Meanwhile the busiest are **over their cap**: Dr. Sarita Phadke 33h and Ms. Payal Dalvi
+  33h against a 30h limit; Ms. Nandini Walia exactly at 30h. The cap is being violated because
   per-run caps do not compose across divisions (see A4).
 - Rooms: **145 classrooms for 36 divisions** and **60 labs** against a peak of 4 simultaneous
   batches per window. Both are 4× oversupplied.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build info/import/synthetic_branches.json — per-branch faculty + rooms.
+"""Build info/private/import/synthetic_branches.json — per-branch faculty + rooms.
 
 Teachers are branch-bound; the website publishes a full roster for COMP (~39
 members) but none for the other branches. This generator gives EVERY branch a
@@ -7,10 +7,10 @@ dedicated faculty pool the same size as COMP's real one (~40), and a per-branch
 room pool (real grid rooms + 16 classrooms on floors 1/5/6/7 + 8 labs on floor
 3), so the solver never shares a teacher across branches.
 
-COMP uses the real roster names (info/04-faculty-directory.md); the other five
+COMP uses a fixed roster of invented names; the other five
 branches get deterministic synthesized Indian engineering faculty names.
 
-Output: info/import/synthetic_branches.json (see info/import-format.md).
+Output: info/private/import/synthetic_branches.json (see info/import-format.md).
 """
 import json
 import os
@@ -19,7 +19,7 @@ import random
 HERE = os.path.dirname(os.path.abspath(__file__))
 INFO = os.path.dirname(HERE)  # the repo root's ../info? no — scripts/ is under repo root
 INFO = os.path.join(os.path.dirname(HERE))  # repo root
-INFO_DIR = os.path.join(INFO, "info", "import")
+INFO_DIR = os.path.join(INFO, "info", "private", "import")
 
 BRANCHES = ["COMP", "IT", "EXTC", "E&CS", "MECH", "CIVIL"]
 TARGET = 40
@@ -27,19 +27,19 @@ CR_PER_BRANCH = 16
 LAB_PER_BRANCH = 8
 
 REAL_COMP = [
-    "Dr. Tova Ashby", "Dr. Quill Brandt", "Dr. Leda Pryce",
-    "Dr. Leda Selwyn", "Dr. Orin Thorne", "Dr. Leda Merrow",
-    "Dr. Nadja Rosdahl", "Mr. Aarav Ingram", "Mrs. Hollis Jarvis",
-    "Mrs. Nadja Ashby", "Mrs. Farid Garrow", "Dr. Greta Ingram",
-    "Ms. Jonna Keating", "Ms. Farid Lockhart", "Ms. Farid Merrow",
-    "Ms. Hollis Ingram", "Ms. Corin Garrow", "Mr. Corin Jarvis",
-    "Mr. Petra Pryce", "Ms. Bela Brandt", "Mrs. Dalia Lockhart",
-    "Ms. Dalia Dorsey", "Mr. Petra Brandt", "Mr. Bela Hadley",
-    "Mr. Orin Rosdahl", "Mr. Farid Keating", "Mr. Corin Ingram",
-    "Ms. Runa Brandt", "Mr. Orin Brandt", "Ms. Farid Ingram",
-    "Dr. Kester Lockhart", "Mr. Petra Thorne", "Ms. Farid Norrell",
-    "Mr. Nadja Quimby", "Mr. Aarav Hadley", "Mr. Edda Fenwick",
-    "Dr. Quill Selwyn",
+    "Dr. Radha R. Sen", "Dr. Sameer Roy", "Dr. Rajeev Tambe",
+    "Dr. Vivek Khanna", "Dr. Sarita Sen", "Dr. Harsha P. Phadke",
+    "Dr. Rajeev Sathe", "Mr. Vivek Sathe", "Mrs. Lalit Sen",
+    "Mrs. Varsha Kelkar", "Mrs. Dinesh Jain", "Dr. Leela Sen",
+    "Ms. Firoz Sen", "Ms. Sarita Anand", "Ms. Tara Nanda",
+    "Ms. Dinesh Sathe", "Ms. Payal Dalvi", "Mr. Sameer Bose",
+    "Mr. Ajay Dalvi", "Ms. Aarti Phadke", "Mrs. Varsha Sathe",
+    "Ms. Aarti Roy", "Mr. Sarita Menon", "Mr. Sameer Parekh",
+    "Mr. Pranav Menon", "Mr. Sameer Sen", "Mr. Sarita Sathe",
+    "Ms. Radha Bose", "Mr. Vivek Jain", "Ms. Nandini Walia",
+    "Dr. Girish Jain", "Mr. Rajeev Sen", "Ms. Varsha Gokhale",
+    "Mr. Pranav Sathe", "Mr. Sameer Varma", "Mr. Dinesh V. Parekh",
+    "Dr. Maya Parekh",
 ]
 
 TITLES = ["Dr.", "Mr.", "Mrs.", "Ms."]

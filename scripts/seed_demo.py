@@ -177,19 +177,19 @@ def _stream_spec(kind: str):
         return {"session_type": "TUTORIAL", "room_types": ["CLASSROOM"]}
     return {"session_type": "LECTURE", "room_types": ["CLASSROOM"]}
 
-# Real COMP faculty from the TCET PDF, padded with generated names.
+# Invented names, padded with generated ones.
 COMP_FACULTY = [
-    "Tova Ashby", "Quill Brandt", "Leda Merrow", "Quill Selwyn",
-    "Nadja Rosdahl", "Leda Pryce", "Milo Thorne", "Orin Thorne",
-    "Dalia Hadley", "Petra Brandt", "Aarav Ingram", "Hollis Jarvis",
-    "Nadja Ashby", "Farid Garrow", "Greta Ingram", "Jonna Keating",
-    "Farid Merrow", "Hollis Ingram", "Greta Merrow",
-    "Corin Jarvis", "Leda Rosdahl", "Dalia Lockhart",
-    "Quill Quimby", "Milo Norrell", "Dalia Dorsey", "Tova Brandt",
-    "Petra Hadley", "Corin Ingram", "Farid Keating", "Stellan Calloway",
-    "Farid Ingram", "Orin Selwyn", "Greta Oakes",
-    "Aarav Garrow", "Orin Rosdahl", "Milo Dorsey", "Greta Oakes",
-    "Edda Pryce", "Leda Thorne", "Imre Selwyn",
+    "Radha R. Sen", "Sarita Ranade", "Harsha P. Phadke", "Manoj Phadke",
+    "Rajeev Sathe", "Rajeev Tambe", "Varsha Nadkarni", "Sarita Sen",
+    "Pranav Phadke", "Sarita Menon", "Vivek Sathe", "Lalit Sen",
+    "Varsha Kelkar", "Dinesh Jain", "Leela Sen", "Firoz Sen",
+    "Tushar Nanda", "Dinesh Sathe", "Sameer S. Apte",
+    "Sameer Bose", "Sameer C. Gokhale", "Varsha Sathe",
+    "Aarti K. Dutta", "Harsha Ranade", "Aarti Roy", "Maya Sathe",
+    "Sameer P. Sathe", "Sarita Sathe", "Sameer Sen", "Radha S. Bapat",
+    "Naveen Walia", "Radha D. Sen", "Vivek S. Gokhale",
+    "Sameer Phadke", "Pranav Menon", "Payal Dutta", "Hemant Ranade",
+    "Sameer Sathe", "Nandini Nanda", "Vivek Kelkar",
 ]
 
 _FIRST = ["Aarav", "Priya", "Rohan", "Sneha", "Kiran", "Meera", "Aditya",
@@ -287,7 +287,7 @@ def seed(db) -> dict:
         faculty: list[Faculty] = []
         for i, name in enumerate(names):
             faculty.append(Faculty(
-                name=name, email=f"{dept_code.lower()}.{i + 1}@tcet.edu.in",
+                name=name, email=f"{dept_code.lower()}.{i + 1}@example.edu",
                 department=dept_name,
                 max_hours_per_week=20, max_hours_per_day=6,
             ))
@@ -418,8 +418,8 @@ def _provision_portal_accounts(db) -> None:
 
     Credentials (all password ``teach123``):
       teacher:  <first faculty email>  (see the linked line printed at seed)
-      student:  student1@tcet.edu.in  (linked to the first student group)
-      hod:      hod@tcet.edu.in
+      student:  student1@example.edu  (linked to the first student group)
+      hod:      hod@example.edu
     """
     from app.models.admin import Admin, AdminRole
     from app.utils.auth import hash_password
@@ -442,15 +442,15 @@ def _provision_portal_accounts(db) -> None:
                      password=hash_password("teach123"),
                      role=role))
 
-    ensure("student1@tcet.edu.in", "Student One", AdminRole.STUDENT)
-    ensure("hod@tcet.edu.in", "HOD One", AdminRole.HOD)
+    ensure("student1@example.edu", "Student One", AdminRole.STUDENT)
+    ensure("hod@example.edu", "HOD One", AdminRole.HOD)
     if first_faculty is not None:
         ensure(first_faculty.email, first_faculty.name, AdminRole.TEACHER)
         print(f"  teacher login: {first_faculty.email} / teach123 "
               f"({first_faculty.name})")
     if first_group is not None:
-        first_group.student_email = "student1@tcet.edu.in"
-        print(f"  student login: student1@tcet.edu.in / teach123 "
+        first_group.student_email = "student1@example.edu"
+        print(f"  student login: student1@example.edu / teach123 "
               f"(group {first_group.name})")
     db.flush()
 

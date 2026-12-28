@@ -45,7 +45,6 @@ timetable-api produces timetables that match how TCET actually works.
 
 - TCET (Thakur College of Engineering & Technology), Mumbai. Autonomous, NBA/NAAC "A".
 - Programs: 21 UG, 11 PG, 5 PhD. B.E./B.Tech 4-year + FE common first year.
-- Principal Dr. Runa Oakes; VP Dr. Tova Ashby; Dean Academic Dr. Quill Brandt.
 - Timetable approval chain (the real DRAFT→SELECTED→PUBLISHED workflow):
   Prepared (APs) → HOD → Dean Academic → VP → Principal.
 - Academic year: odd sem Jun–Dec, even sem Jan–May. Even-semester start **2 Jan 2027**.

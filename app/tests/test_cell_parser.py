@@ -46,7 +46,7 @@ def _phase4_cell_parser(s):
 
     @test("a faculty initial that collides with a subject code is not the subject")
     def t_subject_collision(client):
-        # "IIS MP 608" = the IIS lecture taught by MP (Quill Selwyn).
+        # "IIS MP 608" = the IIS lecture taught by MP (Manoj Phadke).
         c = _parse("IIS MP 608")
         assert c["subject"] == "IIS", c
         assert c["faculty"] == ["MP"], c

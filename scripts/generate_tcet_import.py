@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Generate info/import/*.json per info/import-format.md spec.
+"""Generate info/private/import/*.json per info/import-format.md spec.
+
+The output names real teachers, so it goes to the git-ignored private folder;
+``scripts/anonymise_import.py`` then writes the tracked copy with invented names.
 
 Reads the vision-verified markdown in info/03-timetables/class/UG/ plus the
 institute/academic-calendar docs. Never invents data: missing -> null / _note.
@@ -12,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 ROOT = "/home/deepnar/Programs/timetable-api/info"
 UG = os.path.join(ROOT, "03-timetables/class/UG")
-OUT = os.path.join(ROOT, "import")
+OUT = os.path.join(ROOT, "private", "import")
 os.makedirs(OUT, exist_ok=True)
 
 AY = "2026-27"

@@ -82,8 +82,9 @@ def main() -> int:
                 str(resolved.params.get("saturday_policy", "NONE")),
                 slots=slots),
             "room_stability": room_stability(db, -prof.id, slots=slots),
-            "idle": next(i["value"] for i in assess(slots, resolved.params)["items"]
-                         if i["key"] == "student_idle_hours"),
+            "idle": next(
+                (i["value"] for i in (assess(slots, resolved.params) or {"items": []})["items"]
+                 if i["key"] == "student_idle_hours"), 0),
         })
     solve_time = time.time() - t0
 
@@ -121,6 +122,8 @@ def main() -> int:
             print("   ", b)
 
     failures: list[str] = []
+    if any(not r["placed"] for r in results):
+        failures.append("a division has no classes (was the data seeded with --fill-gaps?)")
     if any(r["unplaced"] for r in results):
         failures.append("unplaced sessions present")
     if any(clashes.values()):

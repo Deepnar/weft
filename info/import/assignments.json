@@ -1,0 +1,4169 @@
+{
+ "assignments": [
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "GJ",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Girish Jain"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "LS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Lalit Sen"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "TN",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Nanda"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "DS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "RS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "HP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "GJ",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Girish Jain"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "TN",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Nanda"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "LS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Lalit Sen"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "HP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "VJ",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Vivek Jain"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "VJ",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Vivek Jain"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "VS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "SaS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "DJ",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Deepa Jain"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "VJ",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Vivek Jain"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "SaS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "LS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Lalit Sen"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "PS-II",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "RIS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "VS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "VN",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "RS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "DJ",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Deepa Jain"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "RIS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "FS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Farah Sen"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "RIS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "RIS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SPS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms.Sarita P. Sathe"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "TN",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Nanda"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "HP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SPS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms.Sarita P. Sathe"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "DS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "DS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MMV",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MMV",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "NeP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "ML",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "NB",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "RA",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Rajeev Anand"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SC",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "NeP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SC",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "ML",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "RA",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Rajeev Anand"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NiB",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NiB",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "SD",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "SD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "RN",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Radha Nanda"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "SD",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NB",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NiB",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "AV",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Aarti K. Vaidya"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "AV",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Aarti K. Vaidya"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "NeP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AV",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Aarti K. Vaidya"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AW",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "NeP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AW",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "RN",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Radha Nanda"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "PS-III",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "RN",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Radha Nanda"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 4,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "RN",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Radha Nanda"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "AW",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "SC",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "AW",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SV",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "ML",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SC",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SV",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "RA",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Rajeev Anand"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "RA",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Dr. Rajeev Anand"
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "MMV",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "SD",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 3,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "MMV",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "MMV",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 1,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count",
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 1,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": 3,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": 4,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 1,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": 2,
+   "period_id": 2,
+   "block_length": 2,
+   "_note": "hours_per_week null — derive from grid slot count"
+  },
+  {
+   "subject_code": "M III",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "GS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Girish Sen"
+  },
+  {
+   "subject_code": "DS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "HP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AAD",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-A",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "LS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Lalit Sen"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "DJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Deepa Jain"
+  },
+  {
+   "subject_code": "M III",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "GS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Girish Sen"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AAD",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-B",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M III",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "AB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "HR",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "LJS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "VK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AAD",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-C",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "LS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Lalit Sen"
+  },
+  {
+   "subject_code": "DLDCA",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "VJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Vivek Jain"
+  },
+  {
+   "subject_code": "M III",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "AB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "RT",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AAD",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "PD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "COMP-SE-D",
+   "faculty_initials": "DJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Deepa Jain"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "BM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Bhavna Malik"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "VN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "SR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Sarita Ranade"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-A",
+   "faculty_initials": "RB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "FS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Farah Sen"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "BM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Bhavna Malik"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "TOC",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "GJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Girish Jain"
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-B",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "SKS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Sarita K. Sen"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "FS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Farah Sen"
+  },
+  {
+   "subject_code": "TOC",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-C",
+   "faculty_initials": "RIS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SuS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SPS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms.Sarita P. Sathe"
+  },
+  {
+   "subject_code": "TOC",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "VS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MP",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "TN",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Tara Nanda"
+  },
+  {
+   "subject_code": "IIS",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "VG",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "SKS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Sarita K. Sen"
+  },
+  {
+   "subject_code": "CG",
+   "group_name": "COMP-TE-D",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-A",
+   "faculty_initials": "SG",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Sarita Ghosh"
+  },
+  {
+   "subject_code": "DWM",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "CSS",
+   "group_name": "COMP-BE-C",
+   "faculty_initials": "NW",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Nandini Walia"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-A",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "ML",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "PP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SC",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "IT-SE-B",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "OK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "VY",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "NiB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-C",
+   "faculty_initials": "AV",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Aarti K. Vaidya"
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "NeP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "OK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DSA",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "IT-SE-D",
+   "faculty_initials": "RN",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Radha Nanda"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "AW",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AT",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "TU",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Tushar Ullal"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "PK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-A",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "TU",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Tushar Ullal"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "MP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "KD",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Kirti Dutta"
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "SV",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AT",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "NB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AT",
+   "group_name": "IT-TE-B",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "AT",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "KrD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CNS",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "RA",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Rajeev Anand"
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "BM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Bhavna Malik"
+  },
+  {
+   "subject_code": "WP",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AT",
+   "group_name": "IT-TE-C",
+   "faculty_initials": "NB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "NP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "AA",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-A",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "ML",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-B",
+   "faculty_initials": "NiB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "AP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "JT",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Jaya Thomas"
+  },
+  {
+   "subject_code": "MLITD",
+   "group_name": "IT-BE-C",
+   "faculty_initials": "SP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "AB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SS",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-IV",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "SSH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EVS",
+   "group_name": "EXTC-SE-A",
+   "faculty_initials": "AY",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SS",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "DS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MPI",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "SS",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "NT",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-IV",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "SSH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MPI",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "AD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EVS",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "AY",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AC",
+   "group_name": "EXTC-SE-B",
+   "faculty_initials": "AB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "OE-I",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "CCN",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS-V",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS-V",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "SM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS-V",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "AY",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "RKM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Radha K. Malik"
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "LJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Leela Jadhav"
+  },
+  {
+   "subject_code": "WMH",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "BM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Bhavna Malik"
+  },
+  {
+   "subject_code": "CCN",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "AM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-A",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "CCN",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CCN",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "AM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CCN",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "MG",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Maya Gokhale"
+  },
+  {
+   "subject_code": "OE-I",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "PC",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Payal Chopra"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "AY",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "PS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "RKM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Radha K. Malik"
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "LJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Leela Jadhav"
+  },
+  {
+   "subject_code": "WMH",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "BM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Bhavna Malik"
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "MC",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "AR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Ajay Roy"
+  },
+  {
+   "subject_code": "DIP",
+   "group_name": "EXTC-TE-B",
+   "faculty_initials": "DS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "ERP",
+   "group_name": "EXTC-BE-A",
+   "faculty_initials": "PC",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Payal Chopra"
+  },
+  {
+   "subject_code": "ERP",
+   "group_name": "EXTC-BE-B",
+   "faculty_initials": "KP",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Kirti Parekh"
+  },
+  {
+   "subject_code": "CED",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "RS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SOM",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "NK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "SB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "DM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CED",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BMCT",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "PN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "AC",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Ajay Chitre"
+  },
+  {
+   "subject_code": "BMCT",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "SR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Sarita Ranade"
+  },
+  {
+   "subject_code": "BMCT",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "GP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "UHV-II",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "SN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AAD-III",
+   "group_name": "CIVIL-SE",
+   "faculty_initials": "RS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BSR",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BSR",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "AV",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Aarti K. Vaidya"
+  },
+  {
+   "subject_code": "RCS",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "VB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "SA",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AH",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "SJ",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "TRE",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PBL",
+   "group_name": "CIVIL-TE",
+   "faculty_initials": "PN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "QSEC",
+   "group_name": "CIVIL-BE",
+   "faculty_initials": "SR",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Sarita Ranade"
+  },
+  {
+   "subject_code": "EDC",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "JB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "VH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EDC",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EDC",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "HPK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "AJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Aarti Jain"
+  },
+  {
+   "subject_code": "AAD",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "RE",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "RK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-III",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "AN",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Aarti Nadkarni"
+  },
+  {
+   "subject_code": "UHV",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "SCP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCD",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "SCP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DBMS",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "RK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EDC",
+   "group_name": "E&CS-SE",
+   "faculty_initials": "VH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SS",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "OS",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "RK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "TCS",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "VH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "TCS",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "JB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SSIC",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "TS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Tara Sen"
+  },
+  {
+   "subject_code": "MCA",
+   "group_name": "E&CS-TE",
+   "faculty_initials": "RK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "R&CV",
+   "group_name": "E&CS-BE",
+   "faculty_initials": "HPK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-IV",
+   "group_name": "MECH-SE",
+   "faculty_initials": "PR",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "FM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "UN",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Umesh Nadkarni"
+  },
+  {
+   "subject_code": "AMP",
+   "group_name": "MECH-SE",
+   "faculty_initials": "JKP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "KOM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "RSD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AMP",
+   "group_name": "MECH-SE",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "FM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "VM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "KOM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "KG",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "KOM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "PR",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "KOM",
+   "group_name": "MECH-SE",
+   "faculty_initials": "SN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "M-IV",
+   "group_name": "MECH-SE",
+   "faculty_initials": "UN",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Umesh Nadkarni"
+  },
+  {
+   "subject_code": "EVS",
+   "group_name": "MECH-SE",
+   "faculty_initials": "VM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PE-I",
+   "group_name": "MECH-TE",
+   "faculty_initials": "DMS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "ATD",
+   "group_name": "MECH-TE",
+   "faculty_initials": "RD",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS-V",
+   "group_name": "MECH-TE",
+   "faculty_initials": "VB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS-V",
+   "group_name": "MECH-TE",
+   "faculty_initials": "MS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DME",
+   "group_name": "MECH-TE",
+   "faculty_initials": "KG",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DME",
+   "group_name": "MECH-TE",
+   "faculty_initials": "VB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PE-I",
+   "group_name": "MECH-TE",
+   "faculty_initials": "APM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CCF",
+   "group_name": "MECH-BE",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IEM",
+   "group_name": "MECH-BE",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "CCF",
+   "group_name": "MECH-BE",
+   "faculty_initials": "SN",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "OE-III",
+   "group_name": "MECH-BE",
+   "faculty_initials": "PM",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Pranav Menon"
+  },
+  {
+   "subject_code": "COA",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "VP",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Vivek V. Phadke"
+  },
+  {
+   "subject_code": "AJF",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "AB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DCN",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "AJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Aarti Jain"
+  },
+  {
+   "subject_code": "PS3",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "SV",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS3",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "COA",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "AJ",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Aarti Jain"
+  },
+  {
+   "subject_code": "COA",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "RSH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PCOMM",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "JAVA",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "JM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "JAVA",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "PS3",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "CP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SET",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SET",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "IKS",
+   "group_name": "BCA-SY-Class",
+   "faculty_initials": "SK",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "COGC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "MWC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "SKS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Dr. Sarita K. Sen"
+  },
+  {
+   "subject_code": "SC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "HS",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Harsha Sen"
+  },
+  {
+   "subject_code": "COGC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "RP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "WSC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "PC",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Ms. Payal Chopra"
+  },
+  {
+   "subject_code": "ANS",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "RP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "DL",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "CB",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "BDA",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "SS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SC",
+   "group_name": "BCA-TY-Class",
+   "faculty_initials": "AS",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "WE",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "AM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "HPC",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "JM",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "EC",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "RP",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "AVR",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "VP",
+   "weekly_hours": null,
+   "batch_number": null,
+   "faculty_name": "Mr. Vivek V. Phadke"
+  },
+  {
+   "subject_code": "WE",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "SKH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "SPM",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "SKH",
+   "weekly_hours": null,
+   "batch_number": null
+  },
+  {
+   "subject_code": "HPC",
+   "group_name": "MCA-SY-Class",
+   "faculty_initials": "SV",
+   "weekly_hours": null,
+   "batch_number": null
+  }
+ ]
+}

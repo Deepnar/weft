@@ -53,7 +53,8 @@ from app.models.profiles import (
 from app.models import HardConstraint, SoftConstraint
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-IMPORT_DIR = os.path.join(os.path.dirname(HERE), "info", "import")
+IMPORT_DIR = os.environ.get(
+    "TCET_IMPORT_DIR", os.path.join(os.path.dirname(HERE), "info", "import"))
 
 # The college-default institutional constraint rows seeded by migration
 # c9d4e8f2a6b0. ``--wipe`` truncates hard_constraints, so the importer
@@ -335,7 +336,7 @@ def main() -> int:
             email_counter += 1
             local = (dept_code or "tcet").lower().replace("&", "").replace("(", "").replace(")", "")
             dept_name = dept_by_code.get(dept_code, {}).get("name") if dept_code else None
-            fac = Faculty(name=nm, email=f"{local}.{email_counter}@tcet.edu.in",
+            fac = Faculty(name=nm, email=f"{local}.{email_counter}@example.edu",
                           department=dept_name or "Faculty",
                           max_hours_per_week=30, max_hours_per_day=8)
             db.add(fac)
