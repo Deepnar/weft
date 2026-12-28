@@ -2,38 +2,24 @@
 
 Read `AGENTS.md` (repo root) first — commands, test entry points, commit rules.
 
-> ## ⚠️ START HERE: `documentation/system-audit-and-plan.md`
->
-> An independent audit (15 Aug 2026) found the engine is **solving the wrong problem correctly**.
-> That document is the current source of truth for what is wrong and what to build, in order.
-> The decision record is **DD-031** in `documentation/design-decisions.md`.
+## Where things stand (28 December 2026)
 
----
+The app is complete enough to show: Weft plans many classes in one clash-free run, and the web app
+covers planning, viewing, comparing, editing, publishing, printing, college data, rules, settings
+and accounts. `docker compose up --build` gives a working demo from nothing.
 
-## The one-paragraph situation
+Checked: 307 backend tests; golden test COMP+IT 21/21 with nothing unplaced; every main flow in a
+browser against the containers; axe on 18 pages. Not checked: the GitHub Actions workflow on GitHub,
+and the hosting steps in `hosting.md`.
 
-**Phase 5's core is DONE: fidelity scorer, synthetic problems, golden test, the tutorial-stream
-fix (DD-046), and IT re-admission — 274 tests green, golden COMP+IT 21/21 divisions with zero
-unplaced, pushed.** Phase 3b (constraint editing) and Phase 4's engine work are complete
-(DD-042..045): tiers, facts document, positional cell parsing, pair merging, fail-fast/indexed
-checking, most-constrained-first, quality-default, published-load caps. **Phase 5:** the A8
-metrics are now a library (`app/engine/fidelity.py`, incl. grid-side-gap classification —
-subjects whose cells name no teacher are the registrar's problem, not solver regressions);
-`scripts/synthetic_problem.py` plants valid timetables and derives the solver inputs — four
-shapes in the suite all solve with zero unplaced, including the D3 second-fixture shape (no
-home rooms, 2-slot labs, break 3) with **zero engine changes** (no overfitting to TCET);
-`scripts/golden_test.py` regenerates every division and fails on regression — **COMP+IT 21/21:
-zero unplaced, zero break/Saturday violations, 100% room stability, 0 solver-attributable hour
-misses (7 grid gaps)**. **DD-046:** IT's re-admission exposed the flattened-demand bug — the
-grid's TUTORIAL cells inflated weekly_hours, every hour expanded as a LECTURE session, and
-SAME_SUBJECT_SAME_DAY needed one distinct day per hour (IT-SE-C: 7h on 5 days → 4 unplaced).
-`subject_assignments.tutorial_hours` (migration `d4e8f2a6c0b1`) splits the streams; IT-SE-C
-4 → 0. Site publishes 21/21 divisions (COMP + IT).
+Waiting for the owner:
 
-**On "are the website timetables good now?"** — 21/21 divisions place every session with zero
-rule violations; the fidelity scorer + golden test now make regressions visible numbers. The
-remaining quality work is the frontend rendering (Phase 6 C1–C4), the deferred cohort/LNS
-(DD-045), and the registrar-side data gaps (PROJECT mentors, unresolved initials).
+- Pushing, and running `uv run alembic upgrade head` on the development database.
+- Whether to rewrite history to remove real names and scraped notes from older commits (DD-050).
+- Which old scripts and documents to delete.
+- Where to host the demo.
+
+`system-audit-and-plan.md` is the background to the items below (DD-031).
 
 ---
 
