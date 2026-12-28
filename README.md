@@ -32,6 +32,8 @@ that takes weeks. Weft plans all of them together: 18 classes, two complete opti
 - **Honest answers.** A lesson that does not fit is listed with the reason. Nothing is dropped quietly.
 - **Safe changes.** Move a lesson, bring in cover or swap two teachers: a clash is refused, in plain
   words.
+- **A space for each college.** Anyone can sign up a college. None can see another, and each can take
+  its data along or delete it.
 - **A week for everyone.** Teachers and students see their own, on a phone too. PDF, CSV and calendar
   files come with it.
 
@@ -49,15 +51,14 @@ curl -fsSLO https://raw.githubusercontent.com/Deepnar/weft/main/docker-compose.y
 docker compose up
 ```
 
-Open <http://localhost:3000> and enter as Administrator, Teacher or Student. The first start invents
-Fernhill, a college with 18 classes and 33 teachers, and plans it, which takes about half a minute.
-In Windows PowerShell, type `curl.exe`.
+Open <http://localhost:3000> and create your college. Choose the example to start with 18 classes and 33
+teachers, ready to plan, or start empty and import your own lists. In Windows PowerShell, type `curl.exe`.
 
 <details>
-<summary>Start with an empty college, or use other ports</summary>
+<summary>Keep others from signing up, or use other ports</summary>
 
 ```bash
-DEMO=false ADMIN_EMAIL=you@college.edu ADMIN_PASSWORD='a long password' docker compose up
+SIGN_UP=closed ADMIN_EMAIL=you@college.edu ADMIN_PASSWORD='a long password' docker compose up
 ```
 
 Other ports need a copy of this repository: `WEB_PORT=3100 API_PORT=8100 docker compose up --build`
@@ -86,11 +87,11 @@ and hours that differ by class, home rooms, teachers who are away, closed rooms,
 
 | Check | Result |
 |---|---|
-| Demo college: 18 classes, 2 plans | every lesson placed, no double bookings, about 12 s |
+| Example college: 18 classes, 2 plans | every lesson placed, no double bookings, about 12 s |
 | A real college's grids: 21 classes, names replaced | every lesson placed, no double bookings |
-| Backend tests | 314 pass |
-| Security: about 780 hostile requests as each kind of account | none got through |
-| Accessibility: axe, WCAG 2.1 AA | no violations on 18 pages |
+| Backend tests | 328 pass |
+| Security: about 1,350 hostile requests, as each kind of account and as a rival college | none got through |
+| Accessibility: axe, WCAG 2.1 AA | no violations on 30 pages |
 
 <sub>The time is from a desktop computer. <a href="scripts/golden_test.py">The second check</a> fails if the planner ever gets worse.</sub>
 
@@ -103,7 +104,7 @@ You need [uv](https://docs.astral.sh/uv/), Node 22 and Docker.
 cp .env.example .env                                   # then set SECRET_KEY
 docker compose -f docker/docker-compose.yml up -d      # PostgreSQL and Redis
 uv sync && uv run alembic upgrade head
-uv run python -m scripts.seed_demo                     # the demo college
+uv run python -m scripts.seed_demo                     # an example college with accounts
 uv run uvicorn app.main:app --reload                   # API, described at :8000/docs
 cd frontend && npm install && npm run dev              # web app at :3000
 ```
