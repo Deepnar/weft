@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     ENV: str = "development"
     # Limits on login and registration attempts (app/services/rate_limit.py).
     RATE_LIMIT_ENABLED: bool = True
+    # Set by Vercel itself; decides whether its visitor-address header is trusted.
+    VERCEL: bool = False
     # Whether /docs + /openapi.json are served (security audit M-5).
     SHOW_DOCS: bool = True
 

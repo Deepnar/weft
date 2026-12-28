@@ -178,6 +178,26 @@ def _limits(s):
             codes = [client.post("/auth/login", json=bad).status_code for _ in range(6)]
         assert codes == [403] * 5 + [429], codes
 
+    @test("the visitor's address comes from Vercel's header only on Vercel")
+    def t_vercel(client):
+        from app.router import auth
+        _fresh(client)
+        bad = {"email": "admin@example.com", "password": "wrong"}
+
+        def codes():
+            return [client.post("/auth/login", json=bad, headers={
+                "x-vercel-forwarded-for": f"203.0.113.{n}"}).status_code for n in range(6)]
+
+        with _Limits():
+            assert codes()[-1] == 429, "a caller escaped the limit with a header"
+        _fresh(client)
+        auth.settings.VERCEL = True
+        try:
+            with _Limits():
+                assert codes() == [403] * 6
+        finally:
+            auth.settings.VERCEL = False
+
     @test("an account is protected against guesses from many addresses")
     def t_account(client):
         _fresh(client)
@@ -229,4 +249,4 @@ def _limits(s):
         finally:
             db.close()
 
-    return [t_no_redis, t_shared, t_account, t_startup, t_reset]
+    return [t_no_redis, t_shared, t_vercel, t_account, t_startup, t_reset]

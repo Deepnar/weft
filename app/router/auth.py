@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select
+from app.config import settings
 from app.database import get_db
 from app.models.admin import Admin, AdminRole
 from app.schemas.admin import (
@@ -25,6 +26,10 @@ _ACCOUNT_WINDOW = 15 * 60
 
 
 def _address(request: Request) -> str:
+    # On Vercel every request arrives from its proxy, which writes the visitor's
+    # address into this header itself. Anywhere else a caller could forge it.
+    if settings.VERCEL and (forwarded := request.headers.get("x-vercel-forwarded-for")):
+        return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 

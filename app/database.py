@@ -20,7 +20,9 @@ SQLALCHEMY_DATABASE_URL = URL.create(
     database=settings.DB_NAME,
 )
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+# A hosted database that sleeps when idle drops its connections; pre-ping opens
+# a new one instead of failing the first request after a pause.
+engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):

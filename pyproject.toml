@@ -1,7 +1,7 @@
 [project]
 name = "timetable-api"
 version = "0.1.0"
-description = "Multi-domain scheduling engine for institutional ERP"
+description = "Weft: plans the timetables of a whole college at once, with no clashes"
 requires-python = ">=3.11"
 dependencies = [
     "alembic",
@@ -33,3 +33,6 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[tool.vercel]
+entrypoint = "app.main:app"
