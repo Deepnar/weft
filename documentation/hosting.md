@@ -48,7 +48,8 @@ Deploy, then open `https://<its address>/health`. It should answer `ok`.
 
 ## 3. Web app
 
-Import the same repository a second time, as project `weft` with **Root directory** `frontend`.
+Import the same repository a second time, as project `weft` with **Root directory** `frontend`. Its own
+`frontend/vercel.json` keeps Vercel from building it with the settings of the API.
 
 | Name | Value |
 |---|---|
