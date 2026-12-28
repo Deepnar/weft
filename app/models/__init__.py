@@ -11,7 +11,7 @@ from .profiles import (TimetableProfile, ProfileResource,
                                   ProfileParameter, ProfileCombination,
                                   ProfileCombinationMember)
 from .constraints import HardConstraint, SoftConstraint, ConstraintType
-from .generation import (TimetableGeneration, TimetableInstance,
+from .generation import (TimetableBatch, TimetableGeneration, TimetableInstance,
                                     TimetableSlot, GenerationStatus,
                                     TimetableType, InstanceStatus, SessionType)
 from .overrides import TimetableOverride, OverrideType

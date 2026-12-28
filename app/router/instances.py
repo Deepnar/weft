@@ -15,7 +15,7 @@ from app.engine.profile_resolver import ProfileResolver
 from app.engine.scheduler import Scheduler
 from app.engine.time_grid import break_slot_numbers, build_slot_times, grid_layout
 from app.services.settings_service import get_settings
-from app.services import notification_service
+from app.services import notification_service, publishing
 from datetime import datetime, time
 import logging
 
@@ -155,39 +155,13 @@ def publish_instance(
             detail="Only DRAFT or SELECTED instances can be published"
         )
 
-    # Retire any previously published timetable for the SAME class(es) —
-    # across generations, not just this generation. A class has one published
-    # timetable; leaving an older generation's published instance live lets it
-    # reserve the class's own slots (cross-timetable safety), so regenerating
-    # the class would be blocked by its own old timetable and pushed into odd
-    # corners of the week.
-    instance_group_ids = {
-        s.student_group_id for s in db.scalars(
-            select(TimetableSlot).where(
-                TimetableSlot.instance_id == instance.id,
-                TimetableSlot.student_group_id.isnot(None),
-            )
-        ).all()
-    }
-    if instance_group_ids:
-        published = db.scalars(
-            select(TimetableInstance).where(
-                TimetableInstance.status == InstanceStatus.PUBLISHED,
-                TimetableInstance.id != instance.id,
-            )
-        ).all()
-        for candidate in published:
-            share = db.scalar(
-                select(TimetableSlot.id).where(
-                    TimetableSlot.instance_id == candidate.id,
-                    TimetableSlot.student_group_id.in_(instance_group_ids),
-                ).limit(1)
-            )
-            if share is not None:
-                candidate.status = InstanceStatus.ARCHIVED
-
-    instance.status = InstanceStatus.PUBLISHED
-    instance.published_at = datetime.utcnow()
+    # Archives the classes' previous timetables and refuses a double booking.
+    try:
+        publishing.publish(db, [instance])
+    except publishing.PublishConflict as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     db.commit()
     db.refresh(instance)
 
@@ -381,11 +355,9 @@ def _check_candidate(db: Session, candidate: SlotCandidate, instance_id: int,
     exempt_groups = None
     if resolved is not None:
         hard_constraints = resolved.hard_constraints
-        # Mirror the scheduler's exam-mode exemption: an exam generation's own
-        # groups have suspended their classes, so their published class slots
-        # are reusable for the exam being edited.
-        if resolved.params.get("session_type") == "EXAM":
-            exempt_groups = set(resolved.resource_ids(ResourceType.STUDENT_GROUP))
+        # Mirror the scheduler: a timetable replaces (or, for exams, suspends)
+        # its own classes' live one, which therefore blocks nothing here.
+        exempt_groups = set(resolved.resource_ids(ResourceType.STUDENT_GROUP))
 
     checker = ConstraintChecker(
         db, other_slots,

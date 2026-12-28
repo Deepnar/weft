@@ -46,6 +46,16 @@ class ScoreItem(BaseModel):
     weight: float
     satisfaction: float
 
+class QualityItem(BaseModel):
+    """One measurement: a number to check against the grid, and how good it is."""
+    key: str
+    value: int | str | None = None
+    satisfaction: float
+
+class Quality(BaseModel):
+    score: float
+    items: list[QualityItem]
+
 class UnplacedReason(BaseModel):
     """A rule that blocked an unplaced session, and in how many of the start
     times the solver could have used."""
@@ -84,6 +94,7 @@ class InstanceResponse(BaseModel):
     soft_score: Optional[float] = None
     score_breakdown: Optional[list[ScoreItem]] = None
     unplaced_sessions: Optional[list[UnplacedSession]] = None
+    quality: Optional[Quality] = None
     hard_violations: int
     status: InstanceStatus
     selected_at: Optional[datetime] = None

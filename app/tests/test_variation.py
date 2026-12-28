@@ -242,6 +242,7 @@ def _phase3_variation(s):
     @test("variation=best keeps the highest-scoring distinct attempt")
     def t_best_keeps_best(client):
         from app.engine.profile_resolver import ProfileResolver
+        from app.engine.quality import assess
         from app.engine.scorer import score_instance, ScoringContext
         from app.engine.solvers.greedy_solver import GreedySolver
         from app.models.generation import VariationMode
@@ -287,8 +288,8 @@ def _phase3_variation(s):
 
         # Recompute exactly what the scheduler compared: the six seeds it tried
         # for instance #1 (i=0 -> seeds 0..5), scored with the profile's soft
-        # rules. The run must equal the highest-scoring attempt, and the stored
-        # soft_score must be that attempt's score.
+        # rules, ties broken by the general quality measure. The run must equal
+        # the highest-ranked attempt, and the stored soft_score must be its score.
         db = TestingSessionLocal()
         try:
             resolved = ProfileResolver(db).resolve(ids["profile"])
@@ -297,11 +298,17 @@ def _phase3_variation(s):
                 solver = GreedySolver(
                     db, resolved, instance_id=99999, seed=seed,
                     variation=VariationMode.BEST)
-                slots = solver.solve()
-                score = score_instance(
-                    slots, resolved.soft_constraints, ScoringContext(db))
-                attempts.append((score, slots))
-            best_score, best_slots = max(attempts, key=lambda t: t[0])
+                solver.solve()
+
+                def soft(slots):
+                    return score_instance(
+                        slots, resolved.soft_constraints, ScoringContext(db))
+
+                solver.improve(soft)
+                slots = solver.committed_slots
+                quality = assess(slots, resolved.params)["score"]
+                attempts.append((soft(slots), quality, slots))
+            best_score, _quality, best_slots = max(attempts, key=lambda t: t[:2])
             assert best_score > 0.0, [t[0] for t in attempts]
         finally:
             db.close()

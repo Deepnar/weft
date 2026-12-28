@@ -455,23 +455,37 @@ def _phase1_cross_timetable(s):
             (s["faculty_id"], s["day_of_week"], s["slot_number"]) for s in slots
         }
 
-    @test("published slots block the same teacher/time on the next run")
+    @test("published slots block the same teacher/time for another class")
     def t_no_reuse(client):
-        from app.tests.test_runner import login_token, auth_headers
-        ids = seed_minimal()
+        from app.models.profiles import ProfileResource, ResourceType
+        from app.models.subject_assignments import SubjectAssignment
+        from app.tests.conftest import TestingSessionLocal
+        from app.tests.test_runner import login_token, auth_headers, seed_two_profiles
+        ids = seed_two_profiles()
+        # Both classes are taught by the same person.
+        db = TestingSessionLocal()
+        try:
+            db.query(SubjectAssignment).filter_by(group_id=ids["group_b"]).update(
+                {"faculty_id": ids["faculty_a"]})
+            db.query(ProfileResource).filter_by(
+                profile_id=ids["profile_b"], resource_type=ResourceType.FACULTY,
+            ).update({"resource_id": ids["faculty_a"]})
+            db.commit()
+        finally:
+            db.close()
         token = login_token(client)
         headers = auth_headers(token)
 
-        first_inst, first_slots = _generate_one(client, headers, ids["profile"])
-        assert len(first_slots) == 3, first_slots
+        first_inst, first_slots = _generate_one(client, headers, ids["profile_a"])
+        assert first_slots
 
         r = client.post(f"/instances/{first_inst}/publish", headers=headers)
         assert r.status_code == 200, r.text
 
-        _second_inst, second_slots = _generate_one(client, headers, ids["profile"])
-        assert len(second_slots) == 3, second_slots
+        _second_inst, second_slots = _generate_one(client, headers, ids["profile_b"])
+        assert second_slots
 
-        # The regenerated timetable must not reuse any (faculty, day, slot)
+        # The other class's timetable must not reuse any (faculty, day, slot)
         # already committed by the published one.
         assert _time_keys(first_slots).isdisjoint(_time_keys(second_slots)), (
             f"published={_time_keys(first_slots)} "

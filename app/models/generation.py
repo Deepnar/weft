@@ -46,6 +46,29 @@ class VariationMode(str, enum.Enum):
     MINIMIZE_TEACHER_GAPS = "minimize-teacher-gaps"
     MINIMIZE_STUDENT_GAPS = "minimize-student-gaps"
 
+class TimetableBatch(Base):
+    """Many profiles planned against each other in one go.
+
+    Each profile keeps its own generation run (``batch_id``); instance number
+    *k* of every run belongs to option *k*.
+    """
+    __tablename__ = "timetable_batches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    academic_year: Mapped[str] = mapped_column(String(10))
+    # A GenerationStatus value.
+    status: Mapped[str] = mapped_column(String(12))
+    options_requested: Mapped[int] = mapped_column(default=1)
+    variation: Mapped[str] = mapped_column(String(30))
+    progress: Mapped[float] = mapped_column(default=0.0)  # 0..1
+    error_log: Mapped[str | None] = mapped_column(Text)
+    run_duration_ms: Mapped[int | None]
+    triggered_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))
+    triggered_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class TimetableGeneration(Base):
     __tablename__ = "timetable_generations"
 
@@ -83,6 +106,9 @@ class TimetableGeneration(Base):
     #   {"feasible": bool, "per_group": {...}, "per_room_type": {...},
     #    "per_faculty": {...}}
     feasibility_report: Mapped[dict | None] = mapped_column(JSON)
+    # Set when the run was planned together with others.
+    batch_id: Mapped[int | None] = mapped_column(
+        ForeignKey("timetable_batches.id"), index=True)
 
 class TimetableInstance(Base):
     __tablename__ = "timetable_instances"
@@ -99,6 +125,8 @@ class TimetableInstance(Base):
     # that blocked it. NULL on instances generated before the columns existed.
     score_breakdown: Mapped[list | None] = mapped_column(JSON)
     unplaced_sessions: Mapped[list | None] = mapped_column(JSON)
+    # Plain measurements of the finished week (app/engine/quality.py).
+    quality: Mapped[dict | None] = mapped_column(JSON)
     status: Mapped[InstanceStatus] = mapped_column(
         Enum(InstanceStatus), default=InstanceStatus.DRAFT)
     selected_by: Mapped[int | None] = mapped_column(ForeignKey("admins.id"))

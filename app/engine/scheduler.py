@@ -45,7 +45,10 @@ from app.models.profiles import ResourceType
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.solvers.greedy_solver import GreedySolver
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
+from app.engine.quality import assess
+from app.engine.reservations import reservations
 from app.engine.scorer import ScoringContext, combine, score_breakdown
+from app.engine.time_grid import break_slot_numbers
 
 
 class GenerationLockError(RuntimeError):
@@ -73,10 +76,17 @@ class _Attempt:
     slots: list
     signature: frozenset
     breakdown: list[dict] | None  # None when no soft rules are active
+    quality: dict | None = None   # None for exams
 
     @property
     def score(self) -> float:
         return combine(self.breakdown or [])
+
+    @property
+    def rank(self) -> tuple:
+        """Sort key, best attempt highest."""
+        return (-self.solver.unplaced_count, self.score,
+                self.quality["score"] if self.quality else 0.0)
 
 
 class Scheduler:
@@ -260,16 +270,12 @@ class Scheduler:
         self.db.flush()
 
         # Pre-load slots from every PUBLISHED instance, so the solver
-        # can never double-book an already-live timetable. For an exam
-        # generation, the examing groups suspend their own classes, so
-        # their published CLASS reservations are exempted (their slots are
-        # reusable for exams) while every other group's rooms/faculty stay
-        # protected — that is how one branch exams while the rest teaches.
+        # can never double-book an already-live timetable. The run's own groups
+        # are exempt: its result replaces their live timetable, so that
+        # timetable must not push the new one into the corners of the week
+        # (and during exams their classes are suspended anyway).
         reserved_conflicts = self._load_published_conflicts(
-            exempt_groups=(
-                resolved.resource_ids(ResourceType.STUDENT_GROUP)
-                if resolved.params.get("session_type") == "EXAM" else None
-            )
+            exempt_groups=resolved.resource_ids(ResourceType.STUDENT_GROUP)
         )
 
         # Soft-constraint scoring (opt-in per college). When enabled, each
@@ -280,7 +286,12 @@ class Scheduler:
             if settings.enable_soft_constraint_scoring
             else []
         )
-        scoring_ctx = ScoringContext(self.db)
+        breaks = break_slot_numbers(resolved.params)
+        scoring_ctx = ScoringContext(self.db, breaks)
+        is_exam = resolved.params.get("session_type") == "EXAM"
+        soft_score = (
+            (lambda slots: combine(score_breakdown(slots, soft_rules, scoring_ctx)))
+            if soft_rules else None)
 
         instances_created = 0
         best_score: float | None = None
@@ -329,7 +340,9 @@ class Scheduler:
                     seed=seed, variation=variation,
                 )
                 solver.reserved_conflicts = reserved_conflicts
-                candidate = solver.solve()
+                solver.solve()
+                solver.improve(soft_score)
+                candidate = solver.committed_slots
                 attempts.append(_Attempt(
                     solver=solver,
                     slots=candidate,
@@ -338,32 +351,29 @@ class Scheduler:
                         score_breakdown(candidate, soft_rules, scoring_ctx)
                         if soft_rules else None
                     ),
+                    quality=None if is_exam else assess(
+                        candidate, resolved.params, reserved_conflicts["faculty"]),
                 ))
-                # Quality is the default (A6): when soft rules are active every
-                # attempt is scored and the best distinct one is kept below, so
-                # the default path optimises instead of taking the first
-                # different timetable. With no soft rules there is nothing to
-                # score and the first distinct attempt still wins (diversity
-                # semantics unchanged).
-                if (not soft_rules and variation != VariationMode.BEST
+                # Every attempt is judged and the best distinct one is kept.
+                # Only an exam with no soft rules has nothing to judge by, so
+                # its first distinct attempt wins.
+                if (is_exam and not soft_rules and variation != VariationMode.BEST
                         and self._is_distinct(attempts[-1], accepted_signatures,
                                               diversity_min)):
                     break
 
-            if variation == VariationMode.BEST or soft_rules:
-                pool = [
-                    a for a in attempts
-                    if self._is_distinct(a, accepted_signatures, diversity_min)
-                ] or attempts
-                # Completeness outranks preference: a prettier timetable that
-                # drops a class is not a better one. max() keeps the earliest
-                # attempt on ties.
-                kept = max(pool, key=lambda a: (-a.solver.unplaced_count, a.score))
-            else:
-                kept = attempts[-1]
+            pool = [
+                a for a in attempts
+                if self._is_distinct(a, accepted_signatures, diversity_min)
+            ] or attempts
+            # Completeness outranks preference: a prettier timetable that drops
+            # a class is not a better one. The college's own rules come next,
+            # then how pleasant the week is. max() keeps the earliest on ties.
+            kept = max(pool, key=lambda a: a.rank)
             slots, signature = kept.slots, kept.signature
             score = kept.score if soft_rules else None
             instance.score_breakdown = kept.breakdown
+            instance.quality = kept.quality
             instance.unplaced_sessions = kept.solver.unplaced_report()
             if kept.solver.unplaced_count:
                 unplaced_by_instance[i + 1] = kept.solver.unplaced_count
@@ -653,11 +663,25 @@ class Scheduler:
             violations += len(checker.check_all(candidate))
         return violations
 
+    def published_slots(self, exempt_groups: set[int] | None = None,
+                        exclude_instance_id: int | None = None) -> list[TimetableSlot]:
+        """Slots of every PUBLISHED instance, minus the exemptions."""
+        exempt = set(exempt_groups or ())
+        query = (
+            select(TimetableSlot)
+            .join(TimetableInstance, TimetableSlot.instance_id == TimetableInstance.id)
+            .where(TimetableInstance.status == InstanceStatus.PUBLISHED)
+        )
+        if exclude_instance_id is not None:
+            query = query.where(TimetableInstance.id != exclude_instance_id)
+        return [s for s in self.db.scalars(query)
+                if s.student_group_id is None or s.student_group_id not in exempt]
+
     def _load_published_conflicts(
         self, exempt_groups: set[int] | None = None,
         exclude_instance_id: int | None = None
     ) -> dict[str, set[tuple]]:
-        """Fetch every slot of every PUBLISHED instance.
+        """What the published timetables have already booked.
 
         Returns resource-level reservations keyed by dimension::
 
@@ -679,55 +703,15 @@ class Scheduler:
         that load included; without this the caps only ever saw one run's
         committed slots (a quarter of the real load for a 4-division teacher).
 
-        ``exempt_groups``: groups whose published slots are NOT reserved. An
-        exam generation passes its own groups here — a branch on exams has
-        suspended its classes, so its published class slots (teacher, room,
-        group) are free for the exam to reuse, while every other branch's
-        active classes stay protected.
+        ``exempt_groups``: groups whose published slots are NOT reserved. A
+        generation passes its own groups here: publishing the result replaces
+        their current timetable (or, for exams, suspends it), so its teacher,
+        room and group bookings are free to reuse, while every other class's
+        stay protected.
 
         ``exclude_instance_id``: skip one published instance entirely. Used by
         the mid-year change validation (DD-026) so a change to a published
         instance's own slot does not conflict with that same slot's published
         reservation — only *other* published timetables block it.
         """
-        reserved: dict[str, set[tuple]] = {
-            "faculty": set(),
-            "room": set(),
-            "group": set(),
-            "faculty_day_counts": {},
-            "faculty_week_counts": {},
-        }
-        exempt = set(exempt_groups or ())
-        published_ids = self.db.scalars(
-            select(TimetableInstance.id).where(
-                TimetableInstance.status == InstanceStatus.PUBLISHED
-            )
-        ).all()
-        if exclude_instance_id is not None:
-            published_ids = [i for i in published_ids if i != exclude_instance_id]
-        if not published_ids:
-            return reserved
-
-        published_slots = self.db.scalars(
-            select(TimetableSlot).where(
-                TimetableSlot.instance_id.in_(published_ids)
-            )
-        ).all()
-
-        for slot in published_slots:
-            if slot.student_group_id is not None and slot.student_group_id in exempt:
-                continue
-            key = (slot.day_of_week, slot.slot_number)
-            if slot.faculty_id is not None:
-                reserved["faculty"].add((slot.faculty_id, *key))
-                week = reserved["faculty_week_counts"]
-                day = reserved["faculty_day_counts"]
-                week[slot.faculty_id] = week.get(slot.faculty_id, 0) + 1
-                day.setdefault(slot.faculty_id, {})
-                day[slot.faculty_id][slot.day_of_week] = (
-                    day[slot.faculty_id].get(slot.day_of_week, 0) + 1)
-            if slot.room_id is not None:
-                reserved["room"].add((slot.room_id, *key))
-            if slot.student_group_id is not None:
-                reserved["group"].add((slot.student_group_id, *key))
-        return reserved
+        return reservations(self.published_slots(exempt_groups, exclude_instance_id))
