@@ -13,7 +13,7 @@ import json, os, re, sys
 # the shared cell-parser module from the scripts package.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ROOT = "/home/deepnar/Programs/timetable-api/info"
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "info")
 UG = os.path.join(ROOT, "03-timetables/class/UG")
 OUT = os.path.join(ROOT, "private", "import")
 os.makedirs(OUT, exist_ok=True)

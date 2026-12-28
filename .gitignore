@@ -39,9 +39,11 @@ Thumbs.db
 *.pdf
 *.csv
 
-# Private brainstorming notes — kept locally, never tracked.
-# See README "Repository layout" for why.
+# Private notes and personal tool settings, kept locally.
 rough_plan.md
+.opencode/
+.claude/
+.vercel/
 
 # Local reference material (real college syllabi / timetables with personal
 # names) used to model seed data — kept out of the public repo. The seed

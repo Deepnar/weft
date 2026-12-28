@@ -11,7 +11,8 @@ frontend/
 node_modules/
 docker/docker-compose.yml
 documentation/
-rough_plan.md
-test_data/
+info/
+.github/
+assets/
 *.db
 *.sqlite3
