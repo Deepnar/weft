@@ -1,43 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { Sidebar } from "./layout/sidebar";
+import { homeFor, mayOpen } from "@/lib/roles";
+import { ErrorBanner } from "@/components/ui/error-banner";
 import { Topbar } from "./layout/topbar";
 
 /**
- * Guards a protected page: redirects to /login until a token exists, then
- * renders the app shell (sidebar + topbar + content). Reads the caller's
- * role (via useAuth.me) so the sidebar is role-filtered.
+ * The frame around every signed-in page. It lives in the layout, so it stays
+ * mounted while pages change. The API decides who may do what; this only sends
+ * people to a page that makes sense for them.
  */
 export function ProtectedShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { isAuthenticated, me } = useAuth();
-  const [ready, setReady] = useState(false);
+  const pathname = usePathname();
+  const { status, me, retry } = useAuth();
+  const allowed = me ? mayOpen(me.role, pathname) : false;
 
   useEffect(() => {
-    setReady(true);
-    if (!isAuthenticated) {
-      router.replace("/login");
-    }
-  }, [isAuthenticated, router]);
+    if (status === "signed-out") router.replace("/login");
+    else if (me && !allowed) router.replace(homeFor(me.role));
+  }, [status, me, allowed, router]);
 
-  if (!ready || !isAuthenticated) {
+  if (status === "unreachable") {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-        Checking session…
+      <div className="mx-auto max-w-lg p-6 pt-24">
+        <ErrorBanner message="The server is not answering. Check that it is running, then try again." onRetry={retry} />
       </div>
     );
   }
+  if (!me || !allowed) return <div className="min-h-screen" aria-busy="true" aria-label="Loading" />;
 
   return (
-    <div className="flex min-h-screen">
-      <div className="contents print:hidden"><Sidebar role={me?.role ?? "admin"} /></div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="contents print:hidden"><Topbar /></div>
-        <main className="mx-auto w-full max-w-7xl px-6 py-6 print:max-w-none print:p-0">{children}</main>
-      </div>
+    <div className="min-h-screen">
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <Topbar />
+      <main id="content" className="mx-auto max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 print:max-w-none print:p-0">
+        {children}
+      </main>
     </div>
   );
 }

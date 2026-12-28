@@ -38,7 +38,7 @@ export function SortableHeader({ column, children, className }: SortableHeaderPr
     <Button
       variant="ghost"
       size="sm"
-      className={cn("-ml-3 h-8 font-medium", className)}
+      className={cn("-ml-3 h-9 font-medium text-ink-soft", className)}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {children}
@@ -94,11 +94,11 @@ export function DataTable<T>({
   });
 
   return (
-    <div className="rounded-md border bg-surface">
+    <div className="rounded-lg border bg-surface">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="border-b bg-muted/50 hover:bg-muted/50">
+            <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => (
                 <TableHead key={header.id} className={header.column.columnDef.meta?.align === "right" ? "text-right" : undefined}>
                   {header.isPlaceholder

@@ -7,6 +7,8 @@
  * path. List calls read the X-Total-Count header for pagination.
  */
 
+import { toast } from "sonner";
+
 export const API_BASE: string =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -67,55 +69,64 @@ interface RequestOptions {
   params?: Record<string, string | number | boolean | undefined | null>;
 }
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+/** What went wrong, in words a person can act on. */
+function errorText(status: number, data: { detail?: unknown } | null): string {
+  const detail = data?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d: { loc?: unknown[]; msg?: string }) => {
+        const field = String(d.loc?.at(-1) ?? "").replaceAll("_", " ");
+        return `${field}: ${d.msg?.replace(/^Value error, /, "") ?? "is not valid"}`;
+      })
+      .join(". ");
+  }
+  const { message, violations } = (detail ?? {}) as { message?: unknown; violations?: string[] };
+  if (violations?.length) return violations.join(". ");
+  if (typeof message === "string") return message;
+  if (status === 403) return "Your account is not allowed to do this.";
+  return `The server could not finish this (error ${status}).`;
+}
+
+async function send(path: string, options: RequestOptions): Promise<{ data: unknown; headers: Headers }> {
   const { method = "GET", body, params } = options;
-
   const url = new URL(`${API_BASE}${path}`);
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== "") {
-        url.searchParams.set(key, String(value));
-      }
-    }
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
   }
-
-  const headers: Record<string, string> = {};
   const token = getToken();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-
-  const response = await fetch(url.toString(), {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-
-  if (response.status === 401) {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(503, "The server is not answering. Check your connection and try again.");
+  }
+  if (response.status === 401 && token) {
+    // The session ended: start again from the sign-in page.
     clearToken();
-    if (typeof window !== "undefined") {
-      window.location.href = "/login";
-    }
-    throw new ApiError(401, "Unauthorized");
+    if (window.location.pathname !== "/login") window.location.href = "/login";
+    throw new ApiError(401, "Your session has ended. Sign in again.");
   }
-
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
-
-  if (!response.ok) {
-    const detail = data?.detail;
-    const message =
-      typeof detail === "string" ? detail
-        : Array.isArray(detail) ? "Validation error"
-        : typeof detail?.message === "string" ? detail.message
-        : response.statusText;
-    throw new ApiError(response.status, message);
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // An error page from a proxy, not from the API.
   }
-
-  return data as T;
+  if (!response.ok) throw new ApiError(response.status, errorText(response.status, data as { detail?: unknown } | null));
+  return { data, headers: response.headers };
 }
 
 export async function apiGet<T>(path: string, params?: RequestOptions["params"]): Promise<T> {
-  return request<T>(path, { params });
+  return (await send(path, { params })).data as T;
 }
 
 /** Fetch a protected file and hand it to the browser as a download. */
@@ -124,7 +135,7 @@ export async function downloadFile(path: string, filename: string): Promise<void
   const res = await fetch(`${API_BASE}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  if (!res.ok) throw new ApiError(res.status, errorText(res.status, await res.json().catch(() => null)));
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
@@ -134,52 +145,32 @@ export async function downloadFile(path: string, filename: string): Promise<void
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  return request<T>(path, { method: "POST", body });
+  return (await send(path, { method: "POST", body })).data as T;
 }
 
 export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
-  return request<T>(path, { method: "PUT", body });
+  return (await send(path, { method: "PUT", body })).data as T;
+}
+
+export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
+  return (await send(path, { method: "PATCH", body })).data as T;
 }
 
 export async function apiDelete(path: string): Promise<void> {
-  await request<null>(path, { method: "DELETE" });
+  await send(path, { method: "DELETE" });
 }
 
-export async function apiList<T>(
-  path: string,
-  params?: RequestOptions["params"],
-): Promise<ListResult<T>> {
-  const url = new URL(`${API_BASE}${path}`);
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== "") {
-        url.searchParams.set(key, String(value));
-      }
-    }
+export async function apiList<T>(path: string, params?: RequestOptions["params"]): Promise<ListResult<T>> {
+  const { data, headers } = await send(path, { params });
+  const rows = (data ?? []) as T[];
+  return { rows, total: Number(headers.get("X-Total-Count") ?? rows.length) };
+}
+
+/** Download a file, and say so if it fails. */
+export async function saveFile(path: string, filename: string): Promise<void> {
+  try {
+    await downloadFile(path, filename);
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : "The download failed.");
   }
-
-  const headers: Record<string, string> = {};
-  const token = getToken();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const response = await fetch(url.toString(), { headers });
-
-  if (response.status === 401) {
-    clearToken();
-    if (typeof window !== "undefined") {
-      window.location.href = "/login";
-    }
-    throw new ApiError(401, "Unauthorized");
-  }
-
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
-
-  if (!response.ok) {
-    const detail = data?.detail;
-    throw new ApiError(response.status, typeof detail === "string" ? detail : response.statusText);
-  }
-
-  const total = Number(response.headers.get("X-Total-Count") ?? data?.length ?? 0);
-  return { rows: (data ?? []) as T[], total };
 }

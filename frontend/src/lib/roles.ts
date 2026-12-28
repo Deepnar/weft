@@ -1,8 +1,8 @@
 export type Role = "admin" | "hod" | "teacher" | "student";
 
 export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  hod: "Dept. Head",
+  admin: "Administrator",
+  hod: "Head of department",
   teacher: "Teacher",
   student: "Student",
 };
@@ -13,61 +13,68 @@ export interface NavItem {
   roles: Role[];
 }
 
-export interface NavGroup {
-  group: string;
-  items: NavItem[];
-}
+const ADMIN: Role[] = ["admin"];
+const STAFF: Role[] = ["admin", "hod"];
+const EVERYONE: Role[] = ["admin", "hod", "teacher", "student"];
 
-export const NAV_GROUPS: NavGroup[] = [
+/** Nav in the order the work happens; the unlabelled group comes first. */
+export const NAV_GROUPS: { group: string | null; items: NavItem[] }[] = [
   {
-    group: "Overview",
-    items: [{ label: "Dashboard", path: "/dashboard", roles: ["admin", "hod"] }],
-  },
-  {
-    group: "Scheduling",
+    group: null,
     items: [
-      { label: "Generation", path: "/generate", roles: ["admin", "hod"] },
-      { label: "Instances", path: "/instances", roles: ["admin", "hod"] },
-      { label: "Assignments", path: "/assignments", roles: ["admin", "hod"] },
+      { label: "Home", path: "/dashboard", roles: STAFF },
+      { label: "Plan", path: "/plan", roles: STAFF },
+      { label: "Timetables", path: "/timetables", roles: STAFF },
+      { label: "My week", path: "/my-schedule", roles: ["teacher"] },
+      { label: "My week", path: "/my-timetable", roles: ["student"] },
+      { label: "Notifications", path: "/notifications", roles: ["teacher", "student"] },
     ],
   },
   {
-    group: "Resources",
+    group: "College",
     items: [
-      { label: "Rooms", path: "/rooms", roles: ["admin", "hod"] },
-      { label: "Faculty", path: "/faculty", roles: ["admin", "hod"] },
-      { label: "Groups", path: "/groups", roles: ["admin", "hod"] },
-      { label: "Subjects", path: "/subjects", roles: ["admin", "hod"] },
+      { label: "Teachers", path: "/faculty", roles: STAFF },
+      { label: "Classes", path: "/groups", roles: STAFF },
+      { label: "Subjects", path: "/subjects", roles: STAFF },
+      { label: "Rooms", path: "/rooms", roles: STAFF },
+      { label: "Who teaches what", path: "/assignments", roles: STAFF },
     ],
   },
   {
-    group: "Configuration",
+    group: "Setup",
     items: [
-      { label: "Profiles", path: "/profiles", roles: ["admin", "hod"] },
-      { label: "Constraints", path: "/constraints", roles: ["admin"] },
-      { label: "Settings", path: "/settings", roles: ["admin"] },
-      { label: "Users", path: "/users", roles: ["admin"] },
-    ],
-  },
-  {
-    group: "Output",
-    items: [
-      { label: "Exports", path: "/exports", roles: ["admin", "hod", "teacher", "student"] },
-      { label: "Notifications", path: "/notifications", roles: ["admin", "hod", "teacher", "student"] },
-    ],
-  },
-  {
-    group: "My space",
-    items: [
-      { label: "My Schedule", path: "/my-schedule", roles: ["teacher"] },
-      { label: "My Timetable", path: "/my-timetable", roles: ["student"] },
+      { label: "Class setups", path: "/profiles", roles: STAFF },
+      { label: "Rules", path: "/rules", roles: ADMIN },
+      { label: "Settings", path: "/settings", roles: ADMIN },
+      { label: "Accounts", path: "/users", roles: ADMIN },
     ],
   },
 ];
 
-export function navFor(role: string): NavGroup[] {
+/** Pages that are reachable without a nav entry. */
+const EXTRA: NavItem[] = [
+  { label: "Single run", path: "/generate", roles: STAFF },
+  { label: "Notifications", path: "/notifications", roles: EVERYONE },
+  { label: "Your account", path: "/account", roles: EVERYONE },
+];
+
+export function navFor(role: string) {
   return NAV_GROUPS.map((g) => ({
     ...g,
     items: g.items.filter((i) => i.roles.includes(role as Role)),
   })).filter((g) => g.items.length > 0);
+}
+
+export function homeFor(role: string): string {
+  if (role === "teacher") return "/my-schedule";
+  if (role === "student") return "/my-timetable";
+  return "/dashboard";
+}
+
+const matches = (path: string, item: NavItem) => path === item.path || path.startsWith(`${item.path}/`);
+
+export function mayOpen(role: string, path: string): boolean {
+  return [...NAV_GROUPS.flatMap((g) => g.items), ...EXTRA].some(
+    (i) => matches(path, i) && i.roles.includes(role as Role),
+  );
 }

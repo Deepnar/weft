@@ -1,48 +1,64 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { CircleUser, KeyRound, LogOut, Menu } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { ROLE_LABELS, type Role } from "@/lib/roles";
-import { Avatar, AvatarFallback, initialsFor } from "@/components/ui/avatar";
+import { homeFor, ROLE_LABELS, type Role } from "@/lib/roles";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { NavBar, NavList } from "./nav";
 import { NotificationsBell } from "./NotificationsBell";
 
 export function Topbar() {
   const { me, logout } = useAuth();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  if (!me) return null;
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-surface/90 px-6 backdrop-blur">
-      <div className="flex items-center gap-2 lg:hidden">
-        <span className="display text-lg text-ink">Timetable</span>
-      </div>
-      <div className="ml-auto flex items-center gap-3">
-        <NotificationsBell />
-        {me && (
-          <div className="flex items-center gap-2.5">
-            <div className="hidden text-right sm:block">
-              <div className="text-sm font-medium leading-tight text-ink">{me.name}</div>
-              <div className="text-xs leading-tight text-muted-foreground">
-                {ROLE_LABELS[me.role as Role] ?? me.role}
-              </div>
-            </div>
-            <Avatar className="h-8 w-8">
-              <AvatarFallback>{initialsFor(me.name)}</AvatarFallback>
-            </Avatar>
-          </div>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Sign out"
-          onClick={() => {
-            logout();
-            router.push("/login");
-          }}
-        >
-          <LogOut className="h-4 w-4" />
+    <header className="sticky top-0 z-30 border-b bg-surface print:hidden">
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-3 sm:px-8">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
+          <Menu className="h-5 w-5" />
         </Button>
+        <Link href={homeFor(me.role)} aria-label="Weft, home" className="flex lg:mr-6"><Logo /></Link>
+        <NavBar role={me.role} />
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent side="left" className="flex w-72 flex-col bg-surface px-0 pt-6">
+            <SheetTitle className="px-6 pb-5"><Logo /></SheetTitle>
+            <SheetDescription className="sr-only">Pages you can open</SheetDescription>
+            <NavList role={me.role} onNavigate={() => setOpen(false)} />
+          </SheetContent>
+        </Sheet>
+
+        <div className="ml-auto flex items-center gap-2">
+          <NotificationsBell />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-11 px-2 text-left font-normal" aria-label={`${me.name}, your account`}>
+                <span className="hidden sm:block">
+                  <span className="block text-sm font-semibold leading-tight">{me.name}</span>
+                  <span className="block text-xs leading-tight text-ink-soft">{ROLE_LABELS[me.role as Role] ?? me.role}</span>
+                </span>
+                <CircleUser className="h-5 w-5 sm:hidden" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onSelect={() => router.push("/account")}>
+                <KeyRound className="mr-2 h-4 w-4" /> Change password
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => { logout(); router.push("/login"); }}>
+                <LogOut className="mr-2 h-4 w-4" /> Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   );

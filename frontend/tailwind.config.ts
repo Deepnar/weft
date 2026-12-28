@@ -1,70 +1,45 @@
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
 
+/** Weft design tokens. The reasoning is in documentation/design-system.md. */
 const config: Config = {
-  darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        canvas: "#F5F3EF",
+        canvas: "#F7F9F9",
         surface: "#FFFFFF",
-        ink: "#1C1917",
-        "ink-soft": "#57534E",
-        "ink-faint": "#8A8682",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-          hover: "#3730A3",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        "ink-panel": "#1C1917",
-        "ink-panel-soft": "#2A2624",
-        "ink-panel-border": "#3A3532",
-        "ink-panel-text": "#E7E5E4",
-        "ink-panel-muted": "#A8A29E",
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        success: "#15803D",
-        warning: "#B45309",
-        info: "#0369A1",
+        ink: "#16212B",
+        "ink-soft": "#44525F",
+        "ink-faint": "#5C6A76",
+        background: "#F7F9F9",
+        foreground: "#16212B",
+        card: { DEFAULT: "#FFFFFF", foreground: "#16212B" },
+        primary: { DEFAULT: "#0C4A3E", foreground: "#FFFFFF", hover: "#083429" },
+        secondary: { DEFAULT: "#44525F", foreground: "#FFFFFF" },
+        muted: { DEFAULT: "#EDF1F1", foreground: "#5C6A76" },
+        accent: { DEFAULT: "#E3EFEB", foreground: "#0C4A3E" },
+        destructive: { DEFAULT: "#B3262E", foreground: "#FFFFFF" },
+        danger: "#B3262E",
+        border: "#DFE5E6",
+        input: "#A9B5B9",
+        ring: "#0C4A3E",
+        success: "#1C6B4F",
+        warning: "#8A5A00",
+        info: "#2B5C8A",
       },
       fontFamily: {
-        display: ['"Fraunces"', "Georgia", "serif"],
-        sans: ['"Inter"', "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
+        // Room codes and times are set in the same face, narrowed.
+        mono: ["var(--font-archivo)", "system-ui", "sans-serif"],
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+      borderRadius: { lg: "8px", md: "6px", sm: "3px" },
+      boxShadow: { sm: "none", md: "0 6px 20px -8px rgb(22 33 43 / 0.25)" },
+      keyframes: {
+        "weave-across": { from: { clipPath: "inset(0 45% 0 0)" }, to: { clipPath: "inset(0 0 0 0)" } },
       },
-      boxShadow: {
-        sm: "0 1px 2px rgba(28,25,23,0.06)",
-        md: "0 4px 12px rgba(28,25,23,0.08)",
-        lg: "0 16px 40px rgba(28,25,23,0.16)",
+      animation: {
+        "weave-across": "weave-across 500ms cubic-bezier(0.22, 0.8, 0.3, 1) both",
       },
     },
   },

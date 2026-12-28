@@ -1,66 +1,67 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
-import { apiGet, getToken, setToken, clearToken } from "./api";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, apiGet, clearToken, getToken, setToken } from "./api";
 import type { Me } from "./types";
 
+type Status = "loading" | "signed-in" | "signed-out" | "unreachable";
+
 interface AuthContextValue {
-  isAuthenticated: boolean;
+  status: Status;
   me: Me | null;
-  login: (token: string) => void;
+  /** Store the token and load who it belongs to. */
+  login: (token: string) => Promise<Me>;
   logout: () => void;
+  retry: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Initialize synchronously from the stored token so a page load with a
-  // valid session starts authenticated — no false-false race that would
-  // redirect a protected route to /login before the effect runs.
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
-    () => Boolean(getToken()),
-  );
+  const queryClient = useQueryClient();
+  const [status, setStatus] = useState<Status>("loading");
   const [me, setMe] = useState<Me | null>(null);
 
-  // Fetch the caller's identity once (name + role) for the navbar and any
-  // role-aware UI. /auth/me is behind the global gate, so it only succeeds
-  // with a valid token.
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    apiGet<Me>("/auth/me")
-      .then(setMe)
-      .catch(() => setMe(null));
-  }, [isAuthenticated]);
+  const load = useCallback(async () => {
+    const who = await apiGet<Me>("/auth/me");
+    setMe(who);
+    setStatus("signed-in");
+    return who;
+  }, []);
+
+  const retry = useCallback(() => {
+    if (!getToken()) {
+      setStatus("signed-out");
+      return;
+    }
+    setStatus("loading");
+    load().catch((e) => setStatus(e instanceof ApiError && e.status < 500 ? "signed-out" : "unreachable"));
+  }, [load]);
+
+  useEffect(retry, [retry]);
 
   const login = useCallback((token: string) => {
+    // Nothing the previous person loaded may show up for the next one.
+    queryClient.clear();
     setToken(token);
-    setIsAuthenticated(true);
-  }, []);
+    return load();
+  }, [load, queryClient]);
 
   const logout = useCallback(() => {
     clearToken();
-    setIsAuthenticated(false);
+    queryClient.clear();
     setMe(null);
-  }, []);
+    setStatus("signed-out");
+  }, [queryClient]);
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, me, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ status, me, login, logout, retry }}>{children}</AuthContext.Provider>
   );
 }
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 }

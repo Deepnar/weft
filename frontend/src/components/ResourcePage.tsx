@@ -1,465 +1,287 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { type ColumnDef, type SortingState } from "@tanstack/react-table";
-import { Plus, Trash2, Search } from "lucide-react";
+import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { apiPost, apiPut, apiDelete, type ListParams } from "@/lib/api";
-import { useFacetCounts } from "@/hooks/use-resources";
-import { DataTable } from "@/components/ui/data-table";
+import { apiDelete, apiPost, apiPut, type ListParams } from "@/lib/api";
+import { Confirm } from "@/components/Confirm";
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { ErrorBanner } from "@/components/ui/error-banner";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Breadcrumbs, FacetSection, FacetTiles, type FacetOption } from "@/components/DrillDown";
-import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
-export interface FieldConfig {
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export interface Field {
   name: string;
   label: string;
-  type: "text" | "number" | "select" | "checkbox" | "switch" | "textarea";
+  type: "text" | "email" | "number" | "select" | "switch";
   required?: boolean;
-  options?: string[];
-  placeholder?: string;
+  options?: Option[];
+  /** Offered while typing; anything else is still accepted. */
+  suggestions?: string[];
   min?: number;
+  hint?: string;
+  /** The value a new record starts with. */
+  initial?: string | number | boolean;
 }
 
-/** A facet dimension in the drill-down. name = URL query param key. */
-export interface DrillFacet {
+export interface Filter {
   name: string;
   label: string;
-  values: string[];
-  labels?: Record<string, string>; // display overrides (e.g. "SEMINAR_HALL" -> "Seminar hall")
-}
-
-interface DrillDownProps {
-  /** Level-1 category tiles (e.g. room_type). */
-  tile?: DrillFacet;
-  /** Deeper facet rail sections (e.g. building, capacity). */
-  rail?: DrillFacet[];
+  options: Option[];
 }
 
 interface ResourcePageProps<T extends { id: number }> {
   title: string;
-  endpoint: string; // e.g. "/api/v1/rooms"
+  /** What one record is called, in lower case. */
+  noun: string;
+  intro: string;
+  endpoint: string;
+  /** The field that names a record. */
+  nameKey: keyof T & string;
   query: (params: ListParams) => UseQueryResult<{ rows: T[]; total: number }>;
   columns: ColumnDef<T, unknown>[];
-  fields: FieldConfig[];
-  createPayload: () => Record<string, unknown>;
-  toPayload: (form: Record<string, unknown>) => Record<string, unknown>;
-  toForm: (row: T) => Record<string, unknown>;
-  summary?: (rows: T[]) => { label: string; value: string | number }[];
-  drilldown?: DrillDownProps;
-  singular?: string;
+  fields: Field[];
+  filters?: Filter[];
 }
 
-function singularize(title: string): string {
-  const lower = title.toLowerCase();
-  if (lower.endsWith("ies")) return lower.slice(0, -3) + "y";
-  if (lower.endsWith("s") && !lower.endsWith("ss")) return lower.slice(0, -1);
-  return lower;
+type FormValues = Record<string, string | number | boolean>;
+const ANY = "any";
+
+export function ResourcePage<T extends { id: number }>(props: ResourcePageProps<T>) {
+  return <Suspense><Inner {...props} /></Suspense>;
 }
 
-function FieldInput({ field, value, onChange }: {
-  field: FieldConfig; value: unknown; onChange: (v: unknown) => void;
-}) {
-  if (field.type === "checkbox") {
-    return <Checkbox checked={Boolean(value)} onCheckedChange={(v) => onChange(v)} />;
-  }
-  if (field.type === "switch") {
-    return <Switch checked={Boolean(value)} onCheckedChange={(v) => onChange(v)} />;
-  }
-  if (field.type === "select") {
-    return (
-      <Select value={String(value ?? "")} onValueChange={(v) => onChange(v)}>
-        <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
-        <SelectContent>
-          {(field.options ?? []).map((opt) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
-        </SelectContent>
-      </Select>
-    );
-  }
-  if (field.type === "textarea") {
-    return (
-      <textarea
-        className="flex min-h-20 w-full rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        placeholder={field.placeholder}
-        value={String(value ?? "")}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    );
-  }
-  return (
-    <Input
-      type={field.type === "number" ? "number" : "text"}
-      placeholder={field.placeholder}
-      min={field.min}
-      value={String(value ?? "")}
-      onChange={(e) => onChange(field.type === "number" ? Number(e.target.value) : e.target.value)}
-    />
-  );
-}
-
-export function ResourcePage<T extends { id: number }>({
-  title,
-  endpoint,
-  query,
-  columns,
-  fields,
-  createPayload,
-  toPayload,
-  toForm,
-  summary,
-  drilldown,
-  singular,
+/** Search, filter, page through and edit one kind of record. The URL holds the view. */
+function Inner<T extends { id: number }>({
+  title, noun, intro, endpoint, nameKey, query, columns, fields, filters = [],
 }: ResourcePageProps<T>) {
-  const noun = singular ?? singularize(title);
-  const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: [endpoint.split("/").pop()] });
-
-  // URL-driven drill state (shareable + back-button)
-  const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
-
-  const page = Number(searchParams.get("skip") ?? 0);
-  const pageSize = Number(searchParams.get("limit") ?? 25);
-  const search = searchParams.get("q") ?? "";
+  const url = useSearchParams();
+  const skip = Number(url.get("skip") ?? 0);
+  const limit = Number(url.get("limit") ?? 25);
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [search, setSearch] = useState(url.get("search") ?? "");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Null when closed, a record to edit, or "new". */
+  const [editing, setEditing] = useState<T | "new" | null>(null);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState<Record<string, unknown>>({});
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-
-  // The set of active drill facets read from the URL.
-  const activeFacets = useMemo(() => {
-    const out: Record<string, string> = {};
-    if (drilldown?.tile) {
-      const v = searchParams.get(drilldown.tile.name);
-      if (v) out[drilldown.tile.name] = v;
+  function show(changes: Record<string, string | null>) {
+    const next = new URLSearchParams(window.location.search);
+    if (!("skip" in changes)) next.delete("skip");
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value); else next.delete(key);
     }
-    for (const f of drilldown?.rail ?? []) {
-      const v = searchParams.get(f.name);
-      if (v) out[f.name] = v;
-    }
-    return out;
-  }, [searchParams, drilldown]);
-
-  function setFacet(name: string, value: string | null) {
-    const next = new URLSearchParams(searchParams.toString());
-    if (value === null || value === "") next.delete(name);
-    else next.set(name, value);
-    next.delete("skip"); // reset pagination on drill
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    router.replace(`${pathname}?${next}`, { scroll: false });
   }
 
-  // all drill facets except the one passed — used so a facet's counts show
-  // the total within the current branch (excluding its own selection)
-  function activeExcept(name: string): ListParams {
-    const out: ListParams = {};
-    for (const [k, v] of Object.entries(activeFacets)) if (k !== name) out[k] = v;
-    return out;
-  }
+  const active = Object.fromEntries(filters.flatMap((f) => (url.get(f.name) ? [[f.name, url.get(f.name)!]] : [])));
+  const { data, isLoading, error, refetch } = query({
+    ...active,
+    skip,
+    limit,
+    search: url.get("search") ?? undefined,
+    sort: sorting.length ? `${sorting[0].id}:${sorting[0].desc ? "desc" : "asc"}` : undefined,
+  });
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: [endpoint.split("/").pop()] });
+    queryClient.invalidateQueries({ queryKey: ["instances", "overview"] });
+  };
 
-  const params = useMemo<ListParams>(() => {
-    const p: ListParams = { skip: page, limit: pageSize };
-    if (debouncedSearch) p.search = debouncedSearch;
-    if (sorting.length) p.sort = `${sorting[0].id}:${sorting[0].desc ? "desc" : "asc"}`;
-    for (const [k, v] of Object.entries(activeFacets)) p[k] = v;
-    return p;
-  }, [page, pageSize, debouncedSearch, sorting, activeFacets]);
+  const remove = useMutation({
+    mutationFn: (row: T) => apiDelete(`${endpoint}/${row.id}`),
+    onSuccess: (_d, row) => { toast.success(`${row[nameKey]} removed`); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
 
-  const { data, isLoading, isError, error, refetch } = query(params);
-  const rows = data?.rows ?? [];
-  const total = data?.total ?? 0;
+  const allColumns = useMemo<ColumnDef<T, unknown>[]>(() => [
+    ...columns,
+    {
+      id: "actions",
+      header: () => <span className="sr-only">Actions</span>,
+      meta: { align: "right" },
+      cell: ({ row: { original: row } }) => (
+        <span className="inline-flex">
+          <Button variant="ghost" size="icon" aria-label={`Edit ${row[nameKey]}`} onClick={() => setEditing(row)}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Confirm
+            trigger={<Button variant="ghost" size="icon" aria-label={`Remove ${row[nameKey]}`}><Trash2 className="h-4 w-4" /></Button>}
+            title={`Remove ${row[nameKey]}?`}
+            action="Remove"
+            onConfirm={() => remove.mutate(row)}
+          >
+            It disappears from this list and from new plans. Timetables that already use it keep it.
+          </Confirm>
+        </span>
+      ),
+    },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [columns]);
 
-  const columnsWithActions: ColumnDef<T, unknown>[] = useMemo(
-    () => [
-      ...columns,
-      {
-        id: "actions",
-        header: () => <span className="sr-only">Actions</span>,
-        meta: { align: "right" },
-        cell: ({ row }) => <ActionCell onEdit={() => openEdit(row.original)} onDelete={() => remove(row.original)} />,
-      },
-    ],
-    [columns],
-  );
-
-  // Facet counts (parallel X-Total-Count probes)
-  const labelFor = (f: DrillFacet, value: string) => f.labels?.[value] ?? value.replaceAll("_", " ");
-
-  const tileCounts = useFacetCounts<T>(
-    endpoint,
-    drilldown?.tile?.name ?? "",
-    drilldown?.tile?.values ?? [],
-    activeExcept(drilldown?.tile?.name ?? ""),
-  );
-  // One hook per rail facet (fixed count, safe). Each probes its values.
-  const rail0 = useFacetCounts<T>(endpoint, drilldown?.rail?.[0]?.name ?? "", drilldown?.rail?.[0]?.values ?? [], activeExcept(drilldown?.rail?.[0]?.name ?? ""));
-  const rail1 = useFacetCounts<T>(endpoint, drilldown?.rail?.[1]?.name ?? "", drilldown?.rail?.[1]?.values ?? [], activeExcept(drilldown?.rail?.[1]?.name ?? ""));
-  const railCounts = [
-    drilldown?.rail?.[0] ? { facet: drilldown.rail[0], results: rail0 } : null,
-    drilldown?.rail?.[1] ? { facet: drilldown.rail[1], results: rail1 } : null,
-  ].filter((x): x is { facet: DrillFacet; results: ReturnType<typeof useFacetCounts<T>> } => x != null);
-
-  const tileOptions: FacetOption[] = (drilldown?.tile?.values ?? []).map((v, i) => ({
-    value: v,
-    label: labelFor(drilldown!.tile!, v),
-    count: tileCounts[i]?.data?.total,
-  }));
-
-  // debounce search into the URL
-  const [debounceTimer, setDebounceTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
-  function onSearchChange(v: string) {
-    setDebouncedSearch(v);
-    if (debounceTimer) clearTimeout(debounceTimer);
-    setDebounceTimer(setTimeout(() => {
-      const next = new URLSearchParams(searchParams.toString());
-      if (v) next.set("q", v);
-      else next.delete("q");
-      next.delete("skip");
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-    }, 300));
-  }
-
-  function openCreate() {
-    setEditingId(null);
-    setForm(createPayload());
-    setFormError(null);
-    setDrawerOpen(true);
-  }
-  function openEdit(row: T) {
-    setEditingId(row.id);
-    setForm(toForm(row));
-    setFormError(null);
-    setDrawerOpen(true);
-  }
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setFormError(null);
-    try {
-      const payload = toPayload(form);
-      if (editingId === null) {
-        await apiPost(endpoint, payload);
-        toast.success(`${title} created`);
-      } else {
-        await apiPut(`${endpoint}/${editingId}`, payload);
-        toast.success(`${title} updated`);
-      }
-      setDrawerOpen(false);
-      invalidate();
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function remove(row: T) {
-    try {
-      await apiDelete(`${endpoint}/${row.id}`);
-      toast.success(`${noun} deleted`);
-      invalidate();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Delete failed");
-    }
-  }
-
-  // Breadcrumb path from active facets (in order: tile first, then rail).
-  const crumbs = [
-    drilldown?.tile && activeFacets[drilldown.tile.name]
-      ? { label: labelFor(drilldown.tile, activeFacets[drilldown.tile.name]), clearLevel: () => setFacet(drilldown.tile!.name, null) }
-      : null,
-    ...(drilldown?.rail ?? []).map((f) =>
-      activeFacets[f.name] ? { label: labelFor(f, activeFacets[f.name]), clearLevel: () => setFacet(f.name, null) } : null,
-    ),
-  ].filter(Boolean) as { label: string; clearLevel: () => void }[];
-
-  const hasDrill = (drilldown?.tile ?? drilldown?.rail?.length) != null;
-
+  const filtered = Object.keys(active).length > 0 || url.get("search");
   return (
-    <div>
-      <div className="mb-5 flex items-end justify-between">
-        <div>
-          <h1 className="display text-3xl text-ink">{title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{total} record{total === 1 ? "" : "s"}</p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="mr-1 h-4 w-4" /> Add {noun}
-        </Button>
+    <>
+      <PageHeader title={title} actions={<Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add {noun}</Button>}>
+        {intro}
+      </PageHeader>
+      {error && <div className="mb-4"><ErrorBanner message={error.message} onRetry={refetch} /></div>}
+
+      <div className="mb-4 flex flex-wrap gap-3">
+        <Input
+          type="search"
+          className="w-full sm:w-64"
+          aria-label={`Search ${title.toLowerCase()}`}
+          placeholder="Search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => show({ search: e.target.value.trim() }), 250);
+          }}
+        />
+        {filters.filter((f) => f.options.length > 1).map((f) => (
+          <Select key={f.name} value={active[f.name] ?? ANY} onValueChange={(v) => show({ [f.name]: v === ANY ? null : v })}>
+            <SelectTrigger className="w-auto min-w-40 gap-3" aria-label={f.label}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>{f.label}: all</SelectItem>
+              {f.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        ))}
       </div>
 
-      {summary && rows.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          {summary(rows).map((s) => (
-            <div key={s.label} className="flex items-baseline gap-2 rounded-md bg-surface px-4 py-2 shadow-sm">
-              <span className="text-lg font-medium tabular-nums text-ink">{s.value}</span>
-              <span className="eyebrow">{s.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <DataTable
+        columns={allColumns}
+        rows={data?.rows ?? []}
+        totalCount={data?.total ?? 0}
+        page={Math.floor(skip / limit)}
+        pageSize={limit}
+        onPageChange={(p) => show({ skip: String(p * limit) })}
+        onPageSizeChange={(n) => show({ limit: String(n) })}
+        sorting={sorting}
+        onSortingChange={setSorting}
+        loading={isLoading}
+        emptyNode={
+          filtered
+            ? <EmptyState title="Nothing matches" body="Try another search or show all." />
+            : <EmptyState title={`No ${title.toLowerCase()} yet`} action={<Button onClick={() => setEditing("new")}>Add {noun}</Button>} />
+        }
+      />
 
-      {drilldown?.tile && (
-        <div className="mb-5">
-          <FacetTiles options={tileOptions} active={activeFacets[drilldown.tile.name] ?? null} onSelect={(v) => setFacet(drilldown.tile!.name, v)} />
-        </div>
-      )}
-
-      <div className="mb-4 flex items-center gap-3 rounded-md bg-surface p-3 shadow-sm">
-        <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="pl-8"
-            placeholder={`Search ${title.toLowerCase()}…`}
-            value={debouncedSearch}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <Breadcrumbs crumbs={crumbs} onClearAll={() => {
-        const next = new URLSearchParams(searchParams.toString());
-        if (drilldown?.tile) next.delete(drilldown.tile.name);
-        for (const f of drilldown?.rail ?? []) next.delete(f.name);
-        next.delete("skip");
-        router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-      }} />
-
-      <div className="mt-4 flex gap-6">
-        {hasDrill && (
-          <div className="hidden w-48 shrink-0 flex-col gap-6 lg:flex">
-            {railCounts.map(({ facet, results }) => (
-              <FacetSection
-                key={facet.name}
-                label={facet.label}
-                options={facet.values.map((v, i) => ({ value: v, label: labelFor(facet, v), count: results[i]?.data?.total }))}
-                active={activeFacets[facet.name] ?? null}
-                onSelect={(v) => setFacet(facet.name, v)}
-                allCount={total}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="min-w-0 flex-1">
-          {isError && (
-            <div className="mb-4">
-              <ErrorBanner message={error instanceof Error ? error.message : "Failed to load"} onRetry={() => refetch()} />
-            </div>
+      <Sheet open={editing != null} onOpenChange={(open) => !open && setEditing(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+          {editing != null && (
+            <RecordForm
+              key={editing === "new" ? "new" : editing.id}
+              fields={fields}
+              record={editing === "new" ? null : editing}
+              title={editing === "new" ? `Add ${noun}` : `Edit ${editing[nameKey]}`}
+              onCancel={() => setEditing(null)}
+              save={async (values) => {
+                if (editing === "new") await apiPost(`${endpoint}/`, values);
+                else await apiPut(`${endpoint}/${editing.id}`, { ...editing, ...values });
+                toast.success("Saved");
+                setEditing(null);
+                refresh();
+              }}
+            />
           )}
-
-          <DataTable
-            columns={columnsWithActions}
-            rows={rows}
-            totalCount={total}
-            page={Math.floor(page / pageSize)}
-            pageSize={pageSize}
-            onPageChange={(p) => {
-              const next = new URLSearchParams(searchParams.toString());
-              next.set("skip", String(p * pageSize));
-              router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-            }}
-            onPageSizeChange={(s) => {
-              const next = new URLSearchParams(searchParams.toString());
-              next.set("limit", String(s));
-              next.delete("skip");
-              router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-            }}
-            sorting={sorting}
-            onSortingChange={setSorting}
-            loading={isLoading}
-            emptyNode={
-              <EmptyState
-                icon={undefined}
-                title={`No ${title.toLowerCase()} found`}
-                body={Object.keys(activeFacets).length ? "Try clearing a filter or two." : "Add one to get started."}
-                action={<Button onClick={openCreate}>Add {noun}</Button>}
-              />
-            }
-          />
-        </div>
-      </div>
-
-      {/* Create / edit drawer */}
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent>
-          <form onSubmit={save}>
-            <SheetHeader>
-              <SheetTitle>{editingId === null ? `Add ${noun}` : `Edit ${noun}`}</SheetTitle>
-              <SheetDescription>Fill in the details below.</SheetDescription>
-            </SheetHeader>
-            <div className="mt-4 grid grid-cols-1 gap-4">
-              {fields.map((field) => (
-                <label key={field.name} className={cn("flex flex-col gap-1.5 text-sm", (field.type === "checkbox" || field.type === "switch") && "flex-row items-center justify-between gap-2")}>
-                  <span className="text-sm font-medium text-ink">
-                    {field.label}
-                    {field.required && <span className="ml-0.5 text-destructive">*</span>}
-                  </span>
-                  <FieldInput field={field} value={form[field.name]} onChange={(v) => setForm((prev) => ({ ...prev, [field.name]: v }))} />
-                </label>
-              ))}
-              {formError && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                  {formError}
-                </div>
-              )}
-            </div>
-            <Separator className="my-4" />
-            <SheetFooter>
-              <Button type="button" variant="outline" onClick={() => setDrawerOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
-            </SheetFooter>
-          </form>
         </SheetContent>
       </Sheet>
-    </div>
+    </>
   );
 }
 
-export function ActionCell({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
+function RecordForm({ fields, record, title, save, onCancel }: {
+  fields: Field[];
+  record: object | null;
+  title: string;
+  save: (values: Record<string, unknown>) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [values, setValues] = useState<FormValues>(() =>
+    Object.fromEntries(fields.map((f) => [
+      f.name,
+      (record ? (record as FormValues)[f.name] : f.initial) ?? (f.type === "switch" ? false : ""),
+    ])),
+  );
+  const submit = useMutation({
+    mutationFn: () => save(Object.fromEntries(fields.map((f) => {
+      const v = values[f.name];
+      if (v === "") return [f.name, null];
+      return [f.name, f.type === "number" ? Number(v) : v];
+    }))),
+  });
+  const set = (name: string, value: string | boolean) => setValues((prev) => ({ ...prev, [name]: value }));
+
   return (
-    <div className="flex justify-end gap-1">
-      <Button variant="outline" size="sm" onClick={onEdit}>Edit</Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this record?</AlertDialogTitle>
-            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+    <form onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
+      <SheetHeader className="mb-6">
+        <SheetTitle>{title}</SheetTitle>
+        <SheetDescription className="sr-only">Details</SheetDescription>
+      </SheetHeader>
+      <div className="space-y-4">
+        {fields.map((f) => {
+          const id = `field-${f.name}`;
+          const value = values[f.name];
+          if (f.type === "switch") {
+            return (
+              <div key={f.name} className="flex min-h-10 items-center justify-between">
+                <Label htmlFor={id}>{f.label}</Label>
+                <Switch id={id} checked={value === true} onCheckedChange={(v) => set(f.name, v)} />
+              </div>
+            );
+          }
+          return (
+            <div key={f.name} className="space-y-1.5">
+              <Label htmlFor={id}>{f.label}{!f.required && <span className="font-normal text-ink-faint"> (optional)</span>}</Label>
+              {f.type === "select" ? (
+                <Select value={String(value)} onValueChange={(v) => set(f.name, v)}>
+                  <SelectTrigger id={id}><SelectValue placeholder="Choose" /></SelectTrigger>
+                  <SelectContent>
+                    {f.options?.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  id={id}
+                  type={f.type}
+                  required={f.required}
+                  min={f.min}
+                  list={f.suggestions && `${id}-list`}
+                  value={String(value)}
+                  onChange={(e) => set(f.name, e.target.value)}
+                />
+              )}
+              {f.suggestions && <datalist id={`${id}-list`}>{f.suggestions.map((s) => <option key={s} value={s} />)}</datalist>}
+              {f.hint && <p className="text-sm text-ink-soft">{f.hint}</p>}
+            </div>
+          );
+        })}
+        {submit.error && <ErrorBanner message={submit.error.message} />}
+      </div>
+      <SheetFooter className="mt-8 gap-2">
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" disabled={submit.isPending}>{submit.isPending ? "Saving" : "Save"}</Button>
+      </SheetFooter>
+    </form>
   );
 }

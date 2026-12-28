@@ -22,46 +22,22 @@ export function DataTablePagination({
 }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
+  if (total <= 10) return null;
+
   return (
-    <div className="flex items-center justify-between px-4 py-3">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span>Rows per page</span>
-        <Select
-          value={String(pageSize)}
-          onValueChange={(v) => onPageSizeChange(Number(v))}
-        >
-          <SelectTrigger className="h-8 w-16">
-            <SelectValue />
-          </SelectTrigger>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-ink-soft">
+      <span>
+        {page * pageSize + 1} to {Math.min(total, (page + 1) * pageSize)} of {total}
+      </span>
+      <div className="flex items-center gap-2">
+        <Select value={String(pageSize)} onValueChange={(v) => onPageSizeChange(Number(v))}>
+          <SelectTrigger className="w-auto gap-2" aria-label="Rows on a page"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {[10, 25, 50, 100].map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                {n}
-              </SelectItem>
-            ))}
+            {[10, 25, 50, 100].map((n) => <SelectItem key={n} value={String(n)}>{n} rows</SelectItem>)}
           </SelectContent>
         </Select>
-      </div>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span>
-          {total} row{total === 1 ? "" : "s"} · page {page + 1}/{pages}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(0)}
-          disabled={page <= 0}
-        >
-          «
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page + 1 >= pages}
-        >
-          »
-        </Button>
+        <Button variant="outline" onClick={() => onPageChange(page - 1)} disabled={page <= 0}>Previous</Button>
+        <Button variant="outline" onClick={() => onPageChange(page + 1)} disabled={page + 1 >= pages}>Next</Button>
       </div>
     </div>
   );

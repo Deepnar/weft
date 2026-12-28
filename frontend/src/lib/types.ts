@@ -86,6 +86,7 @@ export interface Instance {
   /** Null on instances generated before review data was stored. */
   score_breakdown: ScoreItem[] | null;
   unplaced_sessions: UnplacedSession[] | null;
+  quality: Quality | null;
   hard_violations: number;
   status: string;
   selected_at: string | null;
@@ -184,6 +185,8 @@ export interface SubjectAssignment {
   faculty_id: number | null;
   group_id: number;
   weekly_hours: number;
+  /** The lab batch this row is for; null when the whole class is taught. */
+  batch_number: number | null;
   load_share: number;
   /** Demand provenance: GRID | SCHEME | AUTOFILL, null for hand-made rows. */
   source: string | null;
@@ -224,9 +227,14 @@ export interface SoftConstraint {
   is_active: boolean;
 }
 
+export interface ConstraintKind {
+  type: string;
+  tier: "INVARIANT" | "INSTITUTIONAL" | "OPTIONAL" | "PREFERENCE";
+}
+
 export interface ConstraintTypes {
-  hard: string[];
-  soft: string[];
+  hard: ConstraintKind[];
+  soft: ConstraintKind[];
 }
 
 export interface OverrideDetail {
@@ -282,6 +290,10 @@ export interface MySlot {
   slot_number: number;
   start_time: string;
   end_time: string;
+  subject_id: number | null;
+  faculty_id: number | null;
+  room_id: number | null;
+  group_id: number | null;
   subject_code: string | null;
   subject_name: string | null;
   room_code: string | null;
@@ -322,4 +334,77 @@ export interface AppNotification {
   override_id: number | null;
   is_read: boolean;
   created_at: string;
+}
+
+/** How good a timetable is to live with, measured on its own grid. */
+export interface Quality {
+  score: number;
+  items: { key: string; value: number | string | null; satisfaction: number }[];
+}
+
+export interface InstanceView {
+  instance: Instance;
+  batch_id: number | null;
+  grid: GridLayout;
+  sessions: MySlot[];
+  options: { id: number; instance_number: number; status: string; quality: Quality | null }[];
+}
+
+export interface Overview {
+  rooms: number;
+  faculty: number;
+  classes: number;
+  subjects: number;
+  plannable_classes: number;
+  assignments_without_teacher: number;
+  departments: string[];
+  buildings: string[];
+  published: {
+    instance_id: number;
+    name: string;
+    published_at: string | null;
+    quality: Quality | null;
+    week: (number | null)[][];
+  }[];
+}
+
+export interface Batch {
+  id: number;
+  academic_year: string;
+  status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
+  progress: number;
+  options_requested: number;
+  division_count: number;
+  error_log: string | null;
+  run_duration_ms: number | null;
+  triggered_at: string;
+}
+
+export interface BatchOption {
+  number: number;
+  score: number | null;
+  unplaced: number;
+  published: boolean;
+  divisions: {
+    profile_id: number;
+    name: string;
+    instance_id: number | null;
+    status: string | null;
+    unplaced: number;
+    hard_violations: number;
+    quality: Quality | null;
+    error: string | null;
+    week: (number | null)[][];
+  }[];
+}
+
+export interface BatchDetail extends Batch {
+  options: BatchOption[];
+}
+
+export interface CollegeSettings {
+  enable_lab_batches: boolean;
+  allow_cross_dept_subjects: boolean;
+  enable_soft_constraint_scoring: boolean;
+  config_json: Record<string, unknown> | null;
 }
