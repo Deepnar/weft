@@ -972,8 +972,9 @@ POST   /batches                        Plan divisions together. Body: academic_y
 GET    /batches                        List batches, newest first
 GET    /batches/{id}                   Status, progress, and each option with every division's
                                         # instance, quality, unplaced hours, hard violations and
-                                      While it runs, `live`: phase, classes in hand, weeks so far
                                         # `week` (per day, the subject id in each slot)
+                                        # While it runs, `live`: the phase, the classes in hand
+                                        # and every week so far
 GET    /batches/{id}/options/{k}/pdf   One option as a single PDF, a page per class
 POST   /batches/{id}/publish           Body {"option": k}. Publishes every division of the
                                         # option together, or none (409 names the clash)

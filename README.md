@@ -10,6 +10,7 @@
 **Weft plans the timetables of a whole college at once, then shows you which plan is best.**
 
 [![CI](https://github.com/Deepnar/weft/actions/workflows/ci.yml/badge.svg)](https://github.com/Deepnar/weft/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Deepnar/weft?color=0C4A3E)](https://github.com/Deepnar/weft/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0C4A3E)](LICENSE)
 
 </div>
