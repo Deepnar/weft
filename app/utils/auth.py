@@ -2,7 +2,7 @@ import hashlib
 import hmac
 from datetime import datetime, timedelta
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
@@ -59,8 +59,9 @@ def authenticate_token(token: str, db: Session) -> Admin | None:
     """Validate a bearer token and return the active account, or ``None``."""
     try:
         payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
+            options={"require": ["exp"]})
+    except jwt.InvalidTokenError:
         return None
     admin_id = payload.get("admin_id")
     if admin_id is None:

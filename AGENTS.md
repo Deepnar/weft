@@ -90,7 +90,7 @@ block an identical five-way match and miss the real conflicts (same teacher, dif
 Publishing an instance archives previously published instances of the *same* generation; published
 instances from *other* generations remain live and feed cross-timetable reservations.
 
-**Auth.** JWT (`python-jose`) with **bcrypt used directly** in `app/utils/auth.py`. Do **not**
+**Auth.** JWT (`PyJWT`) with **bcrypt used directly** in `app/utils/auth.py`. Do **not**
 reintroduce `passlib`: passlib 1.7.4 is incompatible with modern bcrypt (≥4.1) and silently makes
 every password hash/verify raise. `app/utils/access.py` is the one table of who may call what, enforced
 by the `require_auth` middleware in `app/main.py`; a new router is refused until it is listed there.

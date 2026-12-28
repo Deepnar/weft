@@ -12,23 +12,16 @@ dependencies = [
     "pydantic",
     "pydantic-settings",
     "python-dotenv",
-    "python-jose",
     "python-multipart",
     "reportlab",
     "sqlalchemy",
     "starlette",
-    "sentry-sdk",
     "uvicorn",
-    "typer>=0.26.8",
-    "rich-toolkit>=0.20.1",
-    "colorama>=0.4.6",
-    "annotated-doc>=0.0.4",
-    "fastapi-cli>=0.0.28",
     "psycopg2-binary>=2.9.12",
-    "httpx>=0.28.1",
     "ortools>=9.15.6755",
     "celery>=5.6.3",
     "redis>=8.1.0",
+    "pyjwt>=2.15.1",
 ]
 
 [tool.uv]
@@ -36,3 +29,8 @@ package = false
 
 [tool.vercel]
 entrypoint = "app.main:app"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+]
