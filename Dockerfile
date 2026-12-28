@@ -4,7 +4,9 @@
 # through docker/entrypoint.sh before serving, so `docker compose up` on a
 # fresh Postgres volume lands on a migrated schema (same as `alembic upgrade
 # head` locally).
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim
+
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
