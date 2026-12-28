@@ -23,17 +23,16 @@ from app.database import get_db
 from app.models.admin import Admin
 from app.models.faculty import Faculty
 from app.models.groups import StudentGroup
-from app.engine.profile_resolver import ProfileResolver
-from app.engine.time_grid import grid_layout
-from app.models.generation import (TimetableGeneration, TimetableInstance,
-                                   TimetableSlot, InstanceStatus)
+from app.models.generation import (TimetableInstance, TimetableSlot,
+                                   InstanceStatus)
 from app.utils.auth import get_current_admin, require_roles
 from app.schemas.my import (MyFaculty, MySlot, MyScheduleResponse,
                             MyTimetableResponse, MyTodayResponse, MyGroup)
 from app.services.export_service import (
-    get_filtered_slots, generate_timetable_pdf, generate_timetable_csv,
-    generate_timetable_ical,
+    generate_timetable_csv, generate_timetable_ical,
 )
+from app.services.pdf_service import generate_timetable_pdf
+from app.services.timetable_view import grid_for, named_sessions
 
 router = APIRouter(prefix="/my", tags=["My schedule"])
 
@@ -80,16 +79,7 @@ def _my_slots(db: Session, *, faculty_id: int | None = None,
         return []
     ids = [i.id for i in published]
 
-    from app.models.subjects import Subject
-    from app.models.rooms import Room
-    from app.models.groups import StudentGroup
-    from app.models.faculty import Faculty as FacultyModel
     from app.services.override_resolver import resolve_slots_for_date
-
-    subjects = {s.id: s for s in db.scalars(select(Subject)).all()}
-    rooms = {r.id: r for r in db.scalars(select(Room)).all()}
-    groups = {g.id: g for g in db.scalars(select(StudentGroup)).all()}
-    faculty_rows = {f.id: f for f in db.scalars(select(FacultyModel)).all()}
 
     query = select(TimetableSlot).where(
         TimetableSlot.instance_id.in_(ids))
@@ -102,63 +92,29 @@ def _my_slots(db: Session, *, faculty_id: int | None = None,
     query = query.order_by(TimetableSlot.day_of_week, TimetableSlot.slot_number)
     slots = db.scalars(query).all()
 
-    resolved = resolve_slots_for_date(db, slots, on_date) if on_date is not None else {}
-
-    out = []
-    for s in slots:
-        subj = subjects.get(s.subject_id)
-        group = groups.get(s.student_group_id)
-        if on_date is not None:
-            eff_fac_id, eff_room_id = resolved.get(s.id, (s.faculty_id, s.room_id))
-            room = rooms.get(eff_room_id)
-            fac = faculty_rows.get(eff_fac_id)
-        else:
-            room = rooms.get(s.room_id)
-            fac = faculty_rows.get(s.faculty_id)
-        out.append(MySlot(
-            id=s.id,
-            day_of_week=s.day_of_week,
-            slot_number=s.slot_number,
-            start_time=s.start_time,
-            end_time=s.end_time,
-            subject_code=subj.subject_code if subj else None,
-            subject_name=subj.name if subj else None,
-            room_code=room.room_code if room else None,
-            group_name=group.name if group else None,
-            faculty_name=fac.name if fac else None,
-            batches=s.batch_list or ([s.batch_number] if s.batch_number else []),
-            session_type=getattr(s.session_type, "value", s.session_type),
-            is_manual_override=s.is_manual_override,
-        ))
-    return out
+    changes = resolve_slots_for_date(db, slots, on_date) if on_date is not None else None
+    return [MySlot(**s) for s in named_sessions(db, slots, changes)]
 
 
-def _my_grid(db: Session, *, faculty_id: int | None = None,
-             group_id: int | None = None) -> dict:
-    """The weekly grid behind the caller's published slots.
-
-    A teacher's divisions can keep different breaks, so every source profile
-    contributes (see :func:`app.engine.time_grid.grid_layout`).
-    """
+def _published_slots(db: Session, *, faculty_id: int | None = None,
+                     group_id: int | None = None) -> list[TimetableSlot]:
+    """The caller's slots across every published timetable."""
     query = (
-        select(TimetableSlot, TimetableGeneration)
+        select(TimetableSlot)
         .join(TimetableInstance, TimetableSlot.instance_id == TimetableInstance.id)
-        .join(TimetableGeneration,
-              TimetableInstance.generation_id == TimetableGeneration.id)
         .where(TimetableInstance.status == InstanceStatus.PUBLISHED)
+        .order_by(TimetableSlot.day_of_week, TimetableSlot.slot_number)
     )
     if faculty_id is not None:
         query = query.where(TimetableSlot.faculty_id == faculty_id)
     if group_id is not None:
         query = query.where(TimetableSlot.student_group_id == group_id)
-    rows = db.execute(query).all()
-    sources = {(g.profile_id, g.combination_id) for _, g in rows}
-    params = [
-        ProfileResolver(db).resolve(
-            profile_id=p, combination_id=c, require_active=False).params
-        for p, c in sorted(sources, key=str) if p or c
-    ]
-    return grid_layout(params, [s for s, _ in rows])
+    return list(db.scalars(query))
+
+
+def _my_grid(db: Session, **who) -> dict:
+    """The weekly grid behind the caller's published slots."""
+    return grid_for(db, _published_slots(db, **who))
 
 
 def _faculty_schema(f: Faculty) -> MyFaculty:
@@ -248,14 +204,7 @@ def my_today(db: Session = Depends(get_db),
 def my_export(ext: str,
               db: Session = Depends(get_db),
               current: Admin = Depends(get_current_admin)):
-    """Export the caller's own schedule from the newest published instance.
-
-    Reuses the admin export pipeline filtered to the caller's identity, so a
-    teacher pulls their iCal/PDF and a student pulls their group's, without
-    knowing instance or faculty/group ids.
-    """
-    from app.router.export import _require_instance
-
+    """Export the caller's own week, gathered from every published timetable."""
     if ext not in ("pdf", "csv", "ical"):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Unknown export format")
@@ -278,19 +227,16 @@ def my_export(ext: str,
         name = faculty.name.replace(" ", "-")
         title = f"{faculty.name} — Timetable"
 
-    published = _published_instances(db)
-    if not published:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="No published timetable yet")
-    newest = max(published, key=lambda i: i.published_at or datetime.min)
-    slots = get_filtered_slots(db, newest.id, faculty_id=faculty_id,
-                               group_id=group_id)
+    # Every class has its own published timetable, so a teacher's week is
+    # spread over several of them.
+    slots = _published_slots(db, faculty_id=faculty_id, group_id=group_id)
     if not slots:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="No slots match your schedule")
+                            detail="No published timetable has classes for you yet")
 
     if ext == "pdf":
-        buffer = generate_timetable_pdf(newest.id, db, title=title, slots=slots)
+        buffer = generate_timetable_pdf(
+            db, slots, title=title, one_grid=faculty_id is not None)
         media, filename = "application/pdf", f"{name}-timetable.pdf"
     elif ext == "csv":
         buffer = generate_timetable_csv(slots, db)

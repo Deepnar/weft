@@ -27,7 +27,7 @@ from app.database import SessionLocal
 from app.models.faculty import Faculty
 from app.models.generation import TimetableGeneration, TimetableInstance, TimetableSlot
 from app.models.groups import StudentGroup
-from app.services.export_service import generate_timetable_pdf
+from app.services.pdf_service import generate_timetable_pdf
 from app.services.settings_service import get_settings
 
 logger = logging.getLogger("timetable")
@@ -133,7 +133,7 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
         f_slots = [s for s in slots if s.faculty_id == fac.id]
         if not f_slots:
             continue
-        pdf = _render_pdf(instance.id, db, f"Timetable — {fac.name}", f_slots)
+        pdf = generate_timetable_pdf(db, f_slots, title=f"Timetable — {fac.name}")
         body = _body(_FACULTY_MSG.format(label=label), _summary(f_slots, label))
         messages.append(_message(
             f"Your timetable has been published — {label}",
@@ -143,7 +143,7 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
 
     # HOD / admin -> full-instance summary PDF.
     if _summary_recipients(db):
-        pdf = _render_pdf(instance.id, db, f"Timetable — {label}")
+        pdf = generate_timetable_pdf(db, slots, title=f"Timetable — {label}")
         body = _body(_SUMMARY_MSG.format(label=label), _summary(slots, label, generation))
         for addr in _summary_recipients(db):
             messages.append(_message(
@@ -163,7 +163,7 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
         g_slots = [s for s in slots if s.student_group_id == grp.id]
         if not g_slots:
             continue
-        pdf = _render_pdf(instance.id, db, f"Timetable — {grp.name}", g_slots)
+        pdf = generate_timetable_pdf(db, g_slots, title=f"Timetable — {grp.name}")
         body = _body(
             _INCHARGE_MSG.format(label=label, group=grp.name),
             _summary(g_slots, label),
@@ -175,10 +175,6 @@ def _build_messages(instance, db: Session) -> list[EmailMessage]:
         _attach_pdf(messages[-1], pdf, f"timetable_{grp.name}.pdf")
 
     return messages
-
-
-def _render_pdf(instance_id: int, db: Session, title: str, slots=None) -> BytesIO:
-    return generate_timetable_pdf(instance_id, db, title=title, slots=slots)
 
 
 def _summary(slots, label: str, generation=None) -> list[tuple[str, str]]:

@@ -22,7 +22,12 @@ class MyGroup(BaseModel):
 
 
 class MySlot(BaseModel):
+    """One slot with every name resolved."""
     id: int
+    subject_id: int | None = None
+    faculty_id: int | None = None
+    room_id: int | None = None
+    group_id: int | None = None
     day_of_week: int | None
     slot_number: int
     start_time: time

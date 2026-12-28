@@ -146,3 +146,41 @@ class SlotOverrideDraft(BaseModel):
 
 class SlotOverride(SlotOverrideDraft):
     override_reason: str
+
+
+class NamedSession(BaseModel):
+    """One slot of a timetable with every name resolved."""
+    id: int
+    day_of_week: Optional[int] = None
+    slot_number: int
+    start_time: time
+    end_time: time
+    subject_id: Optional[int] = None
+    faculty_id: Optional[int] = None
+    room_id: Optional[int] = None
+    group_id: Optional[int] = None
+    subject_code: Optional[str] = None
+    subject_name: Optional[str] = None
+    faculty_name: Optional[str] = None
+    room_code: Optional[str] = None
+    group_name: Optional[str] = None
+    session_type: str
+    batches: list[int] = []
+    is_manual_override: bool = False
+
+
+class SiblingInstance(BaseModel):
+    """Another option generated for the same class in the same run."""
+    id: int
+    instance_number: int
+    status: InstanceStatus
+    quality: Optional[Quality] = None
+
+
+class InstanceView(BaseModel):
+    """Everything the timetable page needs, in one response."""
+    instance: InstanceResponse
+    batch_id: Optional[int] = None
+    grid: GridLayout
+    sessions: list[NamedSession]
+    options: list[SiblingInstance]

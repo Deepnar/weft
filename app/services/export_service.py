@@ -1,9 +1,4 @@
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib import colors
-from reportlab.lib.units import cm
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER
+"""Filtered exports of a timetable: CSV and iCal (PDF lives in pdf_service)."""
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from io import BytesIO
@@ -42,180 +37,6 @@ def _get_lookup_maps(db: Session, slots: list[TimetableSlot]) -> dict:
         "groups": groups,
         "subjects": subjects
     }
-
-
-def generate_timetable_pdf(
-    instance_id: int,
-    db: Session,
-    title: str = "Timetable",
-    slots: list[TimetableSlot] | None = None,
-) -> BytesIO:
-    """
-    Generates a PDF timetable grid for a given instance.
-    Returns a BytesIO buffer ready to be sent as a file response.
-
-    Pass ``slots`` to render a pre-filtered subset (e.g. one faculty's
-    schedule); otherwise every slot in the instance is loaded.
-
-    When the slots span several student groups (a whole-department instance),
-    one grid per group is rendered instead of a single grid cramming every
-    group into every cell — a cell holding dozens of sessions would exceed the
-    page frame (ReportLab ``LayoutError``). Per-class grids match the college
-    artifact (see ``sample/``).
-    """
-    if slots is None:
-        slots = db.scalars(
-            select(TimetableSlot).where(
-                TimetableSlot.instance_id == instance_id
-            ).order_by(
-                TimetableSlot.day_of_week,
-                TimetableSlot.slot_number
-            )
-        ).all()
-
-    if not slots:
-        # return empty PDF with message
-        buffer = BytesIO()
-        doc = SimpleDocTemplate(buffer, pagesize=A4)
-        styles = getSampleStyleSheet()
-        doc.build([Paragraph("No slots found for this instance.", styles["Normal"])])
-        buffer.seek(0)
-        return buffer
-
-    maps = _get_lookup_maps(db, slots)
-
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=landscape(A4),
-        leftMargin=1*cm,
-        rightMargin=1*cm,
-        topMargin=1.5*cm,
-        bottomMargin=1*cm
-    )
-
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "title",
-        parent=styles["Heading1"],
-        alignment=TA_CENTER,
-        fontSize=16,
-        spaceAfter=12
-    )
-    subtitle_style = ParagraphStyle(
-        "subtitle",
-        parent=styles["Heading2"],
-        alignment=TA_CENTER,
-        fontSize=11,
-        spaceAfter=8,
-        textColor=colors.HexColor("#2E4057"),
-    )
-
-    # Build slot-time labels once (shared by every group's grid).
-    slot_times = {}
-    for slot in slots:
-        if slot.slot_number not in slot_times:
-            slot_times[slot.slot_number] = (
-                f"{slot.start_time.strftime('%H:%M')}"
-                f" - {slot.end_time.strftime('%H:%M')}"
-            )
-
-    # Group the slots per student group so each grid stays page-sized.
-    by_group: dict[int | None, list[TimetableSlot]] = {}
-    for slot in slots:
-        by_group.setdefault(slot.student_group_id, []).append(slot)
-
-    elements = [Paragraph(title, title_style), Spacer(1, 0.3*cm)]
-    for group_id, group_slots in by_group.items():
-        group_name = maps["groups"].get(group_id).name if group_id is not None and maps["groups"].get(group_id) else "Ungrouped"
-        grid = _build_grid(group_slots, maps, slot_times)
-        if grid is None:
-            continue
-        elements.append(Paragraph(f"Group: {group_name}", subtitle_style))
-        elements.append(grid)
-        elements.append(Spacer(1, 0.4*cm))
-
-    doc.build(elements)
-    buffer.seek(0)
-    return buffer
-
-
-def _build_grid(slots, maps, slot_times):
-    """One group's slot x day grid as a ReportLab Table (or None if empty)."""
-    days_used = sorted(set(s.day_of_week for s in slots if s.day_of_week is not None))
-    slot_numbers = sorted(slot_times.keys())
-    if not days_used:
-        return None
-
-    # slot_grid[slot_number][day] = list of sessions
-    slot_grid = {sn: {d: [] for d in days_used} for sn in slot_numbers}
-    for slot in slots:
-        if slot.day_of_week is not None and slot.slot_number is not None:
-            subject = maps["subjects"].get(slot.subject_id)
-            faculty = maps["faculty"].get(slot.faculty_id)
-            room = maps["rooms"].get(slot.room_id)
-
-            cell_text = []
-            if subject:
-                cell_text.append(subject.name)
-            if slot.batch_number is not None:
-                cell_text.append(f"Batch B{slot.batch_number}")
-            if faculty:
-                cell_text.append(f"Faculty: {faculty.name}")
-            if room:
-                cell_text.append(f"Room: {room.name}")
-
-            slot_grid[slot.slot_number][slot.day_of_week].append(
-                "\n".join(cell_text)
-            )
-
-    # header row
-    header = ["Slot / Time"] + [DAYS.get(d, f"Day {d}") for d in days_used]
-    table_data = [header]
-
-    for sn in slot_numbers:
-        time_label = slot_times[sn]
-        row = [f"Slot {sn}\n{time_label}"]
-        for d in days_used:
-            cell_sessions = slot_grid[sn][d]
-            cell_content = "\n---\n".join(cell_sessions) if cell_sessions else ""
-            row.append(cell_content)
-        table_data.append(row)
-
-    col_width = (27*cm) / (len(days_used) + 1)
-    col_widths = [col_width] * (len(days_used) + 1)
-
-    table = Table(table_data, colWidths=col_widths, repeatRows=1)
-    table.setStyle(TableStyle([
-        # header
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2E4057")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 10),
-        ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-        ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
-        ("ROWBACKGROUND", (0, 0), (0, -1), colors.HexColor("#F0F0F0")),
-        # time column
-        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 1), (0, -1), 8),
-        ("ALIGN", (0, 1), (0, -1), "CENTER"),
-        ("VALIGN", (0, 1), (0, -1), "MIDDLE"),
-        # content cells
-        ("FONTSIZE", (1, 1), (-1, -1), 7),
-        ("VALIGN", (1, 1), (-1, -1), "TOP"),
-        ("ALIGN", (1, 1), (-1, -1), "LEFT"),
-        # grid
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
-        ("ROWBACKGROUND", (1, 1), (-1, -1), [
-            colors.white, colors.HexColor("#F8F9FA")
-        ]),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-    ]))
-
-    return table
 
 
 # ── filtering ────────────────────────────────────────────────
@@ -297,7 +118,8 @@ def generate_timetable_csv(slots: list[TimetableSlot], db: Session) -> BytesIO:
             faculty.name if faculty else "",
             room.name if room else "",
             group.name if group else "",
-            f"B{slot.batch_number}" if slot.batch_number is not None else "",
+            "+".join(f"B{b}" for b in slot.batch_list or (
+                [slot.batch_number] if slot.batch_number is not None else [])),
             slot.session_type.value if hasattr(slot.session_type, "value") else slot.session_type,
             "Yes" if slot.is_manual_override else "No",
         ])

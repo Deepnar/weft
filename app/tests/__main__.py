@@ -25,6 +25,7 @@ from app.tests import test_tutorial_stream  # noqa: F401  registers suites
 from app.tests import test_time_grid  # noqa: F401  registers suites
 from app.tests import test_generation_review  # noqa: F401  registers suites
 from app.tests import test_batches  # noqa: F401  registers suites
+from app.tests import test_views  # noqa: F401  registers suites
 from app.tests import test_quality  # noqa: F401  registers suites
 from app.tests import test_access  # noqa: F401  registers suites
 

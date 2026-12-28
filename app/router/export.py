@@ -18,10 +18,10 @@ from app.models.generation import TimetableInstance
 from app.services.export_service import (
     get_filtered_slots,
     describe_filters,
-    generate_timetable_pdf,
     generate_timetable_csv,
     generate_timetable_ical,
 )
+from app.services.pdf_service import generate_timetable_pdf
 
 router = APIRouter(prefix="/export", tags=["Export"],
                  dependencies=[Depends(require_roles("admin", "hod"))])
@@ -61,7 +61,7 @@ def export_timetable_pdf(
     suffix = describe_filters(group_id, faculty_id, year, department)
     base = instance.label or f"Instance {instance_id}"
     title = f"Timetable — {base}" + (f" ({suffix})" if suffix else "")
-    buffer = generate_timetable_pdf(instance_id, db, title=title, slots=slots)
+    buffer = generate_timetable_pdf(db, slots, title=title, one_grid=faculty_id is not None)
     return StreamingResponse(
         buffer,
         media_type="application/pdf",

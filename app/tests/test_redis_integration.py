@@ -8,6 +8,7 @@ request path still works). ``REDIS_ENABLED`` is forced off in conftest; tests
 that need a live client substitute ``redis_client._get_client``.
 """
 import time
+import types
 
 from app.tests.test_runner import suite, test
 from app.services import redis_client as rc
@@ -347,6 +348,10 @@ def _redis_ratelimit(s):
         seed_minimal()
         fake, real = _fake_redis()
         settings.RATE_LIMIT_ENABLED = True
+        # The window is a fixed minute: stop the clock so the attempts cannot
+        # straddle two of them.
+        clock = rc.time
+        rc.time = types.SimpleNamespace(time=lambda: 1_000_000.0)
         try:
             for _ in range(5):
                 r = client.post("/auth/login", json={
@@ -360,6 +365,7 @@ def _redis_ratelimit(s):
             assert "Too many requests" in r.json()["detail"]
         finally:
             settings.RATE_LIMIT_ENABLED = False
+            rc.time = clock
             _restore_get_client(real)
 
     return [t_rate_limit_unit, t_login_429]

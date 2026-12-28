@@ -23,6 +23,7 @@ _ACCESS: dict[tuple[str, str], frozenset[str] | None] = {
     ("auth", "users"): ADMIN,
     ("my", "*"): EVERYONE,
     ("notifications", "*"): EVERYONE,
+    ("overview", "*"): STAFF,
     ("rooms", "*"): STAFF,
     ("faculty", "*"): STAFF,
     ("groups", "*"): STAFF,

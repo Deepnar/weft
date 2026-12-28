@@ -3,6 +3,7 @@ import logging
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,7 @@ from app.engine.batch import OverlapError, create_batch, run_batch
 from app.models.admin import Admin
 from app.models.generation import (
     GenerationStatus, InstanceStatus, TimetableBatch, TimetableGeneration,
-    TimetableInstance,
+    TimetableInstance, TimetableSlot,
 )
 from app.models.profiles import ProfileParameter, ScopeType, TimetableProfile
 from app.schemas.batches import (
@@ -20,7 +21,9 @@ from app.schemas.batches import (
     PublishOption,
 )
 from app.services import notification_service
+from app.services.pdf_service import generate_timetable_pdf
 from app.services.publishing import PublishConflict, publish
+from app.services.timetable_view import week_strips
 from app.tasks.generation import enqueue_batch
 from app.utils.auth import get_current_admin, require_roles
 from app.utils.pagination import Pagination, paginate, pagination
@@ -127,6 +130,7 @@ def get_batch(batch_id: int, db: Session = Depends(get_db)):
         for i in db.scalars(select(TimetableInstance).where(
             TimetableInstance.generation_id.in_([g.id for g, _n in rows])))
     }
+    weeks = week_strips(db, [i.id for i in instances.values()])
     options = []
     for number in range(1, batch.options_requested + 1):
         divisions = []
@@ -137,7 +141,8 @@ def get_batch(batch_id: int, db: Session = Depends(get_db)):
                 error=run.error_log,
                 **({"instance_id": i.id, "status": i.status, "quality": i.quality,
                     "unplaced": sum(u["hours"] for u in i.unplaced_sessions or []),
-                    "hard_violations": i.hard_violations} if i else {}),
+                    "hard_violations": i.hard_violations,
+                    "week": weeks.get(i.id, [])} if i else {}),
             ))
         made = [d for d in divisions if d.instance_id]
         scores = [d.quality.score for d in made if d.quality]
@@ -148,6 +153,29 @@ def get_batch(batch_id: int, db: Session = Depends(get_db)):
             published=bool(made) and all(
                 d.status == InstanceStatus.PUBLISHED for d in made)))
     return {**_summary(db, batch), "options": options}
+
+
+@router.get("/{batch_id}/options/{number}/pdf")
+def print_option(batch_id: int, number: int, db: Session = Depends(get_db)):
+    """One option as a single file, a page per class."""
+    _get(db, batch_id)
+    slots = list(db.scalars(
+        select(TimetableSlot)
+        .join(TimetableInstance, TimetableSlot.instance_id == TimetableInstance.id)
+        .join(TimetableGeneration,
+              TimetableInstance.generation_id == TimetableGeneration.id)
+        .where(TimetableGeneration.batch_id == batch_id,
+               TimetableInstance.instance_number == number)
+        .order_by(TimetableInstance.id, TimetableSlot.day_of_week,
+                  TimetableSlot.slot_number)))
+    if not slots:
+        raise HTTPException(status.HTTP_404_NOT_FOUND,
+                            f"Option {number} has no timetables to print")
+    return StreamingResponse(
+        generate_timetable_pdf(db, slots, title=f"Timetables, option {number}"),
+        media_type="application/pdf",
+        headers={"Content-Disposition":
+                 f"attachment; filename=timetables-option-{number}.pdf"})
 
 
 @router.post("/{batch_id}/publish", response_model=BatchDetail)

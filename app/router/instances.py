@@ -5,17 +5,18 @@ from app.database import get_db
 from app.models.admin import Admin
 from app.models.generation import (TimetableInstance, TimetableSlot,
                                     InstanceStatus, TimetableGeneration)
-from app.models.profiles import ResourceType
-from app.schemas.generation import (GridLayout, InstanceResponse, SlotResponse,
+from app.models.profiles import ResourceType, TimetableProfile
+from app.schemas.generation import (GridLayout, InstanceResponse, InstanceView, SlotResponse,
                                     SlotOverride, SlotOverrideDraft)
 from app.utils.auth import get_current_admin, require_roles
 from app.utils.pagination import Pagination, pagination, paginate
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.scheduler import Scheduler
-from app.engine.time_grid import break_slot_numbers, build_slot_times, grid_layout
+from app.engine.time_grid import break_slot_numbers, build_slot_times
 from app.services.settings_service import get_settings
 from app.services import notification_service, publishing
+from app.services.timetable_view import grid_for, named_sessions
 from datetime import datetime, time
 import logging
 
@@ -23,6 +24,17 @@ logger = logging.getLogger("timetable")
 
 router = APIRouter(prefix="/instances", tags=["Instances"],
                  dependencies=[Depends(require_roles("admin", "hod"))])
+
+def _label_classes(db: Session, instances: list[TimetableInstance]) -> None:
+    """Name each instance after the profile it was generated from, so the UI
+    can say which class it belongs to ("Computer Engineering — FE-A")."""
+    names = dict(db.execute(
+        select(TimetableGeneration.id, TimetableProfile.name)
+        .join(TimetableProfile, TimetableGeneration.profile_id == TimetableProfile.id)
+        .where(TimetableGeneration.id.in_({i.generation_id for i in instances}))
+    ).all())
+    for i in instances:
+        i.class_label = names.get(i.generation_id)
 
 @router.get("/", response_model=list[InstanceResponse])
 def list_instances(
@@ -46,20 +58,7 @@ def list_instances(
         query = query.where(TimetableInstance.status == status_filter)
     instances = paginate(db, query, page, response)
 
-    # Resolve each instance's class label from its generation's profile so the
-    # UI can show "which class is this" (e.g. "Computer Engineering — FE-A").
-    from app.models.profiles import TimetableProfile
-    gen_ids = {i.generation_id for i in instances}
-    if gen_ids:
-        gens = {g.id: g for g in db.scalars(select(TimetableGeneration).where(
-            TimetableGeneration.id.in_(gen_ids))).all()}
-        prof_ids = {g.profile_id for g in gens.values() if g.profile_id}
-        profs = {p.id: p.name for p in db.scalars(select(TimetableProfile).where(
-            TimetableProfile.id.in_(prof_ids))).all()} if prof_ids else {}
-        for i in instances:
-            g = gens.get(i.generation_id)
-            if g and g.profile_id in profs:
-                i.class_label = profs[g.profile_id]
+    _label_classes(db, instances)
     return instances
 
 @router.get("/{generation_id}", response_model=list[InstanceResponse])
@@ -109,8 +108,40 @@ def get_grid(
     slots = db.scalars(
         select(TimetableSlot).where(TimetableSlot.instance_id == instance_id)
     ).all()
-    _, resolved = _generation_profile(db, instance_id)
-    return grid_layout([resolved.params] if resolved else [], slots)
+    return grid_for(db, slots, {instance_id})
+
+@router.get("/{instance_id}/view", response_model=InstanceView)
+def get_view(
+    instance_id: int,
+    db: Session = Depends(get_db),
+):
+    """One timetable, ready to draw: names, grid, and the run's other options."""
+    instance = db.get(TimetableInstance, instance_id)
+    if instance is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Timetable {instance_id} not found"
+        )
+    generation = db.get(TimetableGeneration, instance.generation_id)
+    _label_classes(db, [instance])
+    slots = db.scalars(
+        select(TimetableSlot).where(TimetableSlot.instance_id == instance_id)
+        .order_by(TimetableSlot.day_of_week, TimetableSlot.slot_number)
+    ).all()
+    options = db.scalars(
+        select(TimetableInstance)
+        .where(TimetableInstance.generation_id == instance.generation_id)
+        .order_by(TimetableInstance.instance_number)
+    ).all()
+    return {
+        "instance": instance,
+        "batch_id": generation.batch_id,
+        "grid": grid_for(db, slots, {instance_id}),
+        "sessions": named_sessions(db, slots),
+        "options": [
+            {"id": o.id, "instance_number": o.instance_number,
+             "status": o.status, "quality": o.quality} for o in options],
+    }
 
 @router.post("/{instance_id}/select", response_model=InstanceResponse)
 def select_instance(

@@ -701,12 +701,16 @@ timetable-api/
 │       └── or_tools_solver.py       # ORToolsSolver (CP-SAT)
 ├── services/
 │   ├── settings_service.py          # get_settings(), update_settings() — singleton helper
-│   └── export_service.py            # PDF (ReportLab), CSV, RFC 5545 iCal + get_filtered_slots
+│   ├── timetable_view.py            # slots with names, the grid to draw them on, week strips
+│   ├── pdf_service.py               # printable timetables (ReportLab)
+│   └── export_service.py            # CSV, RFC 5545 iCal + get_filtered_slots
 ├── tasks/
 │   └── generation.py                # run_generation Celery task + enqueue_generation()
 ├── worker.py                        # Celery app (celery -A app.worker:celery_app worker)
 ├── scripts/                         # dev/testing tools (not part of the API surface)
-│   ├── seed_demo.py                 # seeds a 12-department TCET-style college (DD-020)
+│   ├── create_admin.py              # first administrator, or a password reset
+│   ├── anonymise_import.py          # invented names for the tracked import data
+│   ├── seed_demo.py                 # small invented college with a published timetable (DD-050)
 │   ├── battle_test.py               # runs greedy/OR-Tools generations at scale
 │   ├── api_drive.py                 # drives the live HTTP API (generate/select/publish/export)
 │   └── async_drive.py               # exercises the real Celery worker + Redis async path
@@ -946,6 +950,14 @@ GET    /generate                       List generation runs, newest first (skip/
                                         # dashboard's "recent generation runs" panel.
 ```
 
+#### Overview (admin and hod)
+
+```
+GET    /overview                       Resource counts, classes that can be planned, assignments
+                                        # without a teacher, and every published timetable with its
+                                        # quality and `week`
+```
+
 #### Batches: many divisions in one run (DD-048, admin and hod)
 
 ```
@@ -957,7 +969,9 @@ POST   /batches                        Plan divisions together. Body: academic_y
                                         # runs; 400 if two profiles plan the same class.
 GET    /batches                        List batches, newest first
 GET    /batches/{id}                   Status, progress, and each option with every division's
-                                        # instance, quality, unplaced hours and hard violations
+                                        # instance, quality, unplaced hours, hard violations and
+                                        # `week` (per day, the subject id in each slot)
+GET    /batches/{id}/options/{k}/pdf   One option as a single PDF, a page per class
 POST   /batches/{id}/publish           Body {"option": k}. Publishes every division of the
                                         # option together, or none (409 names the clash)
 ```
@@ -974,6 +988,8 @@ GET    /instances                          List every generated instance, newest
                                         # and ?status= filters; registered before /{generation_id}
                                         # so the literal list path is not shadowed).
 GET    /instances/{generation_id}      List every instance for a generation run
+GET    /instances/{instance_id}/view   Everything the timetable page draws: the instance, its
+                                        # grid, every slot with names, the run's other options
 GET    /instances/{instance_id}/slots  List every slot of an instance (ordered by day, slot)
 GET    /instances/{instance_id}/grid   The days and rows to draw the instance on: the source
                                         # profile's real slot times, with break rows marked (DD-047)
@@ -1051,7 +1067,8 @@ truthful after mid-year edits.
 #### Export (implemented — filters on all three)
 
 ```
-GET    /export/instances/{id}/pdf     Timetable grid as PDF (ReportLab, landscape A4)
+GET    /export/instances/{id}/pdf     A4 landscape, one page per class (a teacher's week is one page);
+                                        # breaks, long lessons joined, every batch of a merged pair
 GET    /export/instances/{id}/csv     Rows as CSV
 GET    /export/instances/{id}/ical    Weekly-recurring .ics calendar (RFC 5545)
     # shared query filters (any combination):
@@ -1736,7 +1753,7 @@ This section reflects the **actual** state of the codebase rather than the origi
 - **API versioning + JSON error envelope** — the whole API is mounted at `/api/v1/` via one aggregator router (unversioned paths stay live); global handlers guarantee the `{"detail": ...}` envelope with `request_id` on 422/500 (§7.10).
 - **Frontend** — `frontend/` is a Next.js 14 App Router + TypeScript + Tailwind admin UI (DD-017): login (JWT in localStorage), dashboard (resource counts from `X-Total-Count` + recent runs from `GET /generate` + quick actions), and CRUD tables for rooms/faculty/groups/subjects driven by a shared `ResourcePage` with **drill-down navigation** (category tiles, facet rail, breadcrumbs, URL state). The browser calls `/api/v1/*` directly at `NEXT_PUBLIC_API_URL` (DD-019). Dockerized via `frontend/Dockerfile` (standalone Next image). Styled in the **editorial-light** theme (warm canvas, white shadow-separated cards, serif display headings, charcoal accents, ink sidebar); a raw-CDP screenshot harness (`frontend/scripts/screenshot.mjs`) drives a real login + per-page capture for visual verification. The scheduling read path ships: `/generate` (profile picker + run cards with 2s status polling), `/instances` (all-instances list), `/instances/[id]` (the **TimetableGrid**: pure-CSS day×slot grid with sticky headers, subject-hued color coding, row-spanning blocks, faculty/room/group per cell, rows and breaks from `/instances/{id}/grid`, one section per division with an A4 landscape print layout, a review panel for unplaced sessions and per-rule scores, Print/PDF/CSV/iCal/Select/Publish/Compare actions), and `/exports`. Phase 4 (editing & comparison) adds `/instances/compare` (two scroll-synced TimetableGrids with per-cell add/remove/change markers, a summary bar, and a click-to-scroll diff list — the diff is computed client-side from the two `/slots` lists, no backend compare endpoint), the **slot override UI** (clicking a DRAFT/SELECTED cell opens an anchored editor with day/slot/room/faculty selects; a debounced `POST …/slots/{id}/revalidate` dry-run gates Save), and the **assignment grid** `/assignments` (a subject × group matrix scoped by department + semester: faculty avatar + weekly-hours badge per cell, anchored cell editor over the `subject_assignments` CRUD, coverage chips, and a least-loaded-faculty Auto-fill for unassigned cells). The drill-down and grid work surfaced and fixed two real backend bugs: CORS never exposed `X-Total-Count` to the browser, and there was no all-instances list endpoint.
 - **Full-stack Dockerization** — top-level `docker-compose.yml` runs App + Frontend + PostgreSQL + Redis in one command (DD-018); backend `Dockerfile` uses the official uv image and runs `alembic upgrade head` before uvicorn. `docker/docker-compose.yml` stays the backend-only dev infra.
-- **Scale battle test** — `scripts/seed_demo.py` + `scripts/battle_test.py` + `scripts/api_drive.py` + `scripts/async_drive.py` verify the engine against a 12-department **fabricated demo** college — **16 classes per department (FE/SE/TE/BE × 4 divisions, one semester per year)**: 492 subject streams / 1976 faculty / 192 groups / 324 rooms / 1968 assignments / 204 profiles. The per-class DIVISION profiles each attach exactly one group, so generation produces 192 clean per-class timetables instead of merged whole-department grids. Greedy spreads every class's ~28 sessions across all 6 days × 8 slots (4-5 per day); OR-Tools places a per-year profile; the real Celery worker + Redis async path, the generation lock, and cross-timetable safety were all exercised live. Surfaced and fixed three scale bugs (multi-group PDF `LayoutError`; missing `run_duration_ms` on `GenerationResponse`; greedy packing classes into minimum days instead of spreading across the week) — see DD-020. **The demo seed's departments, FE scheme, strengths, faculty counts and rooms are fabrications** (ELX/ELEC/CHEM/INST/CSBS do not exist at TCET); the real college structure is in `info/` and `sample/esah_fe_department_info.md`, with the replacement plan in `documentation/real-data-rollout-plan.md`.
+- **Demo college** — `scripts/seed_demo.py` fills an empty database with Fernhill College: 3 departments, 18 classes, 33 teachers, shared labs, sign-ins for every role, and two planned options with the first one published (DD-050). It replaced a 12-department scale fixture whose classes each had their own teachers, which hid the clashes real colleges have.
 - **Backend saleability hardening** — the follow-up pass closed the remaining loose ends: all six soft constraint types ship scorers + CP-SAT builders and greedy pursues them during placement; OR-Tools models `MAX_CONSECUTIVE_SAME_TEACHER`, `MAX_DAILY_SUBJECTS`, and `EXAM_DATE_SEPARATION` relationally; `scope_type=EXAM` implies exam mode; `solver_timeout_seconds` / `diversity_threshold` profile params are read; `ALLOW_FREE_LAST_SLOT` and `MAX_DAILY_SUBJECTS` are new data-driven rules; `placement_warning` and honest `hard_violations` surface on runs/instances; and RBAC (roles + `require_roles` + `/auth/me` + `/auth/users`) landed.
 - **Full-features-at-scale verification** — `scripts/full_stack_test.py` re-verifies every capability at whole-department scale (soft pursuit, new rules, OR-Tools relational + greedy fallback, honesty fields, RBAC, conflict audit, real Celery async path). Surfaced and fixed two more real bugs: OR-Tools returned **0 slots** on a big relational-rule profile when CP-SAT exceeded its budget before a first solution (now falls back to greedy — a whole-dept run returns 288/288 instead of empty), and a duplicate admin name returned **500** (now **409**).
 

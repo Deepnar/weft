@@ -30,6 +30,7 @@ from .router import (
     constraints,
     generate,
     batches,
+    overview,
     instances,
     import_csv,
     history,
@@ -255,6 +256,7 @@ app.add_middleware(
 
 # Routers
 app.include_router(auth.router)
+app.include_router(overview.router)
 app.include_router(rooms.router)
 app.include_router(faculty.router)
 app.include_router(groups.router)
@@ -294,6 +296,7 @@ for _router in (
     constraints.router,
     generate.router,
     batches.router,
+    overview.router,
     instances.router,
     import_csv.router,
     history.router,

@@ -27,6 +27,8 @@ class BatchDivision(BaseModel):
     hard_violations: int = 0
     quality: Optional[Quality] = None
     error: Optional[str] = None
+    # Per day, the subject taught in each slot; null is a free slot.
+    week: list[list[Optional[int]]] = []
 
 
 class BatchOption(BaseModel):

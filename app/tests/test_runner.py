@@ -380,8 +380,8 @@ def seed_two_profiles():
 
         admin = db.query(AdminModel).first()
 
-        fac_a = Faculty(name="Alice", email="alice@combine.test", department="CS")
-        fac_b = Faculty(name="Bob", email="bob@combine.test", department="CS")
+        fac_a = Faculty(name="Alice", email="alice@example.com", department="CS")
+        fac_b = Faculty(name="Bob", email="bob@example.com", department="CS")
         grp_a = StudentGroup(name="CS-A", group_type=GroupType.DIVISION,
                              department="CS", year=2, semester=3, strength=60)
         grp_b = StudentGroup(name="CS-B", group_type=GroupType.DIVISION,
