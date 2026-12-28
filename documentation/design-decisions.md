@@ -1133,3 +1133,20 @@ than one idle student hour in a week.
 **Follow-ups (OPEN).** The planner stops on a time limit, so a slower machine gets a slightly
 different plan. COMP-BE-B still comes in for one class on some days: its data names a teacher for
 one theory subject only, and a subject may not repeat within a day.
+
+### DD-049 — Access is decided in one place, from the database
+
+**Status: Decided / Tested.**
+
+**Problem.** The role came from the token, so a demoted user kept their rights for up to an hour.
+Anything under `/auth/` was public by its name. A router without a guard was open to every signed-in
+user. Without Redis there was no limit on password guesses.
+
+**Decision.** One table maps each area to its roles; a path without an entry is refused. Role and
+active flag are read on every request, in the session the endpoint then uses. A token carries a
+stamp of the password hash, so changing a password ends older sessions without a table of tokens.
+Limits fall back to counting in the process. The API will not start in production with a published
+or short `SECRET_KEY`, or anywhere with open CORS. `POST /reset` needs a typed phrase.
+
+**Not done.** A limit per account lets an attacker block one person's sign-in for 15 minutes. That
+is the price of stopping distributed guessing, and existing sessions keep working.

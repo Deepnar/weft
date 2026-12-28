@@ -43,14 +43,13 @@ There are two independent test entry points; they are **not** pytest and pytest 
 
 - **`uv run python -m app.tests --jobs 8`** — the real integration suite (omit `--jobs` to run in
   one process). `app/tests/conftest.py` stands up a
-  FastAPI `TestClient` against an **in-memory SQLite** DB (no Postgres needed) by monkey-patching
-  `app.database` and every router's `get_db`. `app/tests/test_runner.py` is a hand-rolled runner
+  FastAPI `TestClient` against an **in-memory SQLite** DB (no Postgres needed) by replacing the
+  session factory in `app.database`. `app/tests/test_runner.py` is a hand-rolled runner
   (`@suite`/`@test` decorators, `seed_minimal()` helper). Run this to validate changes.
 - **`python run_tests.py`** — a smoke script that hits a **live** server on `:8000`. Requires the
   server + Postgres running and an admin registered via `POST /auth/register` first.
 
-When adding a router that the SQLite tests touch, add its module to the patch loop in
-`app/tests/conftest.py`, or its `get_db` won't be overridden and it will hit Postgres.
+A new test module must be imported in `app/tests/__main__.py` or it will not run.
 
 ## Architecture (the parts that span files)
 
@@ -93,10 +92,10 @@ instances from *other* generations remain live and feed cross-timetable reservat
 
 **Auth.** JWT (`python-jose`) with **bcrypt used directly** in `app/utils/auth.py`. Do **not**
 reintroduce `passlib`: passlib 1.7.4 is incompatible with modern bcrypt (≥4.1) and silently makes
-every password hash/verify raise. The JWT payload carries `admin_id`. Every route requires a valid
-token via the global `require_auth` middleware in `app/main.py` (exempt only `/health` + `/auth/*`);
-`get_current_admin` stays on mutation endpoints that need the admin identity. `authenticate_token`
-(`app/utils/auth.py`) is shared by the middleware and the dependency.
+every password hash/verify raise. `app/utils/access.py` is the one table of who may call what, enforced
+by the `require_auth` middleware in `app/main.py`; a new router is refused until it is listed there.
+The role is read from the database, never from the token. `get_current_admin` returns the caller the
+middleware found; `get_db` takes over the session it opened.
 
 ## Conventions
 

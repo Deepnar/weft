@@ -100,12 +100,9 @@ tutorial style, A4 landscape print, unplaced reasons and score breakdown. Run
 - Real staff names remain in `scripts/seed_demo.py`, `info/import/` and `info/02-departments/`.
 - README rewrite with screenshots of demo data; free hosting for the demo.
 
-### Phase 7 — Security hardening (2 days)
+### Phase 7 — Security hardening
 
-Central deny-by-default role table; role from the DB not the JWT (`utils/auth.py:100`); one DB
-session per request (`main.py:150` + `:179` open two more); route-resolved auth exemption instead of
-the `/auth/` string prefix (`main.py:141`); login rate limiting fails **closed**; startup assertions
-on `SECRET_KEY` length and `CORS_ORIGINS != "*"`. **[B-MED-3 … B-LOW-6]**
+Done (DD-049). `localStorage` for the token is an accepted trade-off (architecture §7.3a).
 
 ---
 

@@ -762,7 +762,7 @@ The `engine/` tree intentionally does **not** have a `conflict_detector.py` or
 
 ### 4.2 Core Endpoints
 
-The route prefixes below match the `@router.prefix` declarations in the router files. **Every route requires a valid admin JWT except `GET /health` and the `/auth/*` endpoints** (`register`/`login`). This is enforced by one global middleware (`require_auth` in `app/main.py`) rather than a per-route dependency, so a new router/endpoint cannot accidentally be left public; the middleware runs inside the observability middleware (requests still get logged/audited) and behind CORS (rejected responses still carry CORS headers). The `get_current_admin` dependency remains on mutation endpoints that need the admin identity (`created_by`, `selected_by`, `triggered_by`, …). OpenAPI docs (`/docs`, `/openapi.json`) are also behind the gate.
+The route prefixes below match the `@router.prefix` declarations in the router files. **Access is decided in one table, `app/utils/access.py`, and anything not in it is refused** (DD-049). The `require_auth` middleware (`app/main.py`) looks up the path the router will match, finds the caller in the database, and answers 401 without a valid token or 403 for the wrong role before any route code runs. Public: `GET /health`, `POST /auth/login`, `POST /auth/register`, and the docs pages while `SHOW_DOCS=true`. Routers keep `require_roles` where one endpoint is narrower than its area. The role is read from the database on every request, never from the token.
 
 The whole API is additionally mounted at `/api/v1/…` through one aggregator router in `app/main.py` (every router except `/auth`), so each route below is reachable at both the unversioned path and `/api/v1/<path>`. Unversioned routes stay live for backward compatibility; `/health` and `/auth/*` remain root-only (they are the auth-exempt paths). **Every error returns the FastAPI-default `{"detail": ...}` envelope** — HTTPExceptions keep that default shape, while validation errors (422) and unhandled errors (500) add a `request_id` via global handlers in `app/main.py` (see §7.10). All top-level list endpoints paginate through `app/utils/pagination.py` (`?skip=` / `?limit=`, plus an `X-Total-Count` response header for the unpaginated total); sub-resource lists are bounded by one parent row and stay unpaginated.
 
@@ -824,53 +824,19 @@ GET    /settings/                      Read the college feature-flag singleton (
                                         # cached ~60s in Redis, busted on PUT — §7.4)
 PUT    /settings/                      Update one or more flags / config_json
 
-POST   /auth/register                  Create an admin (email + name unique); rate-limited to
-                                        # 3 requests / 60s per IP → 429 (inert without Redis, §7.4)
-POST   /auth/users                     Admin-only (RBAC, DD-021): create a user with a specific
-                                        # role (hod/teacher/student); self-registration stays public
-                                        # and defaults to admin.
-POST   /auth/login                     Returns {"access_token", "token_type": "bearer"}; rate-limited
-                                        # to 5 requests / 60s per IP → 429 (inert without Redis, §7.4)
-GET    /auth/me                        The authenticated caller's identity + role (for the frontend
-                                        # shell; RBAC role rides in the JWT and gates endpoints via
-
-GET    /my/schedule                    Teacher self-service (DD-022 #1): the caller's OWN published
-                                        # slots, resolved with subject/room/group names, plus the
-                                        # published instance ids. Teacher role only; the caller's
-                                        # Faculty row is found by email match (None when unmatched).
-                                        # ?date=YYYY-MM-DD returns only that date's sessions with
-                                        # mid-year changes resolved (DD-022 #2). This and
-                                        # /my/timetable also carry `grid` (same shape as
-                                        # /instances/{id}/grid) and each slot's `batches`.
-GET    /my/timetable                   Student self-service (DD-022 #1): the caller's GROUP published
-                                        # slots with names resolved. Student role only; the group is
-                                        # found via StudentGroup.student_email match (None when unmatched).
-                                        # ?date=YYYY-MM-DD resolves changes for that date.
-GET    /my/today                       The caller's sessions for the current weekday (day-card data);
-                                        # works for both teacher and student; resolves mid-year changes
-                                        # against today's date (DD-022 #2).
-GET    /my/export/{pdf,csv,ical}       The caller's own filtered export from the newest published
-                                        # instance — a teacher pulls their schedule, a student their
-                                        # group's, without knowing ids.
-
-GET    /notifications                  The caller's in-app notifications, newest first (DD-027);
-                                        # ?unread_only=true, X-Total-Count pagination.
-GET    /notifications/unread-count     How many unread notifications the caller has (the bell badge).
-POST   /notifications/{id}/read        Mark one notification read.
-POST   /notifications/read-all         Mark all of the caller's notifications read.
-                                        # require_roles).
-
-POST   /import/rooms                   Bulk import rooms via CSV (multipart file; optional `equipment_json` JSON column)
-POST   /import/faculty                 Bulk import faculty via CSV
-POST   /import/groups                  Bulk import student groups via CSV
-POST   /import/subjects                Bulk import subjects via CSV (optional `requirements_json` JSON column)
-                                        # All four are all-or-nothing: any invalid row rejects
-                                        # the whole file (422, inserted=0) so the DB never ends
-                                        # up holding rows the response didn't report. room_code /
-                                        # email / subject_code are required and checked for
-                                        # duplicates within the file AND against the DB.
-
-GET    /health                         Liveness + DB reachability (for deploy monitors)
+POST   /auth/register                  Public. Creates a STUDENT account, whatever is sent.
+                                        # 3 attempts per minute and address, then 429.
+POST   /auth/login                     Public. Returns {"access_token", "token_type"}. Limited per
+                                        # address (5/min) and per account (10/15 min), with or
+                                        # without Redis. The same 403 for an unknown email, a wrong
+                                        # password and a switched-off account.
+GET    /auth/me                        The caller's identity and role
+POST   /auth/password                  Change your own password; returns a new token and ends every
+                                        # other session (the token carries a stamp of the password)
+GET    /auth/users                     Every account (admin)
+POST   /auth/users                     Create an account; role is required (admin)
+PATCH  /auth/users/{id}                Change role, is_active or password (admin). Nobody can remove
+                                        # their own admin access.
 ```
 
 #### Profile Management
@@ -1107,6 +1073,8 @@ GET    /history/{id}                   View one archived snapshot (returns snaps
                                         # NOTE: no POST /history/restore/{id} yet — tracked in plan.md.
 
 POST   /reset                          Trigger reset
+                                        # Needs confirm = "RESET <academic_year>" (else 400). An audit
+                                        # row with status 102 is committed before anything changes.
   Body: {
     reset_type: "FULL_YEAR" | "SEMESTER" | "PROFILE_SPECIFIC",
     academic_year: "2025-26",
@@ -1499,6 +1467,14 @@ There is **no `GET /instances/{id}/conflicts` endpoint** — once a candidate pa
 - There is **no `GET /instances/{id}/conflicts`** — the front-end is responsible for "did this break things?".
 
 > The `/assignments` router is **not** slot override — it manages the `subject_assignments` master grid (who teaches what to which division). Don't conflate them.
+
+### 7.3a Security model (DD-049)
+
+- **Roles:** `app/utils/access.py` (see §4.2). A test walks every route in the OpenAPI schema and fails if one is not listed.
+- **One session per request:** the middleware opens it to find the caller and `get_db` takes it over. The audit row uses its own, because it must survive a rollback.
+- **Rate limits** (`app/services/rate_limit.py`) count in Redis, or in this process when Redis is off. `RATE_LIMIT_ENABLED=false` turns them off.
+- **Startup checks** (`check_settings()`): `CORS_ORIGINS=*` is always refused. A published or short `SECRET_KEY` is refused with `ENV=production` and logged as a warning otherwise.
+- **Known trade-off:** the frontend keeps the token in `localStorage`, so a script injected into the page could read it. React escapes all output and the token lasts an hour; an httpOnly cookie would need the frontend and API on one site.
 
 ### 7.4 Row-Level Access Control — *NOT implemented*
 
