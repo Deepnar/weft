@@ -26,7 +26,7 @@ export function SiteNav() {
           ) : (
             <>
               <Button asChild variant="ghost"><Link href="/login">Sign in</Link></Button>
-              <Button asChild><Link href="/sign-up"><span className="sm:hidden">Start</span><span className="hidden sm:inline">Create your college</span></Link></Button>
+              <Button asChild><Link href="/sign-up"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create your college</span></Link></Button>
             </>
           )}
         </div>
