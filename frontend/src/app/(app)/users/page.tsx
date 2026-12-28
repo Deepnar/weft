@@ -7,8 +7,10 @@ import { toast } from "sonner";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
-import type { AdminResponse } from "@/lib/types";
+import type { AdminResponse, College } from "@/lib/types";
+import { Confirm } from "@/components/Confirm";
 import { PageHeader } from "@/components/PageHeader";
+import { CopyCode } from "@/components/site/CopyCode";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
@@ -47,6 +49,7 @@ export default function AccountsPage() {
       <PageHeader title="Accounts" actions={<Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add account</Button>}>
         Who can sign in, and what they can do.
       </PageHeader>
+      <StudentLink />
       {error ? <ErrorBanner message={error.message} onRetry={refetch} /> : !data ? <Skeleton className="h-64" /> : (
         <div className="panel relative overflow-x-auto">
           <table className="w-full text-sm">
@@ -80,6 +83,36 @@ export default function AccountsPage() {
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+/** Students make their own account with this link, so nobody types in a whole year. */
+function StudentLink() {
+  const queryClient = useQueryClient();
+  const { data } = useQuery({ queryKey: ["college"], queryFn: () => apiGet<College>("/api/v1/college/") });
+  const replace = useMutation({
+    mutationFn: () => apiPost<College>("/api/v1/college/join-code"),
+    onSuccess: (next) => { queryClient.setQueryData(["college"], next); toast.success("The old link no longer works"); },
+    onError: (e) => toast.error(e.message),
+  });
+  if (!data) return <Skeleton className="mb-8 h-32" />;
+  const link = `${window.location.origin}/join/${data.join_code}`;
+  return (
+    <section className="panel mb-8 p-5">
+      <h2 className="text-lg font-semibold">Link for students</h2>
+      <p className="text-ink-soft">Whoever has it can make a student account, choose a class and see its published timetable.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <CopyCode code={link} className="min-w-0 max-w-full" />
+        <Confirm
+          trigger={<Button variant="ghost" disabled={replace.isPending}>Replace link</Button>}
+          title="Replace the link for students?"
+          action="Replace link"
+          onConfirm={() => replace.mutate()}
+        >
+          The old one stops working at once. Students who already have an account keep it.
+        </Confirm>
+      </div>
+    </section>
   );
 }
 

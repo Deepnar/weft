@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { homeFor, mayOpen } from "@/lib/roles";
 import { ErrorBanner } from "@/components/ui/error-banner";
+import { ConfirmEmail } from "./ConfirmEmail";
 import { Topbar } from "./layout/topbar";
 
 /**
@@ -42,6 +43,7 @@ export function ProtectedShell({ children }: { children: React.ReactNode }) {
       </a>
       <Topbar />
       <main id="content" className="mx-auto max-w-[1320px] px-4 pb-20 pt-10 sm:px-8 print:max-w-none print:p-0">
+        <ConfirmEmail />
         {children}
       </main>
     </div>

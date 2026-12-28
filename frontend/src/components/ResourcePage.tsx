@@ -8,6 +8,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiDelete, apiPost, apiPut, type ListParams } from "@/lib/api";
 import { Confirm } from "@/components/Confirm";
+import { ImportSheet, type ImportKind } from "@/components/ImportSheet";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
@@ -139,7 +140,12 @@ function Inner<T extends { id: number }>({
   const filtered = Object.keys(active).length > 0 || url.get("search");
   return (
     <>
-      <PageHeader title={title} actions={<Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add {noun}</Button>}>
+      <PageHeader title={title} actions={
+        <>
+          <ImportSheet kind={endpoint.split("/").pop() as ImportKind} title={title.toLowerCase()} />
+          <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add {noun}</Button>
+        </>
+      }>
         {intro}
       </PageHeader>
       {error && <div className="mb-4"><ErrorBanner message={error.message} onRetry={refetch} /></div>}

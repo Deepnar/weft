@@ -113,8 +113,8 @@ export function DataTable<T>({
           {loading ? (
             Array.from({ length: Math.min(pageSize, 8) }).map((_, i) => (
               <TableRow key={i}>
-                {columns.map((col) => (
-                  <TableCell key={col.id}>
+                {columns.map((_col, c) => (
+                  <TableCell key={c}>
                     <Skeleton className="h-4 w-full" />
                   </TableCell>
                 ))}

@@ -8,6 +8,7 @@ import { apiDelete, apiPost, apiPut } from "@/lib/api";
 import { useAssignments, useFaculty, useGroups, useSubjects } from "@/hooks/use-resources";
 import type { SubjectAssignment } from "@/lib/types";
 import { Confirm } from "@/components/Confirm";
+import { ImportSheet } from "@/components/ImportSheet";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -93,9 +94,14 @@ export default function AssignmentsPage() {
     <>
       <PageHeader
         title="Who teaches what"
-        actions={current && missing.has(current.id) && (
-          <Button variant="outline" disabled={change.isPending} onClick={fill}>Suggest teachers</Button>
-        )}
+        actions={
+          <>
+            {current && missing.has(current.id) && (
+              <Button variant="outline" disabled={change.isPending} onClick={fill}>Suggest teachers</Button>
+            )}
+            <ImportSheet kind="assignments" title="lessons" />
+          </>
+        }
       >
         The lessons each class needs in a week. This is what gets planned.
       </PageHeader>

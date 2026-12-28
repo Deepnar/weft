@@ -66,7 +66,18 @@ export default function SetupPage() {
           {me?.role === "admin" && <TabsTrigger value="rules">Rules</TabsTrigger>}
         </TabsList>
         <TabsContent value="people" className="mt-6"><Resources profileId={id} /></TabsContent>
-        <TabsContent value="hours" className="mt-6"><HoursEditor profileId={id} parameters={parameters.data} /></TabsContent>
+        <TabsContent value="hours" className="mt-6">
+          <HoursEditor
+            parameters={parameters.data}
+            button="Save hours"
+            busy="Saving"
+            save={async (next) => {
+              for (const p of next) await apiPost(`/api/v1/profiles/${id}/parameters`, p);
+              toast.success("Hours saved");
+              await queryClient.invalidateQueries({ queryKey: ["profile", id] });
+            }}
+          />
+        </TabsContent>
         <TabsContent value="rules" className="mt-6"><RuleEditor profileId={id} /></TabsContent>
       </Tabs>
     </>

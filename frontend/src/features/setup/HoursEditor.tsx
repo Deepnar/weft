@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { apiPost } from "@/lib/api";
 import { DAYS } from "@/lib/days";
 import type { ProfileParameter } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 
 const CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+export type Parameter = Pick<ProfileParameter, "param_key" | "param_value" | "param_type">;
 
 interface Row {
   start: string;
@@ -37,8 +38,12 @@ function readRows(value: (key: string) => string | undefined): Row[] {
 }
 
 /** Which days a class is taught, when each lesson starts and ends, and where the breaks are. */
-export function HoursEditor({ profileId, parameters }: { profileId: number; parameters: ProfileParameter[] }) {
-  const queryClient = useQueryClient();
+export function HoursEditor({ parameters = [], button, busy, save: keep }: {
+  parameters?: ProfileParameter[];
+  button: string;
+  busy: string;
+  save: (parameters: Parameter[]) => Promise<unknown>;
+}) {
   const value = (key: string) => parameters.find((p) => p.param_key === key)?.param_value;
   const [days, setDays] = useState<string[]>(() => {
     const listed: string[] = JSON.parse(value("working_days") ?? "null") ?? CODES.slice(0, 5);
@@ -49,20 +54,16 @@ export function HoursEditor({ profileId, parameters }: { profileId: number; para
   const save = useMutation({
     mutationFn: async () => {
       const keepSaturday = value("saturday_policy") === "ACTIVITY_ONLY" ? "ACTIVITY_ONLY" : "FULL";
-      const next: [string, string, string][] = [
+      const next = [
         ["working_days", JSON.stringify(CODES.filter((d) => days.includes(d))), "JSON"],
         ["saturday_policy", days.includes("SAT") ? keepSaturday : "NONE", "STRING"],
         ["slot_times", JSON.stringify(rows.map((r) => [r.start, r.end])), "JSON"],
         ["slots_per_day", String(rows.length), "INT"],
         ["break_slots", JSON.stringify(rows.flatMap((r, i) => (r.isBreak ? [i + 1] : []))), "JSON"],
       ];
-      for (const [param_key, param_value, param_type] of next) {
-        await apiPost(`/api/v1/profiles/${profileId}/parameters`, { param_key, param_value, param_type });
-      }
+      await keep(next.map(([param_key, param_value, param_type]) => ({ param_key, param_value, param_type })));
     },
-    onSuccess: () => toast.success("Hours saved"),
     onError: (e) => toast.error(e.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["profile", profileId] }),
   });
 
   const problem =
@@ -89,11 +90,11 @@ export function HoursEditor({ profileId, parameters }: { profileId: number; para
         <legend className="mb-3 text-lg font-semibold">Day plan</legend>
         <ol className="panel divide-y">
           {rows.map((r, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+            <li key={i} className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4">
               <span className="w-16 font-medium">{r.isBreak ? "Break" : `Hour ${rows.slice(0, i + 1).filter((x) => !x.isBreak).length}`}</span>
-              <Input type="time" className="w-32" aria-label="Starts" value={r.start} onChange={(e) => edit(i, { start: e.target.value })} />
+              <Input type="time" className="w-[7.25rem]" aria-label="Starts" value={r.start} onChange={(e) => edit(i, { start: e.target.value })} />
               <span>to</span>
-              <Input type="time" className="w-32" aria-label="Ends" value={r.end} onChange={(e) => edit(i, { end: e.target.value })} />
+              <Input type="time" className="w-[7.25rem]" aria-label="Ends" value={r.end} onChange={(e) => edit(i, { end: e.target.value })} />
               <label className="flex items-center gap-2"><Checkbox checked={r.isBreak} onCheckedChange={(on) => edit(i, { isBreak: on === true })} /> Break</label>
               <Button type="button" variant="ghost" size="icon" className="ml-auto" aria-label="Remove row" onClick={() => setRows(rows.filter((_, j) => j !== i))}>
                 <Trash2 className="h-4 w-4" />
@@ -114,7 +115,7 @@ export function HoursEditor({ profileId, parameters }: { profileId: number; para
         </Button>
       </fieldset>
       {problem && <p role="alert" className="text-destructive">{problem}</p>}
-      <Button type="submit" disabled={Boolean(problem) || save.isPending}>{save.isPending ? "Saving" : "Save hours"}</Button>
+      <Button type="submit" disabled={Boolean(problem) || save.isPending}>{save.isPending ? busy : button}</Button>
     </form>
   );
 }

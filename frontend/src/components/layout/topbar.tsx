@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleUser, KeyRound, LogOut, Menu } from "lucide-react";
+import { CircleHelp, CircleUser, LogOut, Menu } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { homeFor, ROLE_LABELS, type Role } from "@/lib/roles";
 import { Logo } from "@/components/Logo";
@@ -44,14 +44,21 @@ export function Topbar() {
               <Button variant="ghost" className="h-11 px-2 text-left font-normal" aria-label={`${me.name}, your account`}>
                 <span className="hidden sm:block">
                   <span className="block text-sm font-semibold leading-tight">{me.name}</span>
-                  <span className="block text-xs leading-tight text-ink-soft">{ROLE_LABELS[me.role as Role] ?? me.role}</span>
+                  <span className="block text-xs leading-tight text-ink-soft">{me.college}</span>
                 </span>
                 <CircleUser className="h-5 w-5 sm:hidden" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-60">
+              <p className="border-b px-2 pb-2 pt-1 text-sm">
+                <span className="block break-words font-semibold">{me.college}</span>
+                <span className="text-ink-soft">{ROLE_LABELS[me.role as Role] ?? me.role}</span>
+              </p>
               <DropdownMenuItem onSelect={() => router.push("/account")}>
-                <KeyRound className="mr-2 h-4 w-4" /> Change password
+                <CircleUser className="mr-2 h-4 w-4" /> Your account
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => router.push("/guide")}>
+                <CircleHelp className="mr-2 h-4 w-4" /> Guide
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => { logout(); router.push("/login"); }}>
                 <LogOut className="mr-2 h-4 w-4" /> Sign out

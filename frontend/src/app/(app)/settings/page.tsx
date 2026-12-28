@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiGet, apiPut } from "@/lib/api";
 import type { CollegeSettings } from "@/lib/types";
+import { CollegeCard } from "@/features/college/CollegeCard";
 import { PageHeader } from "@/components/PageHeader";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+      <CollegeCard />
     </div>
   );
 }

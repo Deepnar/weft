@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
 import { useOverview, useProfiles } from "@/hooks/use-resources";
 import type { Profile } from "@/lib/types";
+import { HoursEditor } from "@/features/setup/HoursEditor";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,16 +31,19 @@ function academicYear(date = new Date()) {
 export default function SetupsPage() {
   const { data, error, refetch } = useProfiles({ limit: 1000 });
   const [adding, setAdding] = useState(false);
+  const [all, setAll] = useState(false);
   const rows = (data?.rows ?? []).filter((p) => !p.is_archived)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
+  const year = rows.map((p) => p.academic_year).sort().at(-1) ?? academicYear();
+
   return (
     <>
-      <PageHeader title="Class setups" actions={<Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add setup</Button>}>
+      <PageHeader title="Class setups" actions={<><Button variant="outline" onClick={() => setAll(true)}>Set up all classes</Button><Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add setup</Button></>}>
         The hours, rooms, teachers and rules each class is planned with.
       </PageHeader>
       {error ? <ErrorBanner message={error.message} onRetry={refetch} /> : !data ? <Skeleton className="h-96" /> : rows.length === 0 ? (
-        <div className="panel"><EmptyState title="No setups yet" body="Each class needs one before it can be planned." action={<Button onClick={() => setAdding(true)}>Add setup</Button>} /></div>
+        <div className="panel"><EmptyState title="No setups yet" body="Each class needs one before it can be planned." action={<Button onClick={() => setAll(true)}>Set up all classes</Button>} /></div>
       ) : (
         <div className="panel relative overflow-x-auto">
           <table className="w-full text-sm">
@@ -65,9 +70,47 @@ export default function SetupsPage() {
             <SheetTitle>Add setup</SheetTitle>
             <SheetDescription>You choose its rooms, teachers and hours next.</SheetDescription>
           </SheetHeader>
-          <AddSetup year={rows.map((p) => p.academic_year).sort().at(-1) ?? academicYear()} />
+          <AddSetup year={year} />
         </SheetContent>
       </Sheet>
+      <Sheet open={all} onOpenChange={setAll}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="mb-6">
+            <SheetTitle>Set up all classes</SheetTitle>
+            <SheetDescription>
+              Every class with lessons and no setup gets these hours, its own teachers and subjects, and all rooms.
+              You can change each one afterwards.
+            </SheetDescription>
+          </SheetHeader>
+          <SetUpAll year={year} onDone={() => setAll(false)} />
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+function SetUpAll({ year, onDone }: { year: string; onDone: () => void }) {
+  const queryClient = useQueryClient();
+  const [academicYear, setAcademicYear] = useState(year);
+  return (
+    <>
+      <div className="mb-8 max-w-xs space-y-1.5">
+        <Label htmlFor="all-year">Academic year</Label>
+        <Input id="all-year" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} />
+      </div>
+      <HoursEditor
+        button="Set up classes"
+        busy="Setting up"
+        save={async (parameters) => {
+          const { created, without_lessons } = await apiPost<{ created: number; without_lessons: string[] }>("/api/v1/profiles/for-classes", { academic_year: academicYear, parameters });
+          queryClient.invalidateQueries({ queryKey: ["profiles"] });
+          queryClient.invalidateQueries({ queryKey: ["instances", "overview"] });
+          if (created) toast.success(created === 1 ? "One class set up" : `${created} classes set up`);
+          else toast.info("Every class with lessons already has a setup");
+          if (without_lessons.length) toast.warning(`Nothing is taught yet to ${without_lessons.join(", ")}`);
+          onDone();
+        }}
+      />
     </>
   );
 }

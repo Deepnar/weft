@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
 import { useOverview } from "@/hooks/use-resources";
 import { useAuth } from "@/lib/auth";
 import { latest, total } from "@/lib/quality";
@@ -81,6 +84,14 @@ function Published({ data }: { data: Overview }) {
 }
 
 function FirstSteps({ data }: { data: Overview }) {
+  const { me } = useAuth();
+  const queryClient = useQueryClient();
+  const empty = data.rooms + data.faculty + data.classes + data.subjects === 0;
+  const fill = useMutation({
+    mutationFn: () => apiPost("/api/v1/college/sample"),
+    onSuccess: () => { queryClient.invalidateQueries(); toast.success("The example is ready. Plan its timetables."); },
+    onError: (e) => toast.error(e.message),
+  });
   const steps = [
     { done: data.rooms > 0 && data.faculty > 0 && data.classes > 0 && data.subjects > 0, title: "Add rooms, teachers, classes and subjects", href: "/rooms" },
     { done: data.classes > 0 && data.assignments_without_teacher === 0 && data.plannable_classes > 0, title: "Say who teaches what", href: "/assignments" },
@@ -88,7 +99,8 @@ function FirstSteps({ data }: { data: Overview }) {
     { done: false, title: "Plan the timetables, compare the options and publish one", href: "/plan" },
   ];
   return (
-    <ol className="panel max-w-2xl divide-y">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <ol className="panel divide-y">
       {steps.map((s, i) => (
         <li key={s.title}>
           <Link href={s.href} className="flex items-center gap-4 px-5 py-4 hover:bg-canvas">
@@ -99,5 +111,13 @@ function FirstSteps({ data }: { data: Overview }) {
         </li>
       ))}
     </ol>
+    {empty && me?.role === "admin" && (
+      <aside className="rounded-lg bg-accent p-6">
+        <h2 className="text-lg font-semibold">Look around first?</h2>
+        <p className="mb-4 mt-1 text-ink-soft">Fill this college with an invented one: 18 classes, 33 teachers and everything they need to be planned.</p>
+        <Button variant="outline" disabled={fill.isPending} onClick={() => fill.mutate()}>{fill.isPending ? "Filling" : "Use the example"}</Button>
+      </aside>
+    )}
+    </div>
   );
 }

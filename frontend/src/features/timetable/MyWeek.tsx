@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarPlus, Download } from "lucide-react";
 import { apiGet, saveFile } from "@/lib/api";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChooseClass } from "./ChooseClass";
 import { DayAgenda } from "./DayAgenda";
 import { TimetableGrid } from "./TimetableGrid";
 import { toSessions } from "./sessions";
@@ -45,6 +47,7 @@ export function MyWeek({ role }: { role: "teacher" | "student" }) {
       >
         {linked && sessions.length > 0 &&
           (teacher ? `You teach ${hours} hours a week.` : `${linked.name} has classes in ${hours} hours a week.`)}
+        {linked && !teacher && <> <Link href="/account" className="link">Change class</Link></>}
       </PageHeader>
 
       {error ? (
@@ -52,10 +55,12 @@ export function MyWeek({ role }: { role: "teacher" | "student" }) {
       ) : isLoading ? (
         <Skeleton className="h-[520px]" />
       ) : !linked ? (
-        <EmptyState
-          title="Your account is not linked to a timetable yet"
-          body={`Ask the college office to add your sign-in email to your ${teacher ? "teacher record" : "class"}.`}
-        />
+        teacher ? (
+          <EmptyState
+            title="Your account is not linked to a timetable yet"
+            body="Ask the college office to add your sign-in email to your teacher record."
+          />
+        ) : <ChooseClass />
       ) : sessions.length === 0 || !data?.grid ? (
         <EmptyState title="Nothing published yet" body="Your week appears here as soon as the college publishes it." />
       ) : (
