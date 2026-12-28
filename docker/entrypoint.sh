@@ -1,10 +1,25 @@
 #!/bin/sh
-# Container entrypoint: run pending migrations, then serve the API.
-# Uses `uv run` so the synced .venv is used exactly like local dev.
+# Container entrypoint: prepare the database, then serve the API.
 set -e
+export PATH="/app/.venv/bin:$PATH"
+
+if [ -z "$SECRET_KEY" ]; then
+    # Nothing to configure for a first look; sign-ins end when the container restarts.
+    SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+    export SECRET_KEY
+fi
 
 echo "[entrypoint] applying pending migrations"
-uv run alembic upgrade head
+alembic upgrade head
 
-echo "[entrypoint] starting uvicorn on 0.0.0.0:8000"
-exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+if [ "$DEMO" = "true" ]; then
+    echo "[entrypoint] adding the demo college if the database is empty"
+    python -m scripts.seed_demo --if-empty
+fi
+
+if [ -n "$ADMIN_EMAIL" ] && [ -n "$ADMIN_PASSWORD" ]; then
+    python -m scripts.create_admin "$ADMIN_EMAIL" --if-missing
+fi
+
+echo "[entrypoint] serving on port ${PORT:-8000}"
+exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"

@@ -20,8 +20,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY scripts/__init__.py scripts/create_admin.py scripts/seed_demo.py ./scripts/
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
-RUN chmod +x docker/entrypoint.sh
+RUN chmod +x docker/entrypoint.sh && useradd --system --no-create-home app
+USER app
 
 EXPOSE 8000
 
