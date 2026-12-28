@@ -1,0 +1,23 @@
+name: Release
+
+# A release gives the images already built and tested for its commit a version:
+# WEFT_VERSION=1.0.0 docker compose up
+on:
+  release:
+    types: [published]
+
+permissions:
+  packages: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for name in api web; do
+            image=ghcr.io/deepnar/weft-$name
+            docker buildx imagetools create -t "$image:${TAG#v}" "$image:$GITHUB_SHA"
+          done
+        env:
+          TAG: ${{ github.event.release.tag_name }}
