@@ -68,7 +68,7 @@ Other ports need a copy of this repository: `WEB_PORT=3100 API_PORT=8100 docker 
 ## How it plans
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 30, "rankSpacing": 32}}}%%
+%%{init: {"theme": "neutral", "flowchart": {"wrappingWidth": 420, "nodeSpacing": 30, "rankSpacing": 32}}}%%
 flowchart TB
     A["Who teaches what, to which class, for how many hours"] --> B["Construct: the hardest lessons first, each checked against every hard rule"]
     B --> C["Improve: move and swap to close gaps, even out days, bring back what did not fit"]
