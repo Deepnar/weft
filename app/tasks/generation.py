@@ -41,6 +41,19 @@ def run_generation(run_id: int) -> None:
         db.close()
 
 
+@shared_task(name="timetable.run_batch", acks_late=True)
+def run_batch_task(batch_id: int) -> None:
+    """Plan a batch; ``run_batch`` records the outcome on its row."""
+    from app.engine.batch import run_batch
+
+    run_batch(batch_id)
+
+
+def enqueue_batch(batch_id: int) -> None:
+    """Push a batch to the broker. Raises if the broker is unreachable."""
+    run_batch_task.delay(batch_id)
+
+
 def enqueue_generation(run_id: int) -> None:
     """Push a run to the broker. Raises if the broker is unreachable."""
     run_generation.delay(run_id)

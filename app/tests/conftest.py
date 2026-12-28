@@ -75,6 +75,7 @@ for module_name in (
     "app.router.auth",
     "app.router.export",
     "app.router.generate",
+    "app.router.batches",
     "app.router.history",
     "app.router.import_csv",
     "app.router.instances",

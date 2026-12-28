@@ -28,6 +28,7 @@ from .router import (
     profiles,
     constraints,
     generate,
+    batches,
     instances,
     import_csv,
     history,
@@ -256,6 +257,7 @@ app.include_router(faculty_availibility.router)
 app.include_router(profiles.router)
 app.include_router(constraints.router)
 app.include_router(generate.router)
+app.include_router(batches.router)
 app.include_router(instances.router)
 app.include_router(import_csv.router)
 app.include_router(history.router)
@@ -284,6 +286,7 @@ for _router in (
     profiles.router,
     constraints.router,
     generate.router,
+    batches.router,
     instances.router,
     import_csv.router,
     history.router,
