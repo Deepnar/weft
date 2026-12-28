@@ -200,9 +200,5 @@ def publish_batch(batch_id: int, body: PublishOption, db: Session = Depends(get_
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
     db.commit()
-    for i in pending:
-        try:
-            notification_service.dispatch_publish(i.id)
-        except Exception:
-            logger.exception("Publish notifications failed for instance %s", i.id)
+    notification_service.dispatch_publish([i.id for i in pending])
     return get_batch(batch_id, db)

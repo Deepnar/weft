@@ -30,6 +30,7 @@ from app.models.faculty import Faculty
 from app.models.groups import StudentGroup
 from app.models.generation import TimetableGeneration, TimetableInstance, TimetableSlot
 from app.models.notifications import AppNotification, NotificationKind
+from app.models.profiles import TimetableProfile
 from app.models.overrides import TimetableOverride, OverrideType
 from app.services import mail_service
 
@@ -111,38 +112,52 @@ def _notify_admins(db: Session, admin_ids: Iterable[int], kind: NotificationKind
     return count
 
 
-def _publish_title_label(db: Session, instance: TimetableInstance) -> str:
-    generation = db.get(TimetableGeneration, instance.generation_id)
-    return f"Instance {instance.id} ({generation.academic_year or ''} Sem {generation.semester or ''})".replace(" ()", "").replace("  ", " ").strip()
+def _publish_body(names: list[str]) -> str:
+    if len(names) == 1:
+        return f"{names[0]} has a new timetable."
+    if len(names) <= 3:
+        return f"{', '.join(names[:-1])} and {names[-1]} have new timetables."
+    return f"{names[0]}, {names[1]} and {len(names) - 2} more classes have new timetables."
 
 
 # ── dispatch (called from routers) ────────────────────────
 
-def dispatch_publish(instance_id: int) -> None:
-    """Fan out in-app rows for a publish; the email side is the existing
+def dispatch_publish(instance_ids: list[int]) -> None:
+    """Tell people about timetables published together: one in-app row each,
+    naming the classes that concern them. The email side is the existing
     ``mail_service`` (no-op when SMTP is unconfigured)."""
     db = SessionLocal()
     try:
-        instance = db.get(TimetableInstance, instance_id)
-        if instance is None:
-            return
-        recipients = _relevant_admin_ids(db, instance_id)
-        if recipients:
-            label = _publish_title_label(db, instance)
+        names = dict(db.execute(
+            select(TimetableInstance.id, TimetableProfile.name)
+            .join(TimetableGeneration,
+                  TimetableInstance.generation_id == TimetableGeneration.id)
+            .join(TimetableProfile,
+                  TimetableGeneration.profile_id == TimetableProfile.id)
+            .where(TimetableInstance.id.in_(instance_ids))
+            .order_by(TimetableProfile.name)).all())
+        concerns: dict[int, list[int]] = {}
+        for instance_id in names:
+            for admin_id in _relevant_admin_ids(db, instance_id):
+                concerns.setdefault(admin_id, []).append(instance_id)
+        for admin_id, ids in concerns.items():
             _notify_admins(
-                db, recipients, NotificationKind.PUBLISH,
+                db, [admin_id], NotificationKind.PUBLISH,
                 title="Timetable published",
-                body=f"A new timetable ({label}) has been published.",
-                instance_id=instance_id, override_id=None,
-            )
-            db.commit()
-        # Fire the existing email side (graceful no-op when disabled).
-        mail_service.dispatch_publish_notifications(instance_id)
+                body=_publish_body([names[i] for i in ids]),
+                instance_id=ids[0], override_id=None)
+        db.commit()
     except Exception:
         db.rollback()
-        logger.exception("Failed to dispatch publish notifications for %s", instance_id)
+        logger.exception("Failed to dispatch publish notifications for %s", instance_ids)
     finally:
         db.close()
+    # Email last, so a mail problem never costs anyone the in-app row.
+    for instance_id in instance_ids:
+        try:
+            mail_service.dispatch_publish_notifications(instance_id)
+        except Exception:
+            logger.exception("Publish email failed for instance %s", instance_id)
 
 
 def dispatch_change(override_id: int) -> None:

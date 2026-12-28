@@ -44,6 +44,8 @@ def _views(s):
         body = r.json()
         assert body["classes"] == 2 and body["plannable_classes"] == 2, body
         assert body["assignments_without_teacher"] == 0
+        assert body["departments"] and body["departments"] == sorted(set(body["departments"]))
+        assert isinstance(body["buildings"], list)
         assert len(body["published"]) == 2
         for timetable in body["published"]:
             view = client.get(f"/instances/{timetable['instance_id']}/view",
@@ -53,6 +55,13 @@ def _views(s):
             shown = {(d, i + 1): subject for d, day in enumerate(timetable["week"])
                      for i, subject in enumerate(day) if subject is not None}
             assert shown == placed
+
+    @test("publishing classes together sends each person one notification")
+    def t_one_notification(client):
+        _ids, headers, _batch = _published_pair(client)
+        rows = client.get("/notifications/", headers=headers).json()
+        assert len(rows) == 1, rows
+        assert "and" in rows[0]["body"] and "new timetables" in rows[0]["body"], rows
 
     @test("a teacher's export covers every class, not only the last published")
     def t_teacher_export(client):
@@ -82,4 +91,4 @@ def _views(s):
         missing = client.get(f"/batches/{batch['id']}/options/3/pdf", headers=headers)
         assert missing.status_code == 404
 
-    return [t_view, t_overview, t_teacher_export, t_option_pdf]
+    return [t_view, t_overview, t_one_notification, t_teacher_export, t_option_pdf]

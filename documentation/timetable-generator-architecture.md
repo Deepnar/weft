@@ -721,33 +721,29 @@ timetable-api/
 └── utils/
     ├── auth.py                      # bcrypt (direct), JWT, get_current_admin
     └── pagination.py                # Pagination dataclass + paginate()
-frontend/                            # Next.js 14 admin UI (DD-017, DD-019), editorial-light theme
-├── package.json / tsconfig.json / next.config.mjs
-├── tailwind.config.ts / postcss.config.mjs
-├── .env.example                     # NEXT_PUBLIC_API_URL (backend base URL)
-├── Dockerfile                       # multi-stage standalone image (bakes NEXT_PUBLIC_API_URL)
-├── public/                          # static assets (favicon)
-├── scripts/screenshot.mjs           # raw-CDP screenshot harness (system Chrome, no deps)
+frontend/                            # Weft, the Next.js 16 web app (DD-017, DD-019, DD-051)
+├── tailwind.config.ts               # design tokens; see design-system.md
+├── .env.example                     # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_DEMO
+├── Dockerfile                       # multi-stage standalone image (bakes the NEXT_PUBLIC_* values)
 └── src/
-    ├── app/                         # App Router pages (all client components)
-    │   ├── layout.tsx               # root layout + AuthProvider
-    │   ├── page.tsx                 # / → redirect to /dashboard
-    │   ├── login/page.tsx           # /login → POST /auth/login, store JWT
-    │   ├── dashboard/page.tsx       # /dashboard — counts + recent runs + quick actions
-    │   ├── rooms/page.tsx           # /rooms — ResourceTable config
-    │   ├── faculty/page.tsx         # /faculty — ResourceTable config
-    │   ├── groups/page.tsx          # /groups — ResourceTable config
-    │   └── subjects/page.tsx        # /subjects — ResourceTable config
-    ├── components/
-    │   ├── Navbar.tsx               # top nav + sign-out
-    │   ├── ProtectedShell.tsx       # client auth guard + app shell
-    │   ├── DataTable.tsx            # generic paginated table (X-Total-Count)
-    │   ├── Modal.tsx                # generic modal
-    │   └── ResourceTable.tsx        # config-driven CRUD table (list + filters + modals)
-    └── lib/
-        ├── api.ts                   # fetch client: Bearer JWT, X-Total-Count, /api/v1 base
-        ├── auth.tsx                 # AuthProvider + useAuth (localStorage JWT; sync init)
-        └── types.ts                 # response types mirroring the Pydantic schemas
+    ├── app/
+    │   ├── login, register          # AuthFrame; demo sign-in buttons when NEXT_PUBLIC_DEMO=true
+    │   ├── error.tsx, not-found.tsx
+    │   └── (app)/                   # signed-in pages, inside ProtectedShell
+    │       ├── dashboard            # published weeks as strips, what needs attention
+    │       ├── plan, plan/[id]      # many classes together: progress, options, publish
+    │       ├── generate             # one class or an exam, greedy or OR-Tools
+    │       ├── timetables           # list, [id] viewer and editor, compare
+    │       ├── faculty, groups, subjects, rooms   # ResourcePage configs
+    │       ├── assignments          # who teaches what, class by class, batch rows included
+    │       ├── profiles, profiles/[id]            # class setups: people and rooms, hours, rules
+    │       ├── rules, settings, users             # admin only
+    │       ├── my-schedule, my-timetable          # teacher and student week
+    │       └── notifications, account
+    ├── components/                  # ResourcePage, WeekStrip, PageHeader, Confirm, layout/, ui/
+    ├── features/                    # timetable/, rules/ (RuleEditor), setup/ (HoursEditor)
+    ├── hooks/use-resources.ts       # TanStack Query reads
+    └── lib/                         # api, auth, roles (navigation per role), rules, dyes, types
 ```
 
 The `engine/` tree intentionally does **not** have a `conflict_detector.py` or
@@ -818,7 +814,7 @@ DELETE /faculty_availability/{id}      Hard delete
 #### Subject Assignments & College Settings (Phase 1 — implemented)
 
 ```
-GET    /assignments                    List subject↔faculty↔group rows (filter: subject_id, faculty_id, group_id; paginated)
+GET    /assignments                    List subject↔faculty↔group rows, with the lab batch of each (filter: subject_id, faculty_id, group_id; paginated)
 GET    /assignments/{id}               Get one row
 POST   /assignments                    Create mapping (validates subject/faculty/group exist; 409 if the (subject, group, batch, period) row already exists)
 PUT    /assignments/{id}               Update faculty / weekly_hours / load_share
@@ -953,7 +949,7 @@ GET    /generate                       List generation runs, newest first (skip/
 #### Overview (admin and hod)
 
 ```
-GET    /overview                       Resource counts, classes that can be planned, assignments
+GET    /overview                       Department and building names, resource counts, classes that can be planned, assignments
                                         # without a teacher, and every published timetable with its
                                         # quality and `week`
 ```
@@ -1021,7 +1017,7 @@ POST   /instances/{instance_id}/slots/{slot_id}/revalidate
                                         # (no "remove slot, create FREE" endpoint yet), and no
                                         # /instances/{id}/conflicts, /instances/{id}/diff/{other},
                                         # or /instances/{id}/clone. Compare is computed
-                                        # client-side from the two /slots lists (§4.1 frontend).
+                                        # client-side from the two /view responses (§4.1).
 ```
 
 #### Mid-year changes (implemented — DD-026)
@@ -1053,7 +1049,8 @@ GET    /instances/{id}/overrides/available-faculty
 scoped** — every route filters by the caller's admin id, so the router's
 `require_roles` guard admits all four roles (admin/hod/teacher/student) rather
 than restricting the bell to admins. The mid-year change and publish flows
-create rows for the affected teacher/student/admin.
+create rows for the affected teacher/student/admin. Classes published together
+make one row per person, naming the classes that concern them.
 
 **Date resolution (DD-022 #2).** A published timetable is a weekly template and
 `timetable_overrides` make exceptions to it. `app/services/override_resolver.py`
@@ -1751,7 +1748,7 @@ This section reflects the **actual** state of the codebase rather than the origi
 - **Two-channel notifications (DD-027)** — publish and mid-year changes notify in-app + email. A new `app_notifications` table holds one row per recipient Admin (resolved by email from the schema links: admin/hod accounts, the instance's faculty, linked group `incharge_email`/`student_email`, and affected teachers for a change); `notification_service.dispatch_publish` / `dispatch_change` run after the publish/override commits, best-effort. Email reuses the publish mailer (§7.7) and adds a compact change email; a mail outage never fails the request. The topbar bell polls unread count and `/notifications` lists/marks rows (§4.1).
 - **Email notifications on publish** — opt-in SMTP mailer (`app/services/mail_service.py`): on `POST /instances/{id}/publish`, faculty get their personal PDF, HOD/admins (`config_json["notification_emails"]`) the full-instance summary, and class incharges (`student_groups.incharge_email`, migration `f5a1b3c8e6d2`) their group's PDF. Delivery is a non-blocking daemon thread; unconfigured SMTP (`EMAIL_ENABLED=false` or empty `SMTP_HOST`/`SMTP_FROM`) is a strict no-op and mail failures never fail the publish (§7.7, §8.9).
 - **API versioning + JSON error envelope** — the whole API is mounted at `/api/v1/` via one aggregator router (unversioned paths stay live); global handlers guarantee the `{"detail": ...}` envelope with `request_id` on 422/500 (§7.10).
-- **Frontend** — `frontend/` is a Next.js 14 App Router + TypeScript + Tailwind admin UI (DD-017): login (JWT in localStorage), dashboard (resource counts from `X-Total-Count` + recent runs from `GET /generate` + quick actions), and CRUD tables for rooms/faculty/groups/subjects driven by a shared `ResourcePage` with **drill-down navigation** (category tiles, facet rail, breadcrumbs, URL state). The browser calls `/api/v1/*` directly at `NEXT_PUBLIC_API_URL` (DD-019). Dockerized via `frontend/Dockerfile` (standalone Next image). Styled in the **editorial-light** theme (warm canvas, white shadow-separated cards, serif display headings, charcoal accents, ink sidebar); a raw-CDP screenshot harness (`frontend/scripts/screenshot.mjs`) drives a real login + per-page capture for visual verification. The scheduling read path ships: `/generate` (profile picker + run cards with 2s status polling), `/instances` (all-instances list), `/instances/[id]` (the **TimetableGrid**: pure-CSS day×slot grid with sticky headers, subject-hued color coding, row-spanning blocks, faculty/room/group per cell, rows and breaks from `/instances/{id}/grid`, one section per division with an A4 landscape print layout, a review panel for unplaced sessions and per-rule scores, Print/PDF/CSV/iCal/Select/Publish/Compare actions), and `/exports`. Phase 4 (editing & comparison) adds `/instances/compare` (two scroll-synced TimetableGrids with per-cell add/remove/change markers, a summary bar, and a click-to-scroll diff list — the diff is computed client-side from the two `/slots` lists, no backend compare endpoint), the **slot override UI** (clicking a DRAFT/SELECTED cell opens an anchored editor with day/slot/room/faculty selects; a debounced `POST …/slots/{id}/revalidate` dry-run gates Save), and the **assignment grid** `/assignments` (a subject × group matrix scoped by department + semester: faculty avatar + weekly-hours badge per cell, anchored cell editor over the `subject_assignments` CRUD, coverage chips, and a least-loaded-faculty Auto-fill for unassigned cells). The drill-down and grid work surfaced and fixed two real backend bugs: CORS never exposed `X-Total-Count` to the browser, and there was no all-instances list endpoint.
+- **Frontend** — `frontend/` is Weft, a Next.js 16 App Router + TypeScript + Tailwind app (DD-017, DD-051). It covers planning many classes together, viewing, editing, comparing, publishing, printing and exporting timetables, college data, class setups, rules, settings, accounts, and a week view for teachers and students. The browser calls `/api/v1/*` directly at `NEXT_PUBLIC_API_URL` (DD-019). Compare is worked out in the browser from the two `/view` responses. A lesson can only be moved after a `POST …/slots/{id}/revalidate` dry run finds no clash. The look is described in `design-system.md`.
 - **Full-stack Dockerization** — top-level `docker-compose.yml` runs App + Frontend + PostgreSQL + Redis in one command (DD-018); backend `Dockerfile` uses the official uv image and runs `alembic upgrade head` before uvicorn. `docker/docker-compose.yml` stays the backend-only dev infra.
 - **Demo college** — `scripts/seed_demo.py` fills an empty database with Fernhill College: 3 departments, 18 classes, 33 teachers, shared labs, sign-ins for every role, and two planned options with the first one published (DD-050). It replaced a 12-department scale fixture whose classes each had their own teachers, which hid the clashes real colleges have.
 - **Backend saleability hardening** — the follow-up pass closed the remaining loose ends: all six soft constraint types ship scorers + CP-SAT builders and greedy pursues them during placement; OR-Tools models `MAX_CONSECUTIVE_SAME_TEACHER`, `MAX_DAILY_SUBJECTS`, and `EXAM_DATE_SEPARATION` relationally; `scope_type=EXAM` implies exam mode; `solver_timeout_seconds` / `diversity_threshold` profile params are read; `ALLOW_FREE_LAST_SLOT` and `MAX_DAILY_SUBJECTS` are new data-driven rules; `placement_warning` and honest `hard_violations` surface on runs/instances; and RBAC (roles + `require_roles` + `/auth/me` + `/auth/users`) landed.

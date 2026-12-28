@@ -200,7 +200,7 @@ def publish_instance(
     # never roll back a successful publish. In-app rows + emails are
     # dispatched best-effort (DD-027); SMTP being unconfigured is a no-op.
     try:
-        notification_service.dispatch_publish(instance.id)
+        notification_service.dispatch_publish([instance.id])
     except Exception:
         logger.exception("Publish notifications failed for instance %s", instance.id)
 
