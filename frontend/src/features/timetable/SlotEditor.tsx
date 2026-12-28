@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, CheckCircle2, AlertTriangle, Save } from "lucide-react";
 import { DAYS } from "@/lib/days";
+import { clashText } from "@/lib/rules";
 import { apiPatch, apiPost } from "@/lib/api";
 import { useRooms, useFaculty } from "@/hooks/use-resources";
 import type { GridRow } from "@/lib/types";
@@ -207,7 +208,7 @@ export function SlotEditor({
       </div>
       {!checking && violations && violations.length > 0 && (
         <ul className="space-y-1 rounded-md bg-destructive/5 p-3 text-sm text-destructive">
-          {violations.map((v, i) => <li key={i}>{v}</li>)}
+          {[...new Set(violations.map(clashText))].map((v) => <li key={v}>{v}</li>)}
         </ul>
       )}
 

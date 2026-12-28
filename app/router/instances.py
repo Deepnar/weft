@@ -11,6 +11,7 @@ from app.schemas.generation import (GridLayout, InstanceResponse, InstanceView, 
 from app.utils.auth import get_current_admin, require_roles
 from app.utils.pagination import Pagination, pagination, paginate
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
+from app.engine.quality import assess
 from app.engine.profile_resolver import ProfileResolver
 from app.engine.scheduler import Scheduler
 from app.engine.time_grid import break_slot_numbers, build_slot_times
@@ -269,6 +270,9 @@ def override_slot(
 
     slot.is_manual_override = True
     slot.override_reason = override.override_reason
+    db.flush()
+    if resolved is not None:
+        _remeasure(db, instance_id, resolved.params)
     db.commit()
     db.refresh(slot)
     return slot
@@ -337,6 +341,30 @@ def revalidate_slot(
 def _slot_times(resolved) -> dict[int, tuple[time, time]]:
     """``{slot_number: (start, end)}`` for the profile's grid."""
     return {n: (start, end) for n, start, end in build_slot_times(resolved.params)}
+
+
+def _remeasure(db: Session, instance_id: int, params: dict) -> None:
+    """Measure a timetable again after a hand edit, so what is shown next to it
+    stays true. Teachers' days include the classes planned with this one."""
+    instance = db.get(TimetableInstance, instance_id)
+    if instance.quality is None:   # exams are not measured
+        return
+    slots = list(db.scalars(select(TimetableSlot).where(
+        TimetableSlot.instance_id == instance_id)))
+    batch_id = db.get(TimetableGeneration, instance.generation_id).batch_id
+    if batch_id is not None:
+        others = list(db.scalars(
+            select(TimetableSlot)
+            .join(TimetableInstance, TimetableSlot.instance_id == TimetableInstance.id)
+            .join(TimetableGeneration,
+                  TimetableInstance.generation_id == TimetableGeneration.id)
+            .where(TimetableGeneration.batch_id == batch_id,
+                   TimetableInstance.instance_number == instance.instance_number,
+                   TimetableInstance.id != instance_id)))
+    else:
+        others = Scheduler(db).published_slots({s.student_group_id for s in slots})
+    instance.quality = assess(slots, params, {
+        (s.faculty_id, s.day_of_week, s.slot_number) for s in others if s.faculty_id})
 
 
 def _generation_profile(db: Session, instance_id: int):

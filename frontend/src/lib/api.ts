@@ -1,3 +1,5 @@
+import { clashText } from "./rules";
+
 /**
  * Thin fetch client for the timetable API.
  *
@@ -82,7 +84,7 @@ function errorText(status: number, data: { detail?: unknown } | null): string {
       .join(". ");
   }
   const { message, violations } = (detail ?? {}) as { message?: unknown; violations?: string[] };
-  if (violations?.length) return violations.join(". ");
+  if (violations?.length) return [...new Set(violations.map(clashText))].join(" ");
   if (typeof message === "string") return message;
   if (status === 403) return "Your account is not allowed to do this.";
   return `The server could not finish this (error ${status}).`;

@@ -61,7 +61,7 @@ Every generation run produces **multiple candidate timetables** (instances). The
 
 The backend uses SQLAlchemy 2.0 mapped-column models on PostgreSQL. This section lists every table the application defines, in the order they were added by Alembic. **The Alembic migrations are the source of truth** for column types — the snippets below are a human-readable guide, not a literal `CREATE TABLE` to copy.
 
-**Migration chain (single linear, head = `c7e2a9d4f1b3`):**
+**Migration chain (single linear, head = `d1e5b7f3a920`):**
 
 ```
 aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty_availability, room_blackouts)
@@ -91,6 +91,7 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → d4e8f2a6c0b1   assignments.tutorial_hours (DD-046)
    → b8f3d1a6e4c2   instances.score_breakdown/unplaced_sessions + slots.batch_list (DD-047)
    → c7e2a9d4f1b3   timetable_batches + generations.batch_id + instances.quality (DD-048)
+   → d1e5b7f3a920   admins.name is no longer unique
 ```
 
 There are **26 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
@@ -101,8 +102,8 @@ There are **26 tables** registered with `Base.metadata` (all exported from `app/
 -- ADMIN (auth + RBAC)
 CREATE TABLE admins (
     id          SERIAL PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL UNIQUE,
-    email       VARCHAR(100) NOT NULL UNIQUE,
+    name        VARCHAR(100) NOT NULL,
+    email       VARCHAR(100) NOT NULL UNIQUE, -- identifies the account
     password    VARCHAR(255) NOT NULL,        -- bcrypt hash
     is_active   BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -828,7 +829,8 @@ POST   /auth/register                  Public. Creates a STUDENT account, whatev
                                         # 3 attempts per minute and address, then 429.
 POST   /auth/login                     Public. Returns {"access_token", "token_type"}. Limited per
                                         # address (5/min) and per account (10/15 min), with or
-                                        # without Redis. The same 403 for an unknown email, a wrong
+                                        # without Redis; only failed attempts count, since a college
+                                        # can share one address. The same 403 for an unknown email, a wrong
                                         # password and a switched-off account.
 GET    /auth/me                        The caller's identity and role
 POST   /auth/password                  Change your own password; returns a new token and ends every
@@ -1006,6 +1008,7 @@ PATCH  /instances/{instance_id}/slots/{slot_id}   Manual override of a slot
                                         # is left untouched. When only slot_number is moved,
                                         # start/end times are re-derived from the profile's
                                         # time grid so the stored row stays consistent.
+                                        # The stored `quality` is measured again.
 POST   /instances/{instance_id}/slots/{slot_id}/revalidate
                                         # Dry-run of the checker against a proposed override
                                         # (SlotOverrideDraft — no required reason). Returns
@@ -1721,7 +1724,7 @@ This section reflects the **actual** state of the codebase rather than the origi
 
 ### ✅ Shipped (matches the doc above)
 
-- **Schema (26 tables)** — Alembic chain `aeaadc4f2374 → … → c9d4e8f2a6b0`; latest migration is `c7e2a9d4f1b3` (batches, instance `quality`).
+- **Schema (26 tables)** — Alembic chain `aeaadc4f2374 → … → c9d4e8f2a6b0`; latest migration is `d1e5b7f3a920` (account names may repeat).
 - **CRUD** — `/auth`, `/profiles`, `/subjects`, `/faculty`, `/groups`, `/rooms`, `/blackouts`, `/availability`, `/assignments`, `/settings`, `/constraints`.
 - **Generation** — `POST /generate` with greedy (default) and OR-Tools CP-SAT, running synchronously by default or through a Celery worker when `ASYNC_GENERATION=true` (§7.1). `Scheduler` is split into `create_generation()` (PENDING row + run_id) and `solve_generation()` (worker entry point); failures flip the run to `FAILED` with `error_log`.
 - **Profile combination resolution** — `POST /generate` accepts `combination_id`; `ProfileResolver` (`app/engine/profile_resolver.py`) merges member resources / parameters / hard+soft constraints into one effective profile before solving (§6.2). `GET /profiles/combinations` lists combinations with member names/weights and a `resolution_status` preview, and `POST /profiles/combinations/{id}/resolve` returns the merged `ResolvedProfile` for manual preview (§4.2).

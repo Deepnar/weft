@@ -36,6 +36,26 @@ def _views(s):
             assert session["room_code"] and session["group_name"], session
         assert client.get("/instances/999/view", headers=headers).status_code == 404
 
+    @test("moving a lesson by hand updates the measurements")
+    def t_remeasure(client):
+        ids = seed_two_profiles()
+        _share(ids)
+        headers = auth_headers(login_token(client))
+        batch = _start(client, headers).json()["id"]
+        division = client.get(f"/batches/{batch}", headers=headers).json()[
+            "options"][0]["divisions"][0]
+        path = f"/instances/{division['instance_id']}"
+        view = client.get(f"{path}/view", headers=headers).json()
+        slots = [r["slot"] for r in view["grid"]["rows"] if r["slot"] is not None]
+        end = {r["slot"]: r["end"][:5] for r in view["grid"]["rows"]}[slots[-1]]
+        finish = lambda v: next(i["value"] for i in v["instance"]["quality"]["items"]
+                                if i["key"] == "latest_finish")
+        assert finish(view) != end, "the case needs a free last hour"
+        moved = client.patch(f"{path}/slots/{view['sessions'][0]['id']}", headers=headers,
+                             json={"slot_number": slots[-1], "override_reason": "test"})
+        assert moved.status_code == 200, moved.text
+        assert finish(client.get(f"{path}/view", headers=headers).json()) == end
+
     @test("the overview counts resources and shows each published week")
     def t_overview(client):
         _ids, headers, batch = _published_pair(client)
@@ -91,4 +111,4 @@ def _views(s):
         missing = client.get(f"/batches/{batch['id']}/options/3/pdf", headers=headers)
         assert missing.status_code == 404
 
-    return [t_view, t_overview, t_one_notification, t_teacher_export, t_option_pdf]
+    return [t_view, t_remeasure, t_overview, t_one_notification, t_teacher_export, t_option_pdf]

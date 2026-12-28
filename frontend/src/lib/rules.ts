@@ -40,5 +40,26 @@ export function ruleTitle(type: string): string {
   return RULES[type]?.title ?? words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** What the checker says when a move is refused, in the words of the person moving it. */
+const CLASHES: Record<string, string> = {
+  NO_TEACHER_DOUBLE_BOOK: "The teacher has another class at that time.",
+  NO_ROOM_DOUBLE_BOOK: "The room is taken at that time.",
+  NO_GROUP_DOUBLE_BOOK: "The class already has a lesson at that time.",
+  NO_CROSS_TIMETABLE_TEACHER_CONFLICT: "The teacher has another class at that time, in a published timetable.",
+  NO_CROSS_TIMETABLE_ROOM_CONFLICT: "The room is taken at that time, in a published timetable.",
+  NO_CROSS_TIMETABLE_GROUP_CONFLICT: "The class already has a lesson at that time, in a published timetable.",
+  ROOM_REQUIREMENTS_MET: "The room does not suit this lesson.",
+  RESPECT_TEACHER_UNAVAILABILITY: "The teacher is away at that time.",
+  RESPECT_ROOM_BLACKOUT: "The room is closed at that time.",
+  NO_TEACHING_IN_BREAK_SLOT: "That hour is a break.",
+};
+
+/** "NO_ROOM_DOUBLE_BOOK: room 1 already booked…" as a sentence. */
+export function clashText(violation: string): string {
+  const type = violation.match(/^([A-Z][A-Z_]+):/)?.[1];
+  if (!type) return violation;
+  return CLASHES[type] ?? `This breaks a rule: ${ruleTitle(type).toLowerCase()}.`;
+}
+
 /** Rules whose only setting is one number, with the value to start from. */
 export const LIMITS: Record<string, number> = { MAX_CONSECUTIVE_SAME_TEACHER: 2, MAX_DAILY_SUBJECTS: 6 };

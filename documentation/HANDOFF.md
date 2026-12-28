@@ -65,7 +65,7 @@ Full detail per phase is in `system-audit-and-plan.md` **Part E**. Findings are 
 ### Phase 6 — Frontend
 
 Done (DD-047, DD-051). The app was redesigned as Weft; `design-system.md` describes the look. Run
-`uv run alembic upgrade head` first; the newest migration is `c7e2a9d4f1b3`. Still open:
+`uv run alembic upgrade head` first; the newest migration is `d1e5b7f3a920`. Still open:
 
 - Parameters without a control on the class setup page, and rule types that need a JSON config,
   can only be changed through the API.
