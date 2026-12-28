@@ -37,6 +37,17 @@ def allow(scope: str, identifier: str, limit: int, window: int) -> bool:
         return count + 1 <= limit
 
 
+def undo(scope: str, identifier: str, window: int) -> None:
+    """Take back one attempt that turned out to be legitimate."""
+    if not settings.RATE_LIMIT_ENABLED:
+        return
+    redis_client.undo_rate_limit(scope, identifier, window)
+    with _lock:
+        count, end = _counts.get((scope, identifier), (0, 0.0))
+        if count:
+            _counts[(scope, identifier)] = (count - 1, end)
+
+
 def reset() -> None:
     """Forget the in-process counts (tests)."""
     with _lock:

@@ -1386,7 +1386,7 @@ def _phase5_rbac(s):
         r = client.get("/rooms/", headers=teacher)
         assert r.status_code == 403, r.text
 
-    @test("a duplicate name returns 409, not a 500")
+    @test("two people may share a name, not an email")
     def t_dup_name(client):
         from app.tests.test_runner import reset_db, create_admin
         reset_db(); create_admin()
@@ -1396,9 +1396,13 @@ def _phase5_rbac(s):
             "password": "pass1234", "role": "teacher",
         })
         assert r.status_code == 201, r.text
-        # same name, different email -> the name unique constraint would 500
         r = client.post("/auth/users", headers=admin, json={
             "name": "Dup Name", "email": "dup2@tcet.edu.in",
+            "password": "pass1234", "role": "teacher",
+        })
+        assert r.status_code == 201, r.text
+        r = client.post("/auth/users", headers=admin, json={
+            "name": "Other", "email": "dup2@tcet.edu.in",
             "password": "pass1234", "role": "teacher",
         })
         assert r.status_code == 409, r.text

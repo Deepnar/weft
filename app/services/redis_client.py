@@ -196,3 +196,17 @@ def check_rate_limit(scope: str, identifier: str, limit: int, window: int):
         logger.debug("check_rate_limit(%s) failed; allowing", key)
         return None
     return count <= limit
+
+
+def undo_rate_limit(scope: str, identifier: str, window: int) -> None:
+    """Take back one counted attempt. Does nothing without Redis."""
+    client = _get_client()
+    if client is None:
+        return
+    key = f"timetable:ratelimit:{scope}:{identifier}:{int(time.time() // window)}"
+    try:
+        # A window that ended in between leaves a count below zero: drop it.
+        if client.decr(key) < 0:
+            client.delete(key)
+    except Exception:
+        logger.debug("undo_rate_limit(%s) failed", key)

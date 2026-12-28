@@ -167,6 +167,17 @@ def _limits(s):
             codes = [client.post("/auth/login", json=bad).status_code for _ in range(7)]
         assert codes == [403] * 5 + [429] * 2, codes
 
+    @test("correct sign-ins do not use up a shared address")
+    def t_shared(client):
+        _fresh(client)
+        good = {"email": "admin@example.com", "password": "admin123"}
+        with _Limits():
+            codes = [client.post("/auth/login", json=good).status_code for _ in range(12)]
+            assert codes == [200] * 12, codes
+            bad = {**good, "password": "wrong"}
+            codes = [client.post("/auth/login", json=bad).status_code for _ in range(6)]
+        assert codes == [403] * 5 + [429], codes
+
     @test("an account is protected against guesses from many addresses")
     def t_account(client):
         _fresh(client)
@@ -218,4 +229,4 @@ def _limits(s):
         finally:
             db.close()
 
-    return [t_no_redis, t_account, t_startup, t_reset]
+    return [t_no_redis, t_shared, t_account, t_startup, t_reset]

@@ -24,12 +24,15 @@ _ACCOUNT_LIMIT = 10
 _ACCOUNT_WINDOW = 15 * 60
 
 
+def _address(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 def _rate_limit(scope: str, limit: int, window: int):
     """Dependency: 429 when the caller's IP exceeds ``limit`` requests per
     ``window`` seconds."""
     def dep(request: Request) -> None:
-        ip = request.client.host if request.client else "unknown"
-        if not rate_limit.allow(scope, ip, limit, window):
+        if not rate_limit.allow(scope, _address(request), limit, window):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Too many requests, please try again later",
@@ -47,11 +50,6 @@ def register_admin(admin: RegisterRequest, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already registered"
-        )
-    if db.scalars(select(Admin).where(Admin.name == admin.name)).first():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Name already registered"
         )
     # Public self-registration creates a STUDENT account only (C-1, DD-028):
     # the request has no role field and this is hardcoded to the least
@@ -83,11 +81,6 @@ def create_user(admin: AdminCreate, db: Session = Depends(get_db)):
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already registered"
         )
-    if db.scalars(select(Admin).where(Admin.name == admin.name)).first():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Name already registered"
-        )
     new_admin = Admin(
         email=admin.email,
         password=hash_password(admin.password),
@@ -101,7 +94,7 @@ def create_user(admin: AdminCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token,
              dependencies=[Depends(_rate_limit("login", _AUTH_LOGIN_LIMIT, _AUTH_WINDOW))])
-def login(credentials: AdminLogin, db: Session = Depends(get_db)):
+def login(credentials: AdminLogin, request: Request, db: Session = Depends(get_db)):
     email = credentials.email.lower()
     admin = db.scalars(
         select(Admin).where(func.lower(Admin.email) == email)
@@ -119,6 +112,9 @@ def login(credentials: AdminLogin, db: Session = Depends(get_db)):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid credentials"
         )
+    # Only wrong guesses count: a whole college can share one address.
+    rate_limit.undo("account", email, _ACCOUNT_WINDOW)
+    rate_limit.undo("login", _address(request), _AUTH_WINDOW)
     return {"access_token": create_access_token(admin), "token_type": "bearer"}
 
 

@@ -63,6 +63,10 @@ class _FakeRedis:
         self._counters[key] = self._counters.get(key, 0) + 1
         return self._counters[key]
 
+    def decr(self, key):
+        self._counters[key] = self._counters.get(key, 0) - 1
+        return self._counters[key]
+
     def expire(self, key, seconds):
         if key in self._counters:
             if seconds <= 0:
@@ -353,6 +357,11 @@ def _redis_ratelimit(s):
         clock = rc.time
         rc.time = types.SimpleNamespace(time=lambda: 1_000_000.0)
         try:
+            for _ in range(7):  # correct passwords are not counted
+                r = client.post("/auth/login", json={
+                    "email": "admin@example.com", "password": "admin123",
+                })
+                assert r.status_code == 200, r.text
             for _ in range(5):
                 r = client.post("/auth/login", json={
                     "email": "admin@example.com", "password": "wrong",
