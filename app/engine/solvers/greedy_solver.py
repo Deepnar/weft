@@ -26,6 +26,7 @@ from app.models.generation import TimetableSlot, SessionType, VariationMode
 from app.models.settings import CollegeSettings
 from app.services.settings_service import get_settings
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
+from app.engine.improver import Improver, Unit
 from app.engine.placement_report import describe_unplaced
 from app.engine.profile_resolver import ResolvedProfile
 from app.engine.time_grid import break_slot_numbers, build_slot_times, teaching_days
@@ -124,6 +125,9 @@ class GreedySolver:
         self.unplaced_count = 0
         # The sessions behind that count, for :meth:`unplaced_report`.
         self.unscheduled: list[SessionToSchedule] = []
+        # Everything placed, grouped into the pieces that move together.
+        self.units: list[Unit] = []
+        self._rooms_cache: dict[tuple, list[Room]] = {}
         # Populated by the scheduler with PUBLISHED reservations, keyed by
         # resource ("faculty" / "room" / "group") -> {(id, day, slot)}.
         self.reserved_conflicts: dict[str, set[tuple]] = {}
@@ -716,6 +720,12 @@ class GreedySolver:
         conflict), the rooms must be distinct, and no two batches may share a
         faculty. Returns ``[(session, room), ...]`` or ``None``.
         """
+        with checker.frozen():
+            return self._choose_rooms(
+                group, day, slot_number, start_time, end_time, rooms, checker)
+
+    def _choose_rooms(self, group, day, slot_number, start_time, end_time,
+                      rooms, checker):
         options: list[tuple[SessionToSchedule, list]] = []
         for session in group:
             member_options = []
@@ -805,29 +815,60 @@ class GreedySolver:
                 group, day, slot_number, start_time, end_time, rooms, checker)
             if placement is None:
                 continue
-            slot_date = self._materialize_slot_date(day)
-            for session, room in placement:
-                for n in range(slot_number, end_slot + 1):
-                    n_start, n_end = slot_lookup[n]
-                    self.committed_slots.append(TimetableSlot(
-                        instance_id=self.instance_id,
-                        slot_date=slot_date,
-                        day_of_week=day,
-                        slot_number=n,
-                        start_time=n_start,
-                        end_time=n_end,
-                        faculty_id=session.faculty_id,
-                        room_id=room.id,
-                        student_group_id=session.student_group_id,
-                        subject_id=session.subject_id,
-                        session_type=session.session_type,
-                        is_manual_override=False,
-                        batch_number=session.batch_number,
-                        window_key=session.window_key,
-                        batch_list=session.batch_list,
-                    ))
+            self._commit(placement, day, slot_number, slot_lookup)
             return True
         return False
+
+    def _commit(self, placement: list[tuple], day: int, start: int,
+                slot_lookup: dict) -> Unit:
+        """Book ``[(session, room), ...]``, all starting at the same slot."""
+        sessions = [session for session, _room in placement]
+        unit = Unit(sessions, day, start, [room for _session, room in placement])
+        slot_date = self._materialize_slot_date(day)
+        for session, room in placement:
+            for n in range(start, start + session.block_length):
+                begins, ends = slot_lookup[n]
+                unit.slots.append(TimetableSlot(
+                    instance_id=self.instance_id,
+                    slot_date=slot_date,
+                    day_of_week=day,
+                    slot_number=n,
+                    start_time=begins,
+                    end_time=ends,
+                    faculty_id=session.faculty_id,
+                    room_id=room.id,
+                    student_group_id=session.student_group_id,
+                    subject_id=session.subject_id,
+                    session_type=session.session_type,
+                    is_manual_override=False,
+                    batch_number=session.batch_number,
+                    window_key=session.window_key,
+                    batch_list=session.batch_list,
+                ))
+        self.committed_slots.extend(unit.slots)
+        self.units.append(unit)
+        return unit
+
+    def improve(self, soft_score=None) -> None:
+        """Fit in what construction dropped, then make the week pleasanter.
+
+        Exams are left alone: their quality is the spacing the exam rules
+        already enforce, not a compact day.
+        """
+        if self._is_exam_mode() or not self.committed_slots:
+            return
+        improver = Improver(self, self._make_checker(), soft_score)
+        # The batches of a dropped lab window go back in together or not at all.
+        dropped: dict = {}
+        for session in self.unscheduled:
+            dropped.setdefault(session.window_key or id(session), []).append(session)
+        still_out: list[SessionToSchedule] = []
+        for sessions in dropped.values():
+            if improver.make_room(sessions) is None:
+                still_out.extend(sessions)
+        self.unscheduled = still_out
+        self.unplaced_count = len(still_out)
+        improver.run()
 
     def _get_rooms(self, requirements: dict, session=None) -> list[Room]:
         """Candidate rooms for a session, in preference order.
@@ -841,6 +882,13 @@ class GreedySolver:
         pool applies. ``preferred_rooms`` still sorts within whatever domain
         survives so a custom venue preference is respected.
         """
+        key = (repr(requirements), getattr(session, "student_group_id", None),
+               getattr(session, "session_type", None))
+        if key not in self._rooms_cache:
+            self._rooms_cache[key] = self._find_rooms(requirements, session)
+        return self._rooms_cache[key]
+
+    def _find_rooms(self, requirements: dict, session=None) -> list[Room]:
         room_ids = self._get_profile_resources(ResourceType.ROOM)
         rooms = self.db.scalars(
             select(Room).where(Room.id.in_(room_ids), Room.is_active == True)
@@ -1194,26 +1242,7 @@ class GreedySolver:
                         window_key=session.window_key,
                     )
                     if checker.is_valid(candidate):
-                        slot_date = self._materialize_slot_date(day)
-                        for n in range(slot_number, end_slot + 1):
-                            n_start, n_end = slot_lookup[n]
-                            self.committed_slots.append(TimetableSlot(
-                                instance_id=self.instance_id,
-                                slot_date=slot_date,
-                                day_of_week=day,
-                                slot_number=n,
-                                start_time=n_start,
-                                end_time=n_end,
-                                faculty_id=session.faculty_id,
-                                room_id=room.id,
-                                student_group_id=session.student_group_id,
-                                subject_id=session.subject_id,
-                                session_type=session.session_type,
-                                is_manual_override=False,
-                                batch_number=session.batch_number,
-                                window_key=session.window_key,
-                                batch_list=session.batch_list,
-                            ))
+                        self._commit([(session, room)], day, slot_number, slot_lookup)
                         placed = True
                         break
             if not placed:

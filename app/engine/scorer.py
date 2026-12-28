@@ -36,8 +36,28 @@ def soft_rule(constraint_type) -> Callable:
 class ScoringContext:
     """Shared lookups for scorers (kept for parity with the hard registry)."""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, break_slots=()):
         self.db = db
+        # Numbered non-teaching rows; an empty one is lunch, not a free slot.
+        self.break_slots = set(break_slots)
+
+
+def _compactness(days, ctx) -> float:
+    """``1 - gaps / span`` over days given as lists of taken slot numbers.
+
+    Parallel batches share a slot, so each number counts once, and break slots
+    are neither taken nor free.
+    """
+    breaks = getattr(ctx, "break_slots", set())
+    span = gaps = 0
+    for nums in days:
+        taken = set(nums) - breaks
+        if not taken:
+            continue
+        width = len(set(range(min(taken), max(taken) + 1)) - breaks)
+        span += width
+        gaps += width - len(taken)
+    return 1.0 - gaps / span if span else 1.0
 
 
 def score_breakdown(slots, soft_constraints, ctx: ScoringContext) -> list[dict]:
@@ -109,18 +129,7 @@ def _minimize_student_free_slots(slots, config, ctx) -> float:
     for s in slots:
         if s.student_group_id is not None and s.day_of_week is not None:
             by_group_day[(s.student_group_id, s.day_of_week)].append(s.slot_number)
-    if not by_group_day:
-        return 1.0
-
-    total_span = 0
-    total_gaps = 0
-    for nums in by_group_day.values():
-        span = max(nums) - min(nums) + 1
-        total_span += span
-        total_gaps += span - len(nums)
-    if total_span == 0:
-        return 1.0
-    return 1.0 - (total_gaps / total_span)
+    return _compactness(by_group_day.values(), ctx)
 
 
 def _minimize_teacher_free_slots(slots, config, ctx) -> float:
@@ -134,18 +143,7 @@ def _minimize_teacher_free_slots(slots, config, ctx) -> float:
     for s in slots:
         if s.faculty_id is not None and s.day_of_week is not None:
             by_fac_day[(s.faculty_id, s.day_of_week)].append(s.slot_number)
-    if not by_fac_day:
-        return 1.0
-
-    total_span = 0
-    total_gaps = 0
-    for nums in by_fac_day.values():
-        span = max(nums) - min(nums) + 1
-        total_span += span
-        total_gaps += span - len(nums)
-    if total_span == 0:
-        return 1.0
-    return 1.0 - (total_gaps / total_span)
+    return _compactness(by_fac_day.values(), ctx)
 
 
 def _avoid_consecutive_same_subject(slots, config, ctx) -> float:

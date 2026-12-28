@@ -26,6 +26,7 @@ from collections import defaultdict
 from app.models.faculty import Faculty
 from app.models.constraints import SoftConstraint
 from app.models.generation import TimetableSlot, VariationMode
+from app.models.rooms import Room
 from app.engine.constraint_checker import ConstraintChecker, SlotCandidate
 from app.engine.solvers.greedy_solver import GreedySolver
 from app.engine.soft_objective import (
@@ -342,6 +343,7 @@ class ORToolsSolver(GreedySolver):
             break_slots=break_slots,
         )
         committed_sessions: set[int] = set()
+        windows: dict[tuple, object] = {}
         for si, day, sn, room_id in chosen:
             s = sessions[si]
             end_slot = sn + s.block_length - 1
@@ -359,20 +361,15 @@ class ORToolsSolver(GreedySolver):
                 window_key=s.window_key,
             )
             if checker.is_valid(candidate):
-                slot_date = self._materialize_slot_date(day)
-                for n in range(sn, end_slot + 1):
-                    n_st, n_en = slot_lookup[n]
-                    self.committed_slots.append(TimetableSlot(
-                        instance_id=self.instance_id, day_of_week=day,
-                        slot_number=n, start_time=n_st, end_time=n_en,
-                        faculty_id=s.faculty_id, room_id=room_id,
-                        student_group_id=s.student_group_id,
-                        subject_id=s.subject_id, session_type=s.session_type,
-                        slot_date=slot_date, is_manual_override=False,
-                        batch_number=s.batch_number,
-                        window_key=s.window_key,
-                        batch_list=s.batch_list,
-                    ))
+                unit = self._commit(
+                    [(s, self.db.get(Room, room_id))], day, sn, slot_lookup)
+                # Batches of one lab window share a start and move as one.
+                together = windows.setdefault((s.window_key, day, sn), unit)
+                if s.window_key and together is not unit:
+                    self.units.remove(unit)
+                    together.sessions += unit.sessions
+                    together.rooms += unit.rooms
+                    together.slots += unit.slots
                 committed_sessions.add(si)
         # B9: the honest unplaced count — sessions the safety net DROPPED are
         # unplaced too. Counting ``chosen`` alone under-reported when a
@@ -394,6 +391,7 @@ class ORToolsSolver(GreedySolver):
         greedy run.
         """
         self.committed_slots = []
+        self.units = []
         self.unplaced_count = 0
         result = super().solve()
         return result

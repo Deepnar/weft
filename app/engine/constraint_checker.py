@@ -12,6 +12,7 @@ rules (SAME_SUBJECT_SAME_DAY, MAX_ONE_LAB_PER_DAY, faculty caps, room
 capacity) and optional rules fire only from a profile or college-default
 ``hard_constraints`` row (Phase 3b, A10).
 """
+from contextlib import contextmanager
 from datetime import time
 
 from sqlalchemy.orm import Session
@@ -113,10 +114,26 @@ class ConstraintChecker:
         # Data-driven profile constraints dispatched through the registry.
         self.configured = hard_constraints or []
         self.break_slots = set(break_slots or ())
+        self._frozen = False
         self.ctx = ConstraintContext(
             db, committed_slots, settings=settings, reserved=self.reserved,
             break_slots=self.break_slots,
         )
+
+    @contextmanager
+    def frozen(self):
+        """Promise that the committed slots will not change inside the block.
+
+        The index is then built once instead of before every check, which is
+        most of the cost when many candidates are tried against one state.
+        """
+        outer, self._frozen = self._frozen, True
+        if not outer:
+            self.ctx.rebuild_index()
+        try:
+            yield
+        finally:
+            self._frozen = outer
 
     # ── public api ───────────────────────────────────────────
     def check_all(self, candidate: SlotCandidate) -> list[ConstraintViolation]:
@@ -148,7 +165,8 @@ class ConstraintChecker:
         # Rebuild the committed-slot index once per call (the solver mutates
         # the list in place between calls) so every validator reads O(1)
         # buckets instead of scanning the whole committed set (A6).
-        self.ctx.rebuild_index()
+        if not self._frozen:
+            self.ctx.rebuild_index()
         violations: list[ConstraintViolation] = []
         for rule_type in INVARIANT_RULES:
             validator = HARD_CONSTRAINT_REGISTRY.get(rule_type)
