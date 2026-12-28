@@ -9,7 +9,7 @@
 
 **Weft plans the timetables of a whole college at once, then shows you which plan is best.**
 
-[![CI](https://github.com/Deepnar/timetable-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/Deepnar/timetable-generator/actions/workflows/ci.yml)
+[![CI](https://github.com/Deepnar/weft/actions/workflows/ci.yml/badge.svg)](https://github.com/Deepnar/weft/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0C4A3E)](LICENSE)
 
 </div>
@@ -34,20 +34,17 @@ that takes weeks. Weft plans all of them together: 18 classes, two complete opti
 - **A week for everyone.** Teachers and students see their own, on a phone too. PDF, CSV and calendar
   files come with it.
 
-<table>
-  <tr><th width="72%">A class</th><th>A teacher's phone</th></tr>
-  <tr>
-    <td><img src="assets/timetable.png" alt="The week of one class: subjects in colour, lab batches side by side, tutorials with a dashed outline, the lunch break across all days"></td>
-    <td><img src="assets/phone.png" alt="A teacher's Monday on a phone"></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/tour.png">
+  <img src="assets/tour.webp" width="100%" alt="Six screens in turn: a class's week, a change refused because of a clash, two options compared, who teaches what, the college's rules, and the week of a teacher and a student on phones">
+</picture>
 
 ## Try it
 
 With [Docker](https://docs.docker.com/get-docker/) on Windows, Mac or Linux:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/Deepnar/timetable-generator/main/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/Deepnar/weft/main/docker-compose.yml
 docker compose up
 ```
 

@@ -4,7 +4,7 @@ Fixes are made on `main`. Older versions are not maintained.
 
 ## Report a problem privately
 
-Use [GitHub's private reporting](https://github.com/Deepnar/timetable-generator/security/advisories/new),
+Use [GitHub's private reporting](https://github.com/Deepnar/weft/security/advisories/new),
 not a public issue. Say what is affected, how to repeat it and what someone could do with it. Leave
 out real names and passwords. This is a one-person project, so an answer can take some days.
 

@@ -39,7 +39,7 @@ services:
     build:
       context: .
       labels: &labels
-        org.opencontainers.image.source: https://github.com/Deepnar/timetable-generator
+        org.opencontainers.image.source: https://github.com/Deepnar/weft
         org.opencontainers.image.licenses: MIT
         org.opencontainers.image.description: "Weft: plans the timetables of a whole college at once, with no clashes"
     restart: unless-stopped
