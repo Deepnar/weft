@@ -9,8 +9,6 @@ app. Limits below were read in December 2026. A third, for password emails, is o
 | [Vercel Hobby](https://vercel.com) | personal, non-commercial; a request may take 300 seconds | the first request afterwards is slower |
 | [Brevo](https://www.brevo.com/free-smtp-server) (optional) | 300 emails a day | |
 
-These steps follow the services' documentation and have not been tried on them yet.
-
 ## 1. Database
 
 1. Sign in to <https://neon.com> with GitHub. Create a project called `weft`, region **AWS US East 1
@@ -59,6 +57,8 @@ Import the same repository a second time, as project `weft` with **Root director
 | `NEXT_PUBLIC_OPERATOR` | who runs the site. The privacy page and the terms name them |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | an address you are willing to publish. Empty: people are sent to GitHub |
 | `NEXT_PUBLIC_HOSTS` | `Vercel and Neon, in the United States` |
+| `NEXT_PUBLIC_MAILER` | `Brevo, in France`, if you set up emails |
+| `NEXT_PUBLIC_GOOGLE_VERIFICATION` | see "Being found" |
 
 ## 4. Join them
 
@@ -77,6 +77,20 @@ They need a mail server. With a Brevo account, create an SMTP key, confirm a sen
 `weft-api`: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` and `SMTP_PASSWORD` from
 Brevo, `SMTP_FROM` the sender. Leave `EMAIL_ENABLED=false`: with it, publishing sends mail to addresses
 that strangers typed. Without a mail server the site says so, and an administrator sets new passwords.
+
+Brevo replaces a Gmail sender with an address ending in `brevosend.com`; only a domain of your own avoids
+that. It also counts opened messages and clicks, which `NEXT_PUBLIC_MAILER` discloses on the privacy page.
+
+## Being found
+
+The site has a sitemap, a preview picture, a description for each page and data for search engines. Google
+still has to hear of it: in [Search Console](https://search.google.com/search-console) add the address as
+a *URL prefix*, choose *HTML tag*, and put the code from its `content="…"` into
+`NEXT_PUBLIC_GOOGLE_VERIFICATION`. Redeploy, press *Verify* and submit `sitemap.xml`. Being listed takes
+days to weeks. Bing Webmaster Tools can import the site from there.
+
+On GitHub, `assets/social-preview.png` is the picture for shared links: repository *Settings*, *General*,
+*Social preview*.
 
 ## Backups
 
