@@ -1,3 +1,4 @@
+import time
 from datetime import datetime
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
@@ -29,6 +30,8 @@ _AUTH_WINDOW = 60
 # Attempts per account, against guessing one password from many addresses.
 _ACCOUNT_LIMIT = 10
 _ACCOUNT_WINDOW = 15 * 60
+# How long asking for a password link takes where the mail is sent first.
+_FORGOT_SECONDS = 2.5
 
 
 def _address(request: Request) -> str:
@@ -131,6 +134,7 @@ def forgot_password(body: EmailOnly, background: BackgroundTasks,
                     db: Session = Depends(_any_college)) -> dict:
     """Send a link for choosing a new password. The answer is always the same,
     so it does not tell who has an account."""
+    started = time.monotonic()
     email = body.email.lower()
     account = db.scalars(select(Admin).where(func.lower(Admin.email) == email)).first()
     if (account and account.is_active and account_mail.can_send()
@@ -140,6 +144,8 @@ def forgot_password(body: EmailOnly, background: BackgroundTasks,
             account_mail.send_reset(account)
         else:
             background.add_task(account_mail.send_reset, account)
+    if settings.VERCEL:  # sending takes a second, and that must not tell either
+        time.sleep(max(0.0, _FORGOT_SECONDS - (time.monotonic() - started)))
     return {"sent": True}
 
 

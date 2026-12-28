@@ -253,6 +253,11 @@ def _life(s):
         assert client.request("DELETE", "/auth/me", headers=student,
                               json={"password": "pass1234"}).status_code == 204
         assert client.get("/auth/me", headers=student).status_code == 401
+        from app.models.audit import AuditLog
+        from app.tests.test_runner import TestingSessionLocal
+        with TestingSessionLocal() as db:
+            left = db.query(AuditLog).filter_by(path="/auth/me", status_code=204).one()
+            assert left.admin_id is None
 
     @test("a shared installation can limit plans and records per college")
     def t_limits(client):
@@ -298,6 +303,12 @@ def _mail(s):
                 nobody = client.post("/auth/forgot-password", json={"email": "no@one.com"})
                 assert (known.status_code, known.text) == (nobody.status_code, nobody.text)
                 assert len(sent) == 1 and sent[0]["To"] == SIGN_UP["email"]
+                # Where the mail goes out first, an unknown address waits as long.
+                settings.VERCEL = True
+                with mock.patch("app.router.auth.time.sleep") as wait:
+                    client.post("/auth/forgot-password", json={"email": "no@one.com"})
+                assert wait.call_args[0][0] > 2
+                settings.VERCEL = False
                 plain, html = (sent[0].get_body((kind,)).get_content() for kind in ("plain", "html"))
                 token = re.search(r"https://w\.test/new-password#(\S+)", plain)[1]
                 assert f'href="https://w.test/new-password#{token}"' in html

@@ -15,7 +15,9 @@ from sqlalchemy import text
 from .config import check_settings, settings as app_settings
 from .database import college_session
 from . import models
+from .models.admin import Admin
 from .models.audit import AuditLog
+from .models.college import College
 from .utils.access import PUBLIC, Unlisted, allowed_roles
 from .tenancy import EVERY_COLLEGE, LimitReached, NotInCollege, current_college
 from .utils.body_limit import BodyLimit
@@ -206,11 +208,16 @@ def _write_audit(request: Request, status_code: int, request_id: str) -> None:
         return  # a stranger's request is in the log, not in anyone's trail
     db = college_session(college)
     try:
+        if db.get(College, college) is None:
+            return  # just deleted, and its trail with it
+        admin = getattr(request.state, "admin_id", None)
+        if admin is not None and db.get(Admin, admin) is None:
+            admin = None  # deleted their own account
         db.add(AuditLog(
             method=request.method,
             path=request.url.path,
             status_code=status_code,
-            admin_id=getattr(request.state, "admin_id", None),
+            admin_id=admin,
             request_id=request_id,
         ))
         db.commit()
