@@ -1,0 +1,32 @@
+name: Something is wrong
+description: A page, a timetable or the installation does not do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out names of real teachers and students.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: The smallest set of steps that repeats it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options: [Docker, From source, The online demo]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      render: shell

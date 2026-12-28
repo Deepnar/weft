@@ -1,7 +1,8 @@
-# The whole application in one command:
+# The whole application in one command, from ready-built images:
 #
-#   docker compose up --build
+#   docker compose up
 #
+# Add --build to run your own changes, or other ports than 3000 and 8000.
 # Web app at http://localhost:3000, API at http://localhost:8000. The first
 # start adds an invented college to try it with; set DEMO=false for an empty
 # one, and ADMIN_EMAIL and ADMIN_PASSWORD for its first administrator.
@@ -34,7 +35,13 @@ services:
       retries: 20
 
   app:
-    build: .
+    image: ghcr.io/deepnar/weft-api:${WEFT_VERSION:-latest}
+    build:
+      context: .
+      labels: &labels
+        org.opencontainers.image.source: https://github.com/Deepnar/timetable-generator
+        org.opencontainers.image.licenses: MIT
+        org.opencontainers.image.description: "Weft: plans the timetables of a whole college at once, with no clashes"
     restart: unless-stopped
     environment:
       DB_HOST: db
@@ -67,8 +74,10 @@ services:
       retries: 40
 
   frontend:
+    image: ghcr.io/deepnar/weft-web:${WEFT_VERSION:-latest}
     build:
       context: ./frontend
+      labels: *labels
       args:
         # Baked into the browser bundle, which calls the API directly (DD-019).
         NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-8000}

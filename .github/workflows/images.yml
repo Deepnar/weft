@@ -1,0 +1,62 @@
+name: Images
+
+# The ready-built images that docker-compose.yml downloads. They are made only
+# from a main that passed CI, after each has been started and answered.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      WEFT_VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - run: docker compose build
+      - name: Start everything, with the demo college
+        run: |
+          docker compose up -d --wait --wait-timeout 240 || { docker compose logs --tail 100; exit 1; }
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:3000/login | grep -q Weft
+          curl -fsS http://localhost:8000/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"admin@fernhill.example.edu","password":"fernhill-demo"}' | grep -q access_token
+      - name: Push
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose push app frontend
+
+  # One name for both kinds of processor.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for name in api web; do
+            image=ghcr.io/deepnar/weft-$name
+            docker buildx imagetools create -t "$image:latest" -t "$image:$SHA" "$image:$SHA-amd64" "$image:$SHA-arm64"
+          done
