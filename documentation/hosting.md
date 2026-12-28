@@ -1,7 +1,8 @@
 # Put a public demo online for free
 
 Two services, no card needed for either: **Neon** holds the database, **Vercel** runs the API and the
-web app. Limits below were read in December 2026. Use demo data only: the demo passwords are public.
+web app. Limits below were read in December 2026. Use demo data only: the demo passwords are public, and
+`PUBLIC_DEMO` keeps one visitor from spoiling it for the next.
 
 | Service | Free plan | What happens when idle |
 |---|---|---|
@@ -38,6 +39,7 @@ On <https://vercel.com/new>, import the repository.
   | `PGSSLMODE` | `require` |
   | `SECRET_KEY` | the output of `openssl rand -hex 32` |
   | `ENV` | `production` |
+  | `PUBLIC_DEMO` | `true`: strangers may plan, publish and move lessons, not touch accounts or college data |
   | `REDIS_ENABLED`, `EMAIL_ENABLED` | `false` |
   | `CORS_ORIGINS` | `https://weft.vercel.app`, corrected in step 4 |
 
@@ -64,6 +66,6 @@ To put the demo back as it was, run `uv run python -m scripts.seed_demo --reset`
 ## For a real college
 
 Use the containers on a server of your own, behind HTTPS: `DEMO=false`, your own `SECRET_KEY` and
-`POSTGRES_PASSWORD`, `ENV=production`, backups of the database, and `CORS_ORIGINS` and
+`POSTGRES_PASSWORD`, `ENV=production`, `SHOW_DOCS=false`, backups of the database, and `CORS_ORIGINS` and
 `NEXT_PUBLIC_API_URL` set to the real addresses. Set `FORWARDED_ALLOW_IPS` to the proxy's address, so
 the sign-in limit counts visitors and not the proxy.

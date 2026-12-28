@@ -106,7 +106,9 @@ def login(credentials: AdminLogin, request: Request, db: Session = Depends(get_d
     ).first()
     # Counted before the password is looked at, and equally for unknown
     # emails, so the answer never says whether an account exists.
-    if not rate_limit.allow("account", email, _ACCOUNT_LIMIT, _ACCOUNT_WINDOW):
+    # A public demo prints its passwords; there the limit could only be used to
+    # lock everybody out.
+    if not settings.PUBLIC_DEMO and not rate_limit.allow("account", email, _ACCOUNT_LIMIT, _ACCOUNT_WINDOW):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many sign-in attempts for this account. "

@@ -2,8 +2,8 @@ from pydantic import BaseModel, EmailStr, Field
 from app.models.admin import AdminRole
 
 class AdminCreate(BaseModel):
-    name: str
-    email: EmailStr
+    name: str = Field(min_length=1, max_length=100)
+    email: EmailStr = Field(max_length=100)
     password: str = Field(min_length=8, max_length=128)
     # Required: a forgotten field must not hand out admin rights.
     role: AdminRole
@@ -17,8 +17,8 @@ class RegisterRequest(BaseModel):
     created with the least-privilege default; admins provision other roles via
     ``POST /auth/users``.
     """
-    name: str
-    email: EmailStr
+    name: str = Field(min_length=1, max_length=100)
+    email: EmailStr = Field(max_length=100)
     password: str = Field(min_length=8, max_length=128)
 
 class AdminUpdate(BaseModel):

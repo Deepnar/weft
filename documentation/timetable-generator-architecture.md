@@ -1499,6 +1499,10 @@ There is **no `GET /instances/{id}/conflicts` endpoint** — once a candidate pa
 - **Roles:** `app/utils/access.py` (see §4.2). A test walks every route in the OpenAPI schema and fails if one is not listed.
 - **One session per request:** the middleware opens it to find the caller and `get_db` takes it over. The audit row uses its own, because it must survive a rollback.
 - **Rate limits** (`app/services/rate_limit.py`) count in Redis, or in this process when Redis is off. `RATE_LIMIT_ENABLED=false` turns them off.
+- **Public demo** (`PUBLIC_DEMO=true`, DD-054): every change outside `/batches`, `/instances`, `/notifications` and sign-in is refused, typed
+  reasons are not stored, and all visitors together may start 20 plans an hour.
+- **Request size:** bodies over 11 MB are refused (`app/utils/body_limit.py`). A CSV file must be UTF-8.
+- **The web app** sends its own content policy and frame, sniffing and referrer headers (`frontend/next.config.mjs`).
 - **Startup checks** (`check_settings()`): `CORS_ORIGINS=*` is always refused. A published or short `SECRET_KEY` is refused with `ENV=production` and logged as a warning otherwise.
 - **Known trade-off:** the frontend keeps the token in `localStorage`, so a script injected into the page could read it. React escapes all output and the token lasts an hour; an httpOnly cookie would need the frontend and API on one site.
 

@@ -249,4 +249,66 @@ def _limits(s):
         finally:
             db.close()
 
-    return [t_no_redis, t_shared, t_vercel, t_account, t_startup, t_reset]
+    @test("a public demo lets strangers plan, and closes everything else")
+    def t_public_demo(client):
+        from app.config import settings
+        from app.router import batches
+        from app.utils.access import closed_in_demo
+        headers = _fresh(client)
+        settings.PUBLIC_DEMO, was = True, batches._DEMO_PLANS_PER_HOUR
+        try:
+            for method, path in (("post", "/auth/register"), ("post", "/auth/users"),
+                                 ("patch", "/auth/users/1"), ("post", "/auth/password"),
+                                 ("post", "/rooms/"), ("post", "/api/v1/rooms/"),
+                                 ("put", "/settings/"), ("post", "/import/rooms"),
+                                 ("post", "/reset/"), ("post", "/generate/")):
+                r = client.request(method, path, headers=headers, json={})
+                assert r.status_code == 403 and "demo" in r.json()["detail"], (path, r.text)
+            assert client.get("/rooms/", headers=headers).status_code == 200
+            assert login_token(client)
+            for path in ("/batches/", "/api/v1/instances/1/publish", "/notifications/read-all"):
+                assert not closed_in_demo(path), path
+            batches._DEMO_PLANS_PER_HOUR = 0
+            r = client.post("/batches/", headers=headers,
+                            json={"academic_year": "2025-26", "options": 1})
+            assert r.status_code == 429, r.text
+        finally:
+            settings.PUBLIC_DEMO, batches._DEMO_PLANS_PER_HOUR = False, was
+
+    @test("only tokens signed here, with an end, are accepted")
+    def t_tokens(client):
+        import jwt
+        from datetime import datetime, timedelta, timezone
+        from app.config import settings
+        _fresh(client)
+        good = jwt.decode(login_token(client), settings.SECRET_KEY, algorithms=["HS256"])
+        soon = datetime.now(timezone.utc) + timedelta(hours=1)
+        forged = {
+            "unsigned": jwt.encode(good, None, algorithm="none"),
+            "other key": jwt.encode(good, "k" * 40, algorithm="HS256"),
+            "no end": jwt.encode({k: v for k, v in good.items() if k != "exp"},
+                                 settings.SECRET_KEY, algorithm="HS256"),
+            "expired": jwt.encode({**good, "exp": soon - timedelta(hours=2)},
+                                  settings.SECRET_KEY, algorithm="HS256"),
+            "no password stamp": jwt.encode({"admin_id": good["admin_id"], "exp": soon},
+                                            settings.SECRET_KEY, algorithm="HS256"),
+        }
+        for name, token in forged.items():
+            r = client.get("/auth/me", headers=auth_headers(token))
+            assert r.status_code == 401, name
+
+    @test("a body larger than any upload is refused")
+    def t_body(client):
+        r = client.post("/auth/login", content=b"x" * (11 * 1024 * 1024 + 1))
+        assert r.status_code == 413, r.status_code
+
+    @test("a file that is not CSV is refused with a reason")
+    def t_not_csv(client):
+        headers = _fresh(client)
+        for content in (b"\x00\xff\xfe" * 100, "name\nM\u00fcller".encode("latin-1")):
+            r = client.post("/import/rooms", headers=headers,
+                            files={"file": ("rooms.csv", content, "text/csv")})
+            assert r.status_code == 400 and "CSV" in r.json()["detail"], r.text
+
+    return [t_no_redis, t_shared, t_vercel, t_account, t_startup, t_reset,
+            t_public_demo, t_tokens, t_body, t_not_csv]

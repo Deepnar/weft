@@ -25,10 +25,13 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed browser origins (CORS). Dev frontends on
     # 3000/3001 are the default; add the deployed frontend origin in production.
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:3001"
-    # Deployment environment — "production" adds HSTS and hides interactive docs.
+    # "production" adds HSTS and refuses to start on a weak SECRET_KEY.
     ENV: str = "development"
     # Limits on login and registration attempts (app/services/rate_limit.py).
     RATE_LIMIT_ENABLED: bool = True
+    # For a demo anyone can open: strangers may plan, publish and move lessons,
+    # but not touch accounts, college data or free text (app/utils/access.py).
+    PUBLIC_DEMO: bool = False
     # Set by Vercel itself; decides whether its visitor-address header is trusted.
     VERCEL: bool = False
     # Whether /docs + /openapi.json are served (security audit M-5).

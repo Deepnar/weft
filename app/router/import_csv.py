@@ -29,9 +29,15 @@ def parse_csv(file: UploadFile) -> list[dict]:
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"Upload too large (max {MAX_CSV_BYTES // (1024 * 1024)} MB)",
         )
-    text = content.decode("utf-8")
-    reader = csv.DictReader(io.StringIO(text))
-    rows = [row for row in reader]
+    try:
+        # Excel starts its UTF-8 files with a mark that is not part of the text.
+        text = content.decode("utf-8-sig")
+        rows = list(csv.DictReader(io.StringIO(text)))
+    except (UnicodeDecodeError, csv.Error):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This is not a CSV file in UTF-8. Save it as CSV UTF-8 and try again.",
+        )
     if len(rows) > MAX_CSV_ROWS:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,

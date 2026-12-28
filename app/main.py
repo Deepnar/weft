@@ -16,7 +16,8 @@ from .config import check_settings, settings as app_settings
 from .database import engine, SessionLocal
 from . import models
 from .models.audit import AuditLog
-from .utils.access import PUBLIC, Unlisted, allowed_roles
+from .utils.access import PUBLIC, Unlisted, allowed_roles, closed_in_demo
+from .utils.body_limit import BodyLimit
 from .utils.auth import authenticate_token
 from .router import (
     auth,
@@ -78,7 +79,7 @@ app = FastAPI(
     title="Timetable Generator API",
     lifespan=lifespan,
     # Security audit M-5: interactive docs are a full API map for attackers.
-    # Hidden in production (SHOW_DOCS=false), available in dev for the team.
+    # SHOW_DOCS=false hides them.
     docs_url="/docs" if app_settings.SHOW_DOCS else None,
     redoc_url="/redoc" if app_settings.SHOW_DOCS else None,
     openapi_url="/openapi.json" if app_settings.SHOW_DOCS else None,
@@ -172,6 +173,12 @@ async def require_auth(request: Request, call_next):
         roles = allowed_roles(request.scope["path"])
     except Unlisted:
         roles = frozenset()  # nobody
+    if (app_settings.PUBLIC_DEMO and request.method in _MUTATING_METHODS
+            and closed_in_demo(request.scope["path"])):
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"detail": "Everyone shares this demo, so this cannot be changed "
+                               "here. Run your own copy to try it."})
     if roles is PUBLIC:
         return await call_next(request)
     try:
@@ -236,6 +243,8 @@ async def observability(request: Request, call_next):
             _write_audit, request, response.status_code, request_id)
     return response
 
+
+app.add_middleware(BodyLimit)
 
 # CORS is registered last so it wraps everything (headers on error responses too).
 # Origins come from the CORS_ORIGINS setting (comma-separated), so a deployed

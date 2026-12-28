@@ -1148,3 +1148,21 @@ can read a subject from a stripe. What matters there is where labs, free hours a
 
 **Decision.** Strips use two greens and a hollow box, with a key. Subject colours appear only inside a
 single timetable, muted and at 15%.
+
+### DD-054 — A demo on the internet is not an administrator's account
+
+**Status: Decided / Tested.**
+
+**Problem.** The demo's sign-ins are printed on its first page, and one of them is an administrator. On
+one's own computer that is the point. On the internet a stranger could change the password, switch the
+others off, delete the college or leave text for the next visitor.
+
+**Decision.** `PUBLIC_DEMO=true` leaves planning, publishing and moving lessons open and refuses every
+other change before any route runs. Reasons typed with a change are not stored, plans are limited to 20
+an hour for everybody together, and the limit per account is off, because with a public password it
+could only lock people out. *Rejected:* a read-only demo, which hides the one thing worth trying.
+
+**Also from this review.** `PyJWT` replaced `python-jose`, which has an open hole without a fix and
+brought three libraries this project never used. The web app sends a content policy, so a foreign
+script has nowhere to send a token. Bodies over 11 MB are refused. The images carry no package manager
+for Node and take the system's security updates when built.

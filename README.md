@@ -88,7 +88,8 @@ and hours that differ by class, home rooms, teachers who are away, closed rooms,
 |---|---|
 | Demo college: 18 classes, 2 plans | every lesson placed, no double bookings, about 12 s |
 | A real college's grids: 21 classes, names replaced | every lesson placed, no double bookings |
-| Backend tests | 310 pass |
+| Backend tests | 314 pass |
+| Security: about 780 hostile requests as each kind of account | none got through |
 | Accessibility: axe, WCAG 2.1 AA | no violations on 18 pages |
 
 <sub>The time is from a desktop computer. <a href="scripts/golden_test.py">The second check</a> fails if the planner ever gets worse.</sub>

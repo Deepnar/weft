@@ -35,6 +35,8 @@ router = APIRouter(prefix="/batches", tags=["Batches"],
 
 # A run that has been "going" this long belongs to a process that died.
 _STALE_AFTER = timedelta(minutes=10)
+# All visitors of a public demo together: free hosting has a monthly allowance.
+_DEMO_PLANS_PER_HOUR = 20
 
 
 def _summary(db: Session, batch: TimetableBatch) -> dict:
@@ -71,6 +73,14 @@ def start_batch(
                                 "Wait for that run to finish.")
         other.status = GenerationStatus.FAILED.value
         other.error_log = "Interrupted before it finished"
+
+    if settings.PUBLIC_DEMO:
+        recent = db.scalar(select(func.count(TimetableBatch.id)).where(
+            TimetableBatch.triggered_at > datetime.utcnow() - timedelta(hours=1)))
+        if recent >= _DEMO_PLANS_PER_HOUR:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                                "This demo has made many plans in the last hour. "
+                                "Look at an earlier one, or try again later.")
 
     profile_ids = list(dict.fromkeys(request.profile_ids or []))
     if request.profile_ids is None:

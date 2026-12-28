@@ -73,3 +73,14 @@ def allowed_roles(path: str) -> frozenset[str] | None:
         if key in _ACCESS:
             return _ACCESS[key]
     raise Unlisted(path)
+
+
+# What a stranger may change where settings.PUBLIC_DEMO is on. Everything else
+# would let one visitor lock out, or write to, the next one.
+_DEMO_OPEN = {"batches", "instances", "notifications"}
+
+
+def closed_in_demo(path: str) -> bool:
+    """Whether a change to ``path`` is refused in a public demo."""
+    path = path.removeprefix(_VERSION_PREFIX).removeprefix("/").rstrip("/")
+    return path != "auth/login" and path.partition("/")[0] not in _DEMO_OPEN
