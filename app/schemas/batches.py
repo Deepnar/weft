@@ -54,7 +54,17 @@ class BatchResponse(BaseModel):
     completed_at: Optional[datetime] = None
 
 
+class BatchLive(BaseModel):
+    """The plan as it stands in the middle of a run."""
+    option: int
+    phase: str  # "placing" each class once, then "improving" a few at a time
+    working: list[int]  # profile ids being planned at this moment
+    gains: int  # rearrangements kept so far
+    weeks: dict[int, list[list[Optional[int]]]]  # by profile id, as in BatchDivision
+
+
 class BatchDetail(BatchResponse):
+    live: Optional[BatchLive] = None
     options: list[BatchOption]
 
 

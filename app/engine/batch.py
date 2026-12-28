@@ -10,8 +10,9 @@ from __future__ import annotations
 import logging
 import time
 from datetime import datetime
+from typing import Callable
 
-from sqlalchemy import select
+from sqlalchemy import null, select
 from sqlalchemy.orm import Session
 
 from app import database
@@ -30,11 +31,14 @@ from app.models.generation import (
 from app.models.groups import StudentGroup
 from app.models.profiles import ResourceType, TimetableProfile
 from app.services.settings_service import get_settings
+from app.services.timetable_view import strip_of
 
 logger = logging.getLogger("timetable")
 
 # Seconds of rearranging per option, after every division has been placed once.
 _BUDGET_S = 20.0
+# Nobody reads faster than this, and each report is a commit.
+_REPORT_EVERY_S = 0.25
 
 
 class OverlapError(ValueError):
@@ -112,6 +116,8 @@ def run_batch(batch_id: int) -> None:
             run.generation_status = GenerationStatus.FAILED
     finally:
         if batch is not None:
+            # Written by another session, so this one has not seen it change.
+            batch.live = null()
             batch.completed_at = datetime.utcnow()
             batch.run_duration_ms = int((time.monotonic() - started) * 1000)
             db.commit()
@@ -127,16 +133,39 @@ def _runs(db: Session, batch_id: int) -> list[TimetableGeneration]:
         ).order_by(TimetableGeneration.id)))
 
 
-def _report_progress(batch_id: int, value: float) -> None:
+def _report_progress(batch_id: int, value: float, live: dict) -> None:
     """Commit progress on a separate session; the solving one stays untouched."""
     db = database.SessionLocal()
     try:
-        db.get(TimetableBatch, batch_id).progress = round(value, 3)
+        batch = db.get(TimetableBatch, batch_id)
+        batch.progress = round(value, 3)
+        batch.live = live
         db.commit()
     except Exception:  # progress is cosmetic; never fail a run over it
         db.rollback()
     finally:
         db.close()
+
+
+def _watch(batch_id: int, planner: CampusPlanner, option: int, options: int) -> Callable:
+    """A progress callback that stores what the planner is doing right now."""
+    ids = [p.profile_id for p in planner.profiles]
+    last = 0.0
+
+    def report(share: float, working: list[int]) -> None:
+        nonlocal last
+        if time.monotonic() - last < _REPORT_EVERY_S:
+            return
+        _report_progress(batch_id, (option + share) / options, {
+            "option": option + 1,
+            "phase": "improving" if planner.placed else "placing",
+            "working": [ids[i] for i in working],
+            "gains": planner.gains,
+            "weeks": {ids[i]: strip_of(s.committed_slots)
+                      for i, s in planner.solved.items()},
+        })
+        last = time.monotonic()
+    return report
 
 
 def _solve(db: Session, batch: TimetableBatch) -> None:
@@ -161,8 +190,7 @@ def _solve(db: Session, batch: TimetableBatch) -> None:
             outside, variation=variation, seed=option)
         solved.append(planner.run(
             budget_s=_BUDGET_S,
-            on_progress=lambda share, option=option: _report_progress(
-                batch_id, (option + share) / options)))
+            on_progress=_watch(batch_id, planner, option, options)))
     for option, solvers in enumerate(solved, start=1):
         _store(db, scheduler, runs, profiles, solvers, outside, option)
     for run in runs:

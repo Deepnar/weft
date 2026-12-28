@@ -368,6 +368,9 @@ export interface Overview {
   }[];
 }
 
+/** Per day, the subject taught in each hour; null is an hour without a lesson. */
+export type Week = (number | null)[][];
+
 export interface Batch {
   id: number;
   academic_year: string;
@@ -398,7 +401,17 @@ export interface BatchOption {
   }[];
 }
 
+/** The plan in the middle of a run; null before the first class and once it is done. */
+export interface BatchLive {
+  option: number;
+  phase: "placing" | "improving";
+  working: number[];
+  gains: number;
+  weeks: Record<number, Week>;
+}
+
 export interface BatchDetail extends Batch {
+  live: BatchLive | null;
   options: BatchOption[];
 }
 

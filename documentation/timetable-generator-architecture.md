@@ -9,7 +9,7 @@ b7d9f2a1c3e4 → c8e1a4b6d2f7 → d3f5a7c9e1b2 → e9f4a2b6d8c0 → b4f1c9d3e7a2
 c2e8a4d6f0b1 → d7a3c5e9f1b2 → f5a1b3c8e6d2 → 1d8688977519 → 48c4fc85dd73 →
 d319882e1438 → 9fe4f7187298 → 92a486f10bf9 → b3a1c7e2d9f4 → c4d2e8f1a5b7 →
 e6a1b7c3d9f2 → f7b2c8d4e1a3 → a1b3c5d7e9f1 → b6c2d4e8f0a2 → c9d4e8f2a6b0 →
-d4e8f2a6c0b1 → b8f3d1a6e4c2 → c7e2a9d4f1b3 → d1e5b7f3a920
+d4e8f2a6c0b1 → b8f3d1a6e4c2 → c7e2a9d4f1b3 → d1e5b7f3a920 → e4a7c2d9b651
 ```
 
 Where this document disagrees with the code, **the code is the source of truth** (per `AGENTS.md`).
@@ -64,7 +64,7 @@ Every generation run produces **multiple candidate timetables** (instances). The
 
 The backend uses SQLAlchemy 2.0 mapped-column models on PostgreSQL. This section lists every table the application defines, in the order they were added by Alembic. **The Alembic migrations are the source of truth** for column types — the snippets below are a human-readable guide, not a literal `CREATE TABLE` to copy.
 
-**Migration chain (single linear, head = `d1e5b7f3a920`):**
+**Migration chain (single linear, head = `e4a7c2d9b651`):**
 
 ```
 aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty_availability, room_blackouts)
@@ -95,6 +95,7 @@ aeaadc4f2374   initial tables (faculty, rooms, student_groups, subjects, faculty
    → b8f3d1a6e4c2   instances.score_breakdown/unplaced_sessions + slots.batch_list (DD-047)
    → c7e2a9d4f1b3   timetable_batches + generations.batch_id + instances.quality (DD-048)
    → d1e5b7f3a920   admins.name is no longer unique
+   → e4a7c2d9b651   timetable_batches.live
 ```
 
 There are **26 tables** registered with `Base.metadata` (all exported from `app/models/__init__.py`): `admins`, `faculty`, `rooms`, `student_groups`, `subjects`, `faculty_availability`, `room_blackouts`, `subject_assignments`, `faculty_subject_competency`, `college_settings`, `timetable_profiles`, `profile_resources`, `profile_parameters`, `profile_combinations`, `profile_combination_members`, `hard_constraints`, `soft_constraints`, `timetable_batches`, `timetable_generations`, `timetable_instances`, `timetable_slots`, `timetable_history`, `timetable_reset_log`, `timetable_overrides`, `app_notifications`, plus `audit_logs`.
@@ -519,6 +520,7 @@ CREATE TABLE timetable_batches (
     options_requested INTEGER NOT NULL,          -- 1-3; option k = instance_number k of every run
     variation         VARCHAR(30) NOT NULL,
     progress          FLOAT NOT NULL,            -- 0..1, committed while solving
+    live              JSON,                      -- while solving: phase, classes in hand, weeks so far; then NULL
     error_log         TEXT,
     run_duration_ms   INTEGER,
     triggered_by      INTEGER NOT NULL REFERENCES admins(id),
@@ -970,6 +972,7 @@ POST   /batches                        Plan divisions together. Body: academic_y
 GET    /batches                        List batches, newest first
 GET    /batches/{id}                   Status, progress, and each option with every division's
                                         # instance, quality, unplaced hours, hard violations and
+                                      While it runs, `live`: phase, classes in hand, weeks so far
                                         # `week` (per day, the subject id in each slot)
 GET    /batches/{id}/options/{k}/pdf   One option as a single PDF, a page per class
 POST   /batches/{id}/publish           Body {"option": k}. Publishes every division of the

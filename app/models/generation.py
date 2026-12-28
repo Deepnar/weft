@@ -61,6 +61,8 @@ class TimetableBatch(Base):
     options_requested: Mapped[int] = mapped_column(default=1)
     variation: Mapped[str] = mapped_column(String(30))
     progress: Mapped[float] = mapped_column(default=0.0)  # 0..1
+    # What the planner is doing, while it runs (schemas.batches.BatchLive).
+    live: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     error_log: Mapped[str | None] = mapped_column(Text)
     run_duration_ms: Mapped[int | None]
     triggered_by: Mapped[int] = mapped_column(ForeignKey("admins.id"))

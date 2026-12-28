@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { DAYS } from "@/lib/days";
+import type { Week } from "@/lib/types";
 
-export type Week = (number | null)[][];
 
 function describe(week: Week) {
   const taught = week.map((day) => day.filter((s) => s != null).length);

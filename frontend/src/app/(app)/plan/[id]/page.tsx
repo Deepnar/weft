@@ -10,6 +10,7 @@ import { apiPost, saveFile } from "@/lib/api";
 import { useBatch } from "@/hooks/use-resources";
 import { latest, measure, total } from "@/lib/quality";
 import type { BatchDetail, BatchOption } from "@/lib/types";
+import { PlanProgress } from "@/features/planning/PlanProgress";
 import { Confirm } from "@/components/Confirm";
 import { PageHeader } from "@/components/PageHeader";
 import { StripKey, WeekStrip } from "@/components/WeekStrip";
@@ -50,35 +51,8 @@ export default function PlanResultPage() {
       </>
     );
   }
-  if (batch.status !== "COMPLETED") return <Progress batch={batch} title={title} />;
+  if (batch.status !== "COMPLETED") return <PlanProgress batch={batch} title={title} />;
   return <Result batch={batch} title={title} />;
-}
-
-function Progress({ batch, title }: { batch: BatchDetail; title: string }) {
-  const percent = Math.round(batch.progress * 100);
-  const rows = Math.min(18, Math.max(1, batch.division_count));
-  return (
-    <>
-      <PageHeader title={title}>You can leave this page. The plan carries on and waits for you here.</PageHeader>
-      <div className="panel p-8">
-        <p className="mb-3 flex justify-between font-semibold" aria-live="polite">
-          <span>{percent === 0 ? "Getting ready" : "Fitting lessons together"}</span>
-          <span>{percent}%</span>
-        </p>
-        <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Planning" className="space-y-1.5">
-          {/* One band per class, filled from the top like cloth on a loom. */}
-          {Array.from({ length: rows }, (_, row) => (
-            <div key={row} className="h-3 overflow-hidden rounded-[3px] bg-ink/[0.05]">
-              <div
-                className="h-full origin-left bg-strip-long transition-transform duration-200 motion-reduce:transition-none"
-                style={{ transform: `scaleX(${Math.min(1, Math.max(0, batch.progress * rows - row))})` }}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
 }
 
 function Result({ batch, title }: { batch: BatchDetail; title: string }) {

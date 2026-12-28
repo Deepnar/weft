@@ -106,10 +106,19 @@ def week_strips(db: Session, instance_ids: list[int]) -> dict[int, list[list]]:
             TimetableSlot.day_of_week.isnot(None)).order_by(TimetableSlot.id))
     for instance_id, day, slot, subject_id in rows:
         cells[instance_id].setdefault((day, slot), subject_id)
-    strips = {}
-    for instance_id, placed in cells.items():
-        days = range(max(4, max(d for d, _s in placed)) + 1)
-        length = max(s for _d, s in placed)
-        strips[instance_id] = [
-            [placed.get((d, s)) for s in range(1, length + 1)] for d in days]
-    return strips
+    return {i: _strip(placed) for i, placed in cells.items()}
+
+
+def _strip(placed: dict[tuple[int, int], int]) -> list[list]:
+    days = range(max(4, max(d for d, _s in placed)) + 1)
+    length = max(s for _d, s in placed)
+    return [[placed.get((d, s)) for s in range(1, length + 1)] for d in days]
+
+
+def strip_of(slots: list) -> list[list]:
+    """:func:`week_strips` for one class whose lessons are not stored yet."""
+    placed: dict[tuple[int, int], int] = {}
+    for s in slots:
+        if s.day_of_week is not None:
+            placed.setdefault((s.day_of_week, s.slot_number), s.subject_id)
+    return _strip(placed) if placed else []

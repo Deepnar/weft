@@ -107,6 +107,30 @@ def _batches(s):
             db.close()
         assert states == ["PUBLISHED", "DRAFT"], states
 
+    @test("a running plan shows its classes' weeks, a finished one does not")
+    def t_live(client):
+        from app.engine import batch as engine
+        ids = seed_two_profiles()
+        headers = auth_headers(login_token(client))
+        seen, store = [], engine._report_progress
+        engine._REPORT_EVERY_S, was = 0, engine._REPORT_EVERY_S
+
+        def watch(batch_id, value, live):
+            store(batch_id, value, live)
+            seen.append(client.get(f"/batches/{batch_id}", headers=headers).json())
+        engine._report_progress = watch
+        try:
+            batch = _start(client, headers).json()
+        finally:
+            engine._report_progress, engine._REPORT_EVERY_S = store, was
+        first, second = seen[0]["live"], seen[1]["live"]
+        assert first["phase"] == "placing" and first["weeks"] == {}, first
+        assert len(first["working"]) == 1 and first["working"][0] in ids.values()
+        done = str(first["working"][0])
+        assert any(hour for day in second["weeks"][done] for hour in day), second
+        after = client.get(f"/batches/{batch['id']}", headers=headers).json()
+        assert after["status"] == "COMPLETED" and after["live"] is None, after["live"]
+
     @test("on Vercel the plan is finished before the answer is sent")
     def t_serverless(client):
         from app.router import batches
@@ -141,4 +165,4 @@ def _batches(s):
         assert client.get("/batches/1", headers=headers).status_code == 404
         assert client.get("/batches/").status_code == 401
 
-    return [t_clash_free, t_publish, t_conflict, t_serverless, t_validation]
+    return [t_clash_free, t_publish, t_conflict, t_live, t_serverless, t_validation]

@@ -40,6 +40,8 @@ class CampusPlanner:
         self.rng = random.Random(seed)
         self.seed = seed
         self.solved: dict[int, object] = {}   # index into profiles -> solver
+        self.placed = False                   # every profile has been solved once
+        self.gains = 0                        # rearrangements that were kept
         self.grids = [Grid.from_params(p.params) for p in profiles]
         self.rivals = self._find_rivals()
 
@@ -68,17 +70,22 @@ class CampusPlanner:
             self.solved[index] = solver
 
     def run(self, rounds: int = 60, budget_s: float = 20.0,
-            on_progress: Callable[[float], None] | None = None) -> list:
-        """Returns one finished solver per profile, in input order."""
+            on_progress: Callable[[float, list[int]], None] | None = None) -> list:
+        """Returns one finished solver per profile, in input order.
+
+        ``on_progress(share, working)`` is called as each step begins, with the
+        indexes of the profiles it is about.
+        """
         started = time.monotonic()
         total = len(self.profiles)
         # Heaviest weeks first: they have the least room to manoeuvre.
         order = sorted(range(total), key=lambda i: -self._demand(i))
         first_seed = None if self.seed == 0 else self.seed
-        for done, index in enumerate(order, start=1):
-            self._solve([index], lambda _i: first_seed)
+        for done, index in enumerate(order):
             if on_progress:
-                on_progress(0.5 * done / total)
+                on_progress(0.5 * done / total, [index])
+            self._solve([index], lambda _i: first_seed)
+        self.placed = True
         if total > 1:
             self._negotiate(rounds, started + budget_s, on_progress)
         return [self.solved[i] for i in range(total)]
@@ -101,6 +108,8 @@ class CampusPlanner:
             tried[worst] += 1
             rivals = self.rivals[worst]
             group = [worst] + self.rng.sample(rivals, min(len(rivals), self.rng.randint(1, 3)))
+            if on_progress:
+                on_progress(0.5 + 0.5 * n / rounds, group)
             before = {i: self.solved.pop(i) for i in group}
             # The unhappy one mostly chooses first; sometimes shuffle fully.
             order = group if self.rng.random() < 0.7 else self.rng.sample(group, len(group))
@@ -108,11 +117,10 @@ class CampusPlanner:
             after = self.total_cost()
             if after < cost - 1e-6:
                 cost = after
+                self.gains += 1
                 tried.clear()
             else:
                 self.solved.update(before)
-            if on_progress:
-                on_progress(0.5 + 0.5 * (n + 1) / rounds)
 
     # ── judging ──────────────────────────────────────────────
     def _group_days(self, index: int) -> dict:

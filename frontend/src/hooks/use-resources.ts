@@ -69,7 +69,7 @@ export function useBatch(id: number) {
   return useQuery({
     queryKey: ["batches", id],
     queryFn: () => apiGet<BatchDetail>(`/api/v1/batches/${id}`),
-    refetchInterval: (query) => (isRunning(query.state.data?.status) ? 1000 : false),
+    refetchInterval: (query) => (isRunning(query.state.data?.status) ? 500 : false),
   });
 }
 

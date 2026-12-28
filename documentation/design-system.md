@@ -36,6 +36,10 @@ hour is pale, a lab is deeper, a free hour between lessons is hollow. It carries
 eighteen rows of twelve colours were loud and said nothing. It appears on the home page and in plans,
 with a key below, and lets a person judge 18 timetables without opening one.
 
+While a plan is being made, the same strips start empty and fill with each class's real week, and a
+sentence says what the planner is doing (`features/planning/PlanProgress.tsx`). Nothing in it is
+made up: it all comes from `GET /batches/{id}`, field `live`.
+
 ## Rules
 
 - A slim bar on top holds Home, Plan and Timetables. College and Setup are menus. On phones, the bar
